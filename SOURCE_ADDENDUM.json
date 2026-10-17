@@ -1,0 +1,173 @@
+{
+  "schema": "casimirbot.desktop_scripts_source_selection.v1",
+  "status": "source-only-publication-reviewed",
+  "sourceCommit": "99507d86eae44d39e3186f0363da0e4273e6f20a",
+  "sourceBoundary": "Committed code-like apps paths absent from the 94-file desktop source preview",
+  "files": [
+    {
+      "path": "apps/desktop/electron-builder.config.cjs",
+      "sha256": "9fa351f825545054f50cae1f3dc8da02b1b83f90fc9bbfcea3528a550aad337e",
+      "bytes": 2822
+    },
+    {
+      "path": "apps/desktop/scripts/audit-release-slice.mjs",
+      "sha256": "545133d91fe5bfdfd8b4fdfad5a0929ab54515328e00e87881f859b0bad32129",
+      "bytes": 1414
+    },
+    {
+      "path": "apps/desktop/scripts/build-host.mjs",
+      "sha256": "73b2d5630fe4365ed965d479f85f5f197eca4bf879b4f4f46d38e704de5ce1f6",
+      "bytes": 6336
+    },
+    {
+      "path": "apps/desktop/scripts/casimir-gate-receipt-lib.mjs",
+      "sha256": "51bc109d63ff2940d993053c250ddbbfe7620711de21c296a740856747b248c6",
+      "bytes": 2146
+    },
+    {
+      "path": "apps/desktop/scripts/check-build-retention.mjs",
+      "sha256": "f9eabf4684dbdc6cad435345271a62172c38717b659327f5c4d675ff3420f316",
+      "bytes": 1682
+    },
+    {
+      "path": "apps/desktop/scripts/create-site-release-metadata.mjs",
+      "sha256": "096bcad20b78fa8d9a537f99e8922e237fdb52f5df5f7801b407bc60710f0eb9",
+      "bytes": 842
+    },
+    {
+      "path": "apps/desktop/scripts/desktop-release-manifest.mjs",
+      "sha256": "1de59557f5ac370df65d05f21ba13c96716f9abf20ab2b9bc2dce84216911ba1",
+      "bytes": 1376
+    },
+    {
+      "path": "apps/desktop/scripts/desktop-update-channel.cjs",
+      "sha256": "c60bbaeaaf8d10daf718f6c296ea14a31ef1d848786304e52d004ada38e0b65d",
+      "bytes": 1279
+    },
+    {
+      "path": "apps/desktop/scripts/nhm2-research-document-chain.mjs",
+      "sha256": "3ffa27e9c9e4c9e465773973121d12794bb597e2321ee73dcaab6ffed57cb0c1",
+      "bytes": 1303
+    },
+    {
+      "path": "apps/desktop/scripts/pe-signature-content.mjs",
+      "sha256": "37c5bb10a8f668828ca3b7c68c0afac938e7579e4a76fdc6df59971c801b475e",
+      "bytes": 2418
+    },
+    {
+      "path": "apps/desktop/scripts/prepare-brand-assets.mjs",
+      "sha256": "ba4631e22b0aa7a75b0ccea7e8b0200a6ec00dea48c296afa6db6c69eca86acc",
+      "bytes": 2911
+    },
+    {
+      "path": "apps/desktop/scripts/prepare-brand-assets.test.mjs",
+      "sha256": "cc9451b4f6aa0a88aac98a97da1a18b951e1dad1421a2581264745ad9d0363d5",
+      "bytes": 1773
+    },
+    {
+      "path": "apps/desktop/scripts/prepare-tunnel-client.ps1",
+      "sha256": "7e1d54d9af59c0a9c7bbc0eb6f403504b4c0cae3542e20647c8a23627812ae1a",
+      "bytes": 3032
+    },
+    {
+      "path": "apps/desktop/scripts/private-dev-channel.mjs",
+      "sha256": "f38aa24812a5910c8d3f6bc95e994c05bfa3a97bebfdf06378d25c0031584fd2",
+      "bytes": 18842
+    },
+    {
+      "path": "apps/desktop/scripts/private-dev-channel.test.mjs",
+      "sha256": "bf1a58c31629bd11227abcda6bacf50887503b31e480a7f27852f18e904d547d",
+      "bytes": 12555
+    },
+    {
+      "path": "apps/desktop/scripts/private-dev-package.ps1",
+      "sha256": "31ccb2cc1a409a50d761be465d67385613138b91ea003da5ea1c853211bfd748",
+      "bytes": 3910
+    },
+    {
+      "path": "apps/desktop/scripts/provider-neutral-runtime-guard-lib.mjs",
+      "sha256": "2543a824149c931288a76a8c2c4eb69383e8ee05f1a7f921e0c67ca23acf7794",
+      "bytes": 2228
+    },
+    {
+      "path": "apps/desktop/scripts/release-preflight.mjs",
+      "sha256": "09bad690833604903c71d4fbc372a0fa4ca674dd985304b02f9daa008c99da78",
+      "bytes": 5342
+    },
+    {
+      "path": "apps/desktop/scripts/release-signing-config.cjs",
+      "sha256": "76f528ddee89d8bd4b43eeb7db574f6f7cc164f9deb229f1da89528aef1d22c4",
+      "bytes": 3984
+    },
+    {
+      "path": "apps/desktop/scripts/release-slice-audit-lib.mjs",
+      "sha256": "afa32cc5312e0ba7a9d005b56775c9b7ba647e35937af91366ba00ddc57fdd8f",
+      "bytes": 10557
+    },
+    {
+      "path": "apps/desktop/scripts/site-release-metadata-lib.mjs",
+      "sha256": "af90f156ac0419c9c823841e5f866b1c53747c27d3d61f42fbd6780134cfbc7c",
+      "bytes": 7334
+    },
+    {
+      "path": "apps/desktop/scripts/smoke-agent-onboarding.mjs",
+      "sha256": "959ab47ade1762dd53595d2710c774a7d6a58e1df9fdface3fafd433a28f4147",
+      "bytes": 5868
+    },
+    {
+      "path": "apps/desktop/scripts/smoke-packaged-launch.ps1",
+      "sha256": "1058bb63c9372ff75ea83e403b2f35689a85a214749f74e5cc4e72a601a82c18",
+      "bytes": 9546
+    },
+    {
+      "path": "apps/desktop/scripts/smoke-service-boundary.mjs",
+      "sha256": "40bc71e26bb66f544cb89e78beac17ff936e4271b945bfd430fe0d88c52e7688",
+      "bytes": 8177
+    },
+    {
+      "path": "apps/desktop/scripts/solar-runtime-release-guard.cjs",
+      "sha256": "5c567c29c05897309fe025a26a481ce6b037ae69beba6d01b80c3226fefa331d",
+      "bytes": 489
+    },
+    {
+      "path": "apps/desktop/scripts/solar-runtime-staging-lib.mjs",
+      "sha256": "7fe587c971fd7784251db37c6f45b2590e1e388c70a0d6d6a16b102758ac9a52",
+      "bytes": 7345
+    },
+    {
+      "path": "apps/desktop/scripts/stage-runtime.mjs",
+      "sha256": "0fbcc70a9a4cd7acc013f25a8d749928cb3bef2169228fcf5c9f5d9921cc9f45",
+      "bytes": 12194
+    },
+    {
+      "path": "apps/desktop/scripts/verify-authenticode.ps1",
+      "sha256": "a272ee68b7c2285cc2fda5715dc02e5993c070c966d7ce3acb869a75402d9856",
+      "bytes": 2478
+    },
+    {
+      "path": "apps/desktop/scripts/verify-binary-release-target.mjs",
+      "sha256": "4332d982ad5dc44b8ee3e0e080f25e3b4792eceae7332d1228cb472c2d29f53b",
+      "bytes": 3180
+    },
+    {
+      "path": "apps/desktop/scripts/verify-casimir-gate.mjs",
+      "sha256": "0d3efb76e7db6e224d9ffb2086eac19e3921a4d22716030d64620a16496a9d23",
+      "bytes": 1056
+    },
+    {
+      "path": "apps/desktop/scripts/verify-publish-bundle.mjs",
+      "sha256": "a333aa57a20f78f910f4bd32f88dfc3b6547f28e772994323616f8b791598094",
+      "bytes": 4588
+    },
+    {
+      "path": "apps/desktop/scripts/verify-release-artifacts.mjs",
+      "sha256": "5f8dcfd21f0018f8eda5c8918ea66bca66cfbf4a41274a4b254eea363b735782",
+      "bytes": 5417
+    },
+    {
+      "path": "apps/desktop/scripts/verify-runtime-tree.mjs",
+      "sha256": "cb1db888e6df36b77b9dc74c701b1eda2a127d5f570138c1de1761e530067d29",
+      "bytes": 14027
+    }
+  ]
+}
