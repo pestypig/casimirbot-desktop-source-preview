@@ -18,4 +18,4 @@ The source imports Electron, Zod, and other separately obtained dependencies. No
 
 ## Source boundary and license
 
-The files in this repository are byte-identical to the selected committed platform source. This clean-history snapshot omits private release scripts/configuration, platform Git history, binaries, local profiles, runtime data, and the current in-progress desktop worktree. The first-party content here is released under the [MIT License](LICENSE). Separately obtained dependencies retain their upstream terms.
+The selected files match the committed platform source after CRLF/LF line-ending normalization; the public Git blobs are not byte-identical to the source-commit Git blobs. The SHA-256 hashes and byte lengths in `SOURCE_SELECTION.json` identify the public snapshot files. This clean-history snapshot omits private release scripts/configuration, platform Git history, binaries, local profiles, runtime data, and the current in-progress desktop worktree. The first-party content here is released under the [MIT License](LICENSE). Separately obtained dependencies retain their upstream terms.
