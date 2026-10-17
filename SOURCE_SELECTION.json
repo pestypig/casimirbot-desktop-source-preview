@@ -1,0 +1,477 @@
+{
+  "schema": "casimirbot.desktop_source_candidate.v1",
+  "status": "source-only-publication-reviewed",
+  "sourceCommit": "2729878dee699a975cd8738d123baa0c341dc1ec",
+  "files": [
+    {
+      "path": "apps/desktop/environment-packages/system-clock/entry.ts",
+      "sha256": "1fb55602644f57a5c51d73e763d7dbfe81a0d6e15034789fa1d81c56d3dfd049",
+      "bytes": 1328
+    },
+    {
+      "path": "apps/desktop/native/EnvironmentClockBridge.cs",
+      "sha256": "fbc7ac4fe50eda08316bd66fbfd602b93f417ab3268cbbbd945cd7931678f05b",
+      "bytes": 4350
+    },
+    {
+      "path": "apps/desktop/native/EnvironmentClockIsolationLease.cs",
+      "sha256": "c58d9151c028b9a503038ed739e2b43afbc794acdff712cdf68d75d36cf1b1f4",
+      "bytes": 12226
+    },
+    {
+      "path": "apps/desktop/native/EnvironmentClockJob.cs",
+      "sha256": "256d0ff7f97fdcad57c7b359c482908fa0f9261a48fe8a74217c50ebe1ea8488",
+      "bytes": 26064
+    },
+    {
+      "path": "apps/desktop/native/EnvironmentClockPreparedBridge.cs",
+      "sha256": "cfba416a822fe393dedfb3ec5c078a4fdbf64680d60c1996898b5dfee1c01f2a",
+      "bytes": 5622
+    },
+    {
+      "path": "apps/desktop/src/active-account-session.ts",
+      "sha256": "ab2b466b1efd1d00404e2136538b12425dea05117553b583a01218b65796ae30",
+      "bytes": 3422
+    },
+    {
+      "path": "apps/desktop/src/auth0-account-link.ts",
+      "sha256": "d057ab02fde0020769c66024dc86749e03fb01e3c22939311af3bad411800819",
+      "bytes": 6514
+    },
+    {
+      "path": "apps/desktop/src/auth0-loopback-callback.ts",
+      "sha256": "138cf66d436e50b005a70fecdc103878d67936e0418fbaad83df68c1835ca9ba",
+      "bytes": 5123
+    },
+    {
+      "path": "apps/desktop/src/channels.ts",
+      "sha256": "a6249fc8c44e72851df67389ef82b7c35eaa17d8b4678ba01a9ac0e38a937cdc",
+      "bytes": 7800
+    },
+    {
+      "path": "apps/desktop/src/civilization-maps-browser-key-store.ts",
+      "sha256": "3262a4d081ff0dfc4def4000d3ddcfac583468a83b59ab13388a29b050db394b",
+      "bytes": 2605
+    },
+    {
+      "path": "apps/desktop/src/civilization-routes-key-store.ts",
+      "sha256": "75b95022b955ece4023d42c2c0d592ae33628ab14d9014d5dd3eed515db1f163",
+      "bytes": 3292
+    },
+    {
+      "path": "apps/desktop/src/codex-conversation-reader.ts",
+      "sha256": "a739909e062fa2495c93e6502c90a33cada227294a852579c8e3d4c34180ad18",
+      "bytes": 14373
+    },
+    {
+      "path": "apps/desktop/src/codex-mirror-diagnostic-journal.ts",
+      "sha256": "8790af690bee02a0ce02ed0e7d491f25f2fc8cab77ccf952160b0ce5b3bb9c4e",
+      "bytes": 967
+    },
+    {
+      "path": "apps/desktop/src/codex-plugin.ts",
+      "sha256": "cf04ef57a1143f503516d21c105fe5f2909c3e03509715445b11ec81b7f2e01b",
+      "bytes": 9028
+    },
+    {
+      "path": "apps/desktop/src/codex-stream-read-grants.ts",
+      "sha256": "a4eaa17bb655e328193262b5bad1d99558cf18ecbee24aea9f4db8a6e975edd3",
+      "bytes": 7244
+    },
+    {
+      "path": "apps/desktop/src/desktop-hosted-room-registration.ts",
+      "sha256": "c98e454dbcd4832040140178fd430e5440ccb6caf22644e5e0311ad455b65bcc",
+      "bytes": 5258
+    },
+    {
+      "path": "apps/desktop/src/desktop-profile.ts",
+      "sha256": "cf1ccc1ff3e3e3c7337f626bba1f7d0daa884b320a35d757ab319b44710868a6",
+      "bytes": 2608
+    },
+    {
+      "path": "apps/desktop/src/desktop-quit-coordinator.ts",
+      "sha256": "d732157f1419dd825b3e415be22d173d2469b97501e76383b5c960dcf6a35f56",
+      "bytes": 1318
+    },
+    {
+      "path": "apps/desktop/src/desktop-update-manifest.ts",
+      "sha256": "00758652adba46ddbd6b7a04ef3b91f9d1f375e9bcb96d12c51579603120907f",
+      "bytes": 4884
+    },
+    {
+      "path": "apps/desktop/src/device-identity.ts",
+      "sha256": "06d0030471751d8cdf9c844f4da43732f05011d5bdcc55132aaf22f9ea8bc659",
+      "bytes": 2621
+    },
+    {
+      "path": "apps/desktop/src/environment-clock-native-runner.ts",
+      "sha256": "865ff9d772afd940091acd441e006b03ac09e230056bd68fa657a943c324ebeb",
+      "bytes": 8109
+    },
+    {
+      "path": "apps/desktop/src/environment-clock-native-staging.ts",
+      "sha256": "f343ecfbdf4230bfc641091e9183a187bc39540fe3617ba4bdad5a56685d951b",
+      "bytes": 8698
+    },
+    {
+      "path": "apps/desktop/src/environment-clock-observation-journal.ts",
+      "sha256": "00a472ff11a4a2573c6d923c826340463533ac8a495a2af34cd5f29f0a95c0c7",
+      "bytes": 14445
+    },
+    {
+      "path": "apps/desktop/src/environment-clock-prepared-runner.ts",
+      "sha256": "8d5da4610d3e370e37ea1cc7f7877a54221d870b1ff9b4da51c455134d09136f",
+      "bytes": 10984
+    },
+    {
+      "path": "apps/desktop/src/environment-clock-supervisor.ts",
+      "sha256": "9fc98ed1adb735395b4602d3fa1c27a7bffc4d0c042929bd9264eeb0d2f9b00c",
+      "bytes": 17203
+    },
+    {
+      "path": "apps/desktop/src/environment-mission-foreground.ts",
+      "sha256": "e734f49b07517ff3e324b663dbb3129decacb62314d0de0cffde1b7572ae9bec",
+      "bytes": 4363
+    },
+    {
+      "path": "apps/desktop/src/environment-mission-hud-preload.ts",
+      "sha256": "042b6236162ad697be465eef90a15b74a8332bf79356a964f8cb26128cb91ff8",
+      "bytes": 888
+    },
+    {
+      "path": "apps/desktop/src/environment-mission-hud-renderer.ts",
+      "sha256": "501c5afc9fdfcab221e11a87b8fd54481f0f45475b8cc4eae79773e76061591a",
+      "bytes": 1037
+    },
+    {
+      "path": "apps/desktop/src/environment-mission-hud.ts",
+      "sha256": "17509e8922c5d69f5289bd53628a33a43594fd96dbc7e016a33209c99350951e",
+      "bytes": 8280
+    },
+    {
+      "path": "apps/desktop/src/environment-mission-owner-feed.ts",
+      "sha256": "41a7c6f2dab0de32f6afdcbaac14c06a6fe3ad82124014b97113d38d452986bb",
+      "bytes": 6300
+    },
+    {
+      "path": "apps/desktop/src/environment-mission-player-status.ts",
+      "sha256": "cd7d7eee5b86e6318dcd84da6ee0912620a79527bc82f51ebfac48d95e03796b",
+      "bytes": 3261
+    },
+    {
+      "path": "apps/desktop/src/environment-package-archive.ts",
+      "sha256": "1d49ef6df38eaaca5e61cd6c9370618d3ff95134623ec55af628a7d4ae015fa7",
+      "bytes": 7382
+    },
+    {
+      "path": "apps/desktop/src/environment-package-installation.ts",
+      "sha256": "666e8d50824b8f4938f529d785af2ac5dc407b65cf681d5508ed125db613ff2f",
+      "bytes": 19331
+    },
+    {
+      "path": "apps/desktop/src/environment-private-access.ts",
+      "sha256": "d1aa5511786be5d01f71f21781b89630b97593b5e292f0eea09ff1e1582d8b3c",
+      "bytes": 3151
+    },
+    {
+      "path": "apps/desktop/src/environment-private-app.ts",
+      "sha256": "53e62c29e2160b33fe061fe29168423fd62c506e81a20db26ebef2d3880442a8",
+      "bytes": 5893
+    },
+    {
+      "path": "apps/desktop/src/environment-private-clock-broker.ts",
+      "sha256": "427d50ef3bde3382e7952fed7600dde776c3fa65826665944ba45dabb895683d",
+      "bytes": 7254
+    },
+    {
+      "path": "apps/desktop/src/environment-private-clock-host.ts",
+      "sha256": "13197414473ab55a1a1aa0e7a96f89f67eb1066011f6cb0f8f3c319c872cb099",
+      "bytes": 17161
+    },
+    {
+      "path": "apps/desktop/src/environment-private-clock-ipc.ts",
+      "sha256": "75d057405ced38245f901b8adc659d921ea1bc7efd0ef070cd30bc07c178b771",
+      "bytes": 5280
+    },
+    {
+      "path": "apps/desktop/src/environment-private-clock-permission.ts",
+      "sha256": "7b79e722dacf60de371c8c9d1f98e7fdd86504ee8705e84fa6495b5682921fa9",
+      "bytes": 9043
+    },
+    {
+      "path": "apps/desktop/src/environment-private-desktop-owner.ts",
+      "sha256": "29b31fd752fbdd5f51e13463718344dd37fcddfdd43b76c6eea4c3a41d881815",
+      "bytes": 9942
+    },
+    {
+      "path": "apps/desktop/src/environment-private-install.ts",
+      "sha256": "900757f3345352cde684c64ec4e3b29013f4832f859455f5f5a358f87cc6e92c",
+      "bytes": 4994
+    },
+    {
+      "path": "apps/desktop/src/environment-private-lifecycle.ts",
+      "sha256": "4d9c174ae75e3246c066b0ffe25c25ceb5b19eefca3999a6562ad495a4fdd1af",
+      "bytes": 2610
+    },
+    {
+      "path": "apps/desktop/src/environment-private-removal-ipc.ts",
+      "sha256": "aeadca017e4597789f1bac9f5946aa7f5c8f4ff4d6233fecf9ff2551e17807fe",
+      "bytes": 1529
+    },
+    {
+      "path": "apps/desktop/src/environment-private-removal.ts",
+      "sha256": "4bc0c2fdc4062d12bdebd82d05f91efb8d6799d7c64a5196ab987cdbff2aa43b",
+      "bytes": 6101
+    },
+    {
+      "path": "apps/desktop/src/environment-private-revocation.ts",
+      "sha256": "e4e39a9fac8302c2478879aa12e5c4b325254ce3fd6af89789e3dfd7888f7f5e",
+      "bytes": 585
+    },
+    {
+      "path": "apps/desktop/src/environment-private-runtime-access.ts",
+      "sha256": "918278d50f6677c16a8da79259dc5b1cf95dcdca63bfcf49695f9561e67c4850",
+      "bytes": 3243
+    },
+    {
+      "path": "apps/desktop/src/environment-private-runtime-artifacts.ts",
+      "sha256": "abb4d4faa1d4ce477364ecea8edbad484b8db9fc2d4c870e39f0f803d10ded89",
+      "bytes": 7722
+    },
+    {
+      "path": "apps/desktop/src/friends-parties-coordination-broker.ts",
+      "sha256": "dc06f74f39c135b90b17930a0cf76c3ea97d6ccfe2d6b1ed2382c9b890390f6c",
+      "bytes": 11913
+    },
+    {
+      "path": "apps/desktop/src/gemini-public-context-probe.ts",
+      "sha256": "4df309857f4c119972a8d77027908d575eba44a91246101ff3c11d9bf480e2ce",
+      "bytes": 5989
+    },
+    {
+      "path": "apps/desktop/src/helix-ask-diagnostic-journal.ts",
+      "sha256": "09170b438cbe78d1dbbba7e5bdd5f0436321a6d70307b9b97b6a1b7676e0e458",
+      "bytes": 4654
+    },
+    {
+      "path": "apps/desktop/src/hosted-room-interpreter-canary.ts",
+      "sha256": "768916e550c75e690b484332b1facfe1e5d45776169ebc81c6bc32f0ca11ce39",
+      "bytes": 10533
+    },
+    {
+      "path": "apps/desktop/src/hosted-room-interpreter-evaluation-runner.ts",
+      "sha256": "a6e5d879101dfc543d89c4810e7c8340af03fec7a1073ca122fdde4a5f6d128a",
+      "bytes": 17747
+    },
+    {
+      "path": "apps/desktop/src/live-connection-ipc.ts",
+      "sha256": "ea55d7a803616e477a107eb7764cc4b23fd3cfc404f722af94195b50c6d0c3e6",
+      "bytes": 14523
+    },
+    {
+      "path": "apps/desktop/src/live-connection-store.ts",
+      "sha256": "a6e75a64526a2969d39924a325a723a50f6605e2ef006a38bb2d839dfc91a755",
+      "bytes": 24156
+    },
+    {
+      "path": "apps/desktop/src/local-developer-access-controller.ts",
+      "sha256": "b2a5a67fb479ff81893121e120c9003259ea2ebcfa4fda95967c53f783b6645c",
+      "bytes": 15236
+    },
+    {
+      "path": "apps/desktop/src/local-developer-access.ts",
+      "sha256": "17dcdf642289aeab52fdd2da20a085196927586e6706e7a326d9df016e4eb4b3",
+      "bytes": 16954
+    },
+    {
+      "path": "apps/desktop/src/local-developer-usb-files.ts",
+      "sha256": "004a50d9498585139abd0030138dfd7a3c63b7d05aabdef914f3c1864ccc04d7",
+      "bytes": 1390
+    },
+    {
+      "path": "apps/desktop/src/loopback-origin.ts",
+      "sha256": "4d6faccf9aa7bdccd57fdde5e728bfe431648107f647667e0a4779b14fe701f6",
+      "bytes": 3338
+    },
+    {
+      "path": "apps/desktop/src/main.ts",
+      "sha256": "cac8dd01b3e801c96f9a96872758c5f95e4690bf729c193c1730f7d0b1c0981b",
+      "bytes": 151456
+    },
+    {
+      "path": "apps/desktop/src/managed-agent-client.ts",
+      "sha256": "b25163f459d4e607e18f5b5db8d22796d5efb1f4bbf359f567e27a043469247f",
+      "bytes": 4567
+    },
+    {
+      "path": "apps/desktop/src/managed-agent-conversation.ts",
+      "sha256": "a5da61d3a336df0e4f793dc04c6bd444e1278a954ddef42efebc876fc1552c90",
+      "bytes": 53599
+    },
+    {
+      "path": "apps/desktop/src/managed-agent-public-context.ts",
+      "sha256": "ab31fe47c9b4aac67785d11d7a55f28c7f78531b5b6ed4f5273d5d5f062d44a6",
+      "bytes": 2306
+    },
+    {
+      "path": "apps/desktop/src/managed-ai-device-link.ts",
+      "sha256": "7677c520b410db0c36ed0bcec4dcf671edb0719559d76ec25a93d5d57366ef03",
+      "bytes": 18691
+    },
+    {
+      "path": "apps/desktop/src/mcp-tunnel-recovery-supervisor.ts",
+      "sha256": "6036a4a9927e174f06bb54c83e2368c3f7cc421c5c882536b9b11f9637fa384c",
+      "bytes": 5706
+    },
+    {
+      "path": "apps/desktop/src/mcp-tunnel-scope-router.ts",
+      "sha256": "debe9e21cb1b3b677413e957bf2f2fe23de61fa745b47324103844c40ea5bd7a",
+      "bytes": 4445
+    },
+    {
+      "path": "apps/desktop/src/mcp-tunnel-transition-broker.ts",
+      "sha256": "f0ef881276505e6abab65849a8fb39610d3388728115f30f93ee54ff414a2069",
+      "bytes": 13245
+    },
+    {
+      "path": "apps/desktop/src/mcp-tunnel-transition-executor.ts",
+      "sha256": "bd71a43bd44898f8d1f123c385e1c1ec699731bb22c1ab9bd09b7b48773c0abf",
+      "bytes": 8556
+    },
+    {
+      "path": "apps/desktop/src/mcp-tunnel.ts",
+      "sha256": "44534238ebd421a653138170840e280ed7314cae95e3c27d7ffd9d7c2bf80d3d",
+      "bytes": 26216
+    },
+    {
+      "path": "apps/desktop/src/message-cloud-navigation.ts",
+      "sha256": "4a133289698e639fb359ee65940954e446d5edc87eb880bf205098474b7ca937",
+      "bytes": 411
+    },
+    {
+      "path": "apps/desktop/src/message-cloud-preload.ts",
+      "sha256": "5cc3c70b05ee66d22c032c6841a6455fc32b6438f4c19561c2101563de7d1f24",
+      "bytes": 951
+    },
+    {
+      "path": "apps/desktop/src/message-cloud-renderer.ts",
+      "sha256": "c89e6d9b466da51a93fa8aa4de0adaa4e3c9f1f8c966657c661c82fae2ee2c3d",
+      "bytes": 22723
+    },
+    {
+      "path": "apps/desktop/src/message-cloud.ts",
+      "sha256": "5b10e0891e44ff4453f6eb388c931a615ab7fdc98a1773b4400dc9910251921d",
+      "bytes": 13642
+    },
+    {
+      "path": "apps/desktop/src/minecraft-run-profile.ts",
+      "sha256": "679bb9d98cb9c89ad166d42df094392e52531f042b7f9738b4a4bf09faf046be",
+      "bytes": 6718
+    },
+    {
+      "path": "apps/desktop/src/oauth-diagnostic-journal.ts",
+      "sha256": "5ddbcaeaf0565cfb58c16e2062dbb253ee4152cfe63cf027de7e0bb54817fd17",
+      "bytes": 1021
+    },
+    {
+      "path": "apps/desktop/src/preload.ts",
+      "sha256": "cffbd36a54d8776c9003d704b1be883cc97ffd912972d5ebc013f627962a570d",
+      "bytes": 12986
+    },
+    {
+      "path": "apps/desktop/src/private-dev-update.ts",
+      "sha256": "f0b785358fac96646f5c4fdd9509e115c11324e07d398b0a8fc44ac8b9a4b8bb",
+      "bytes": 6291
+    },
+    {
+      "path": "apps/desktop/src/process-output.ts",
+      "sha256": "8cb2a9f7356134bd5d8eecbefe93d513a6f301ff95757dcfe0d6a09a950fd006",
+      "bytes": 1314
+    },
+    {
+      "path": "apps/desktop/src/provider-credential-broker.ts",
+      "sha256": "a392dc51c8497b88cb9f966372fa5b2d4147f4ae9ae84158d78501d1d634e8c5",
+      "bytes": 27645
+    },
+    {
+      "path": "apps/desktop/src/provider-credential-key.ts",
+      "sha256": "8386edcb8e11acc4b87382d7cd9ff6de2649f814ba851032e2bd710334f0dc64",
+      "bytes": 5400
+    },
+    {
+      "path": "apps/desktop/src/realtime-texture-pack-overlay-preload.ts",
+      "sha256": "3036de3ac8b8b716303b6d00d22befb9f322212daaf64bf109ac26ca1f397afa",
+      "bytes": 941
+    },
+    {
+      "path": "apps/desktop/src/realtime-texture-pack-overlay.ts",
+      "sha256": "01c1b3a9516a0b6941897c3ed817b078050b0dc98c51bbfd9dccb91bcf47cc93",
+      "bytes": 7315
+    },
+    {
+      "path": "apps/desktop/src/renderer-load-diagnostic.ts",
+      "sha256": "87a58b3718b26cbbd932a9bd9eb4447327bddedb0c6fcc8901a91e98e56e4c45",
+      "bytes": 1155
+    },
+    {
+      "path": "apps/desktop/src/robinhood-oauth.ts",
+      "sha256": "911321bd5667739cdd7f13ac8bb1ce2f54362a464e53ebeec46ef818a8d319bd",
+      "bytes": 2701
+    },
+    {
+      "path": "apps/desktop/src/room-interpreter-canary.ts",
+      "sha256": "f0383cb034d186c75f539a3ee18d728ab29e7c1b4ac641db0a1afe0346168c9c",
+      "bytes": 6864
+    },
+    {
+      "path": "apps/desktop/src/room-interpreter-claim.ts",
+      "sha256": "ba85691b0f893af40a98dec06775bd5d3976e03c6ba6e29c62125bb89039ef9c",
+      "bytes": 4046
+    },
+    {
+      "path": "apps/desktop/src/room-interpreter-configuration.ts",
+      "sha256": "069578cf9383661c93732a661520866c80936ed895cc7b8ff963678061258885",
+      "bytes": 7777
+    },
+    {
+      "path": "apps/desktop/src/room-interpreter-lease.ts",
+      "sha256": "7e6f3c80b7560d7a5ad51ac0f57b36d9031394271c009346a08548a506cfe0ee",
+      "bytes": 4284
+    },
+    {
+      "path": "apps/desktop/src/room-interpreter-outcome.ts",
+      "sha256": "8872424b5887a6239593b336ed2c43fc19e8ec3ab6a14daa852947bc74b18d5d",
+      "bytes": 4759
+    },
+    {
+      "path": "apps/desktop/src/room-interpreter-preflight.ts",
+      "sha256": "cc0ae54e4bab91c7c402f95c1baaa124acc85f43b674675fd55084efdc41c721",
+      "bytes": 3034
+    },
+    {
+      "path": "apps/desktop/src/security.ts",
+      "sha256": "23ca3dca8b13aa598ab4b20cfaa70fe225a9e687ab221e27e1e646bd17ce5934",
+      "bytes": 2883
+    },
+    {
+      "path": "apps/desktop/src/service-environment.ts",
+      "sha256": "c13d242cc9126d756d45e1d4598a09b3840c8dffc1ab2368830e9e5ee55ca4ed",
+      "bytes": 13058
+    },
+    {
+      "path": "apps/desktop/src/solar-observation-save.ts",
+      "sha256": "c5d19b556b72a93805aae53effbae3abfcfa542e7c286a9c0068c890845da9f0",
+      "bytes": 3256
+    },
+    {
+      "path": "apps/desktop/src/updater.ts",
+      "sha256": "5ebe2e574241fba6fe751ddd4813f93a29b9d39964dcf6057829f9cc351cb214",
+      "bytes": 13651
+    },
+    {
+      "path": "apps/desktop/src/web-cache-lifecycle.ts",
+      "sha256": "85c96d60ae6333057baf023509b9e21026f7fd468fb25ec031887475847f778a",
+      "bytes": 935
+    }
+  ]
+}
