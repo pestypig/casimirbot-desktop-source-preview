@@ -1,0 +1,40 @@
+{
+  "schema": "casimirbot.desktop_main_source_addendum.v1",
+  "status": "private_working_copy_not_published",
+  "public_base_head": "2ecdce912999beabac0b294145a7d204bb3162b1",
+  "canonical_base_commit": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "canonical_frozen_source_commit": null,
+  "files": [
+    {
+      "path": "apps/desktop/src/main.ts",
+      "canonical_sha256": "9da3f5632d0802f65f97698ccf944d4805584ac9f4871fc0681c0acfc3bf6bc0",
+      "export_sha256": "925d3ca37779f15d417f9ac2226203099a2da08e311754a11a576f394ab4aa50",
+      "bytes": 268020,
+      "previous_public_sha256": "cac8dd01b3e801c96f9a96872758c5f95e4690bf729c193c1730f7d0b1c0981b",
+      "transformation": "CRLF to LF"
+    }
+  ],
+  "review": {
+    "complete_changed_diff_reads": [
+      "apps/desktop/src/main.ts"
+    ],
+    "diff_receipt": "desktop-main-diff-map.json",
+    "findings": [
+      "Main connects the reviewed profile-owned account, credentials, native identity, Friends session storage, broker and lifecycle modules. Friends task verification binds the current native profile/session/device; background publisher timing is separate from permission and stops on navigation, renderer loss and window close.",
+      "Private and signed setup contracts have separate build gates. Signed selected-scope continuity requires installed byte identity, pinned release manifest proof and the current owner approval. General read-only startup differs from previously approved Full Harness continuation; Stop records durable cancellation and cancels startup generation.",
+      "Broker callbacks bind current owner/window/device and exact approved package/task scope. Personal installation registration and enrollment retain native/domain trust, pending recovery and rollback. Native presentation highlights controls without operating them.",
+      "Exact Codex read grants are independent of pairing. Contract-backed grants recheck approved package/source scope and expiry; resume requires current grants. Domain personal stream calls use signed installation context and local exact-source read grants.",
+      "Responses native allowance application reuses reviewed finite-cost/continuation ledgers and current owner checks. Capped voice watches the exact reviewed task, room, package and owner session. These compositions do not establish funded/provider or participant-consent acceptance in an installed app.",
+      "Minecraft integrated-world selection is profile-owned, uses the native folder picker and rechecks account after selection. Selection alone launches no world or action. The attended GPT Live handoff remains unverified.",
+      "Local music and solar pilot handlers reuse reviewed native authorization and save boundaries; private-only Python fallback is excluded from public packaging. Native runtime manifests, compiled public configuration, packaged tools and distribution assets remain separate inputs.",
+      "Complete changed-hunk review and in-memory compile/static boundary checks are source evidence only. Main has not been executed as an Electron application in this review."
+    ],
+    "rights_scope": "First-party composition code only. No installed profiles, credentials, user messages, keys, runtime binaries, model weights or private account files copied."
+  },
+  "total_selected_files": 100,
+  "limits": [
+    "Private source working-copy proposal only. In-memory bundling and existing source-boundary assertions do not prove Electron runtime behavior or any signed installed journey.",
+    "Shared/server contracts, fixed review JSON, runtime binaries/assets and compiled release configuration remain separately scoped. This preview is not standalone.",
+    "Source freeze, matching domain/private build, ordinary signed installed acceptance, qualified downloads and owner-reviewed coordinated publication remain pending."
+  ]
+}

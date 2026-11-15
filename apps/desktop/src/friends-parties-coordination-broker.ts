@@ -108,9 +108,19 @@ const coordinationPath = (value: unknown): string => {
   return `${parsed.pathname}${parsed.search}`;
 };
 
+const validSessionCookie = (cookie: unknown): cookie is string => {
+  if (typeof cookie !== "string" || !/^helix_session=[A-Za-z0-9:._%~-]{1,512}$/u.test(cookie)) return false;
+  try {
+    // Express encodes the colon in account_session:<uuid>. Validate the
+    // decoded ID but forward the original cookie bytes to the domain.
+    return /^[A-Za-z0-9:._~-]{1,512}$/u.test(decodeURIComponent(cookie.slice("helix_session=".length)));
+  } catch { return false; }
+};
+
 const sessionCookie = (header: string | null): string | null => {
   const match = header?.match(/(?:^|[,;]\s*)helix_session=([^;,\s]+)/u);
-  return match ? `helix_session=${match[1]}` : null;
+  const cookie = match ? `helix_session=${match[1]}` : null;
+  return validSessionCookie(cookie) ? cookie : null;
 };
 
 export const startDesktopFriendsPartiesCoordinationBroker = async (input: {
@@ -119,6 +129,8 @@ export const startDesktopFriendsPartiesCoordinationBroker = async (input: {
   allowInsecureLoopback?: boolean;
   fetch?: typeof fetch;
   now?: () => number;
+  sessionStorage?: { load(): string | null; save(value: string | null): void };
+  verifyTaskAccount?: (profileId: string, sessionId: string) => Promise<string | null>;
 }): Promise<DesktopFriendsPartiesCoordinationBroker> => {
   const remoteOrigin = exactRemoteOrigin(
     input.remoteOrigin,
@@ -131,6 +143,21 @@ export const startDesktopFriendsPartiesCoordinationBroker = async (input: {
   const requestFetch = input.fetch ?? fetch;
   const now = input.now ?? Date.now;
   let grant: CoordinationGrant | null = null;
+  try {
+    const saved = JSON.parse(input.sessionStorage?.load() ?? "null");
+    if (saved?.version === 2 && saved.remoteOrigin === remoteOrigin && saved.expiresAtMs > now() &&
+        Number.isFinite(saved.expiresAtMs) &&
+        validSessionCookie(saved.remoteCookie) &&
+        typeof saved.remoteProfileRef === "string" && /^social_profile:sha256:[a-f0-9]{24}$/u.test(saved.remoteProfileRef)) {
+      cleanIdentity(saved.localProfileId, "coordination_local_profile_invalid");
+      cleanIdentity(saved.localSessionId, "coordination_local_session_invalid");
+      grant = { localProfileId: saved.localProfileId, localSessionId: saved.localSessionId,
+        remoteCookie: saved.remoteCookie, remoteProfileRef: saved.remoteProfileRef, expiresAtMs: saved.expiresAtMs };
+    }
+  } catch { /* No valid stored grant: explicit owner authorization is required. */ }
+  // Version 1 could have been created by reconnecting under the browser's
+  // different Auth0 identity. It cannot be safely restored.
+  const saveGrant = () => input.sessionStorage?.save(grant ? JSON.stringify({ ...grant, remoteOrigin, version: 2 }) : null);
 
   const server = http.createServer(async (request, response) => {
     if (request.socket.remoteAddress !== "127.0.0.1") {
@@ -143,6 +170,8 @@ export const startDesktopFriendsPartiesCoordinationBroker = async (input: {
     }
     try {
       const body = await readJsonBody(request);
+      let taskGrant: CoordinationGrant | null = null;
+      let taskInstallation: string | null = null;
       if (request.url === "/v1/bootstrap") {
         const accessToken = typeof body.accessToken === "string" ? body.accessToken : "";
         if (accessToken.length < 16 || accessToken.length > 32_768 || /\s/u.test(accessToken)) {
@@ -160,6 +189,7 @@ export const startDesktopFriendsPartiesCoordinationBroker = async (input: {
           `${remoteOrigin}/api/account/session/friends-parties-coordination/exchange`,
           {
             method: "POST",
+            redirect: "error",
             headers: {
               Accept: "application/json",
               Authorization: `Bearer ${accessToken}`,
@@ -181,7 +211,6 @@ export const startDesktopFriendsPartiesCoordinationBroker = async (input: {
           !cookie || !Number.isFinite(expiresAtMs) || expiresAtMs <= now() ||
           !/^social_profile:sha256:[a-f0-9]{24}$/u.test(remoteProfileRef)
         ) {
-          grant = null;
           sendJson(response, upstream.status >= 400 ? upstream.status : 502, {
             schema: BROKER_SCHEMA,
             ok: false,
@@ -198,6 +227,7 @@ export const startDesktopFriendsPartiesCoordinationBroker = async (input: {
           remoteProfileRef,
           expiresAtMs,
         };
+        saveGrant();
         sendJson(response, 200, {
           schema: BROKER_SCHEMA,
           ok: true,
@@ -234,7 +264,31 @@ export const startDesktopFriendsPartiesCoordinationBroker = async (input: {
         });
         return;
       }
-      if (request.url === "/v1/proxy") {
+      if (request.url === "/v1/task-context") {
+        const profile = cleanIdentity(body.localProfileId, "coordination_local_profile_invalid");
+        const current = grant;
+        // Match the panel's reconnect result without renewing or transporting an expired grant.
+        if (!current || current.expiresAtMs <= now()) {
+          sendJson(response, 401, {
+            schema: BROKER_SCHEMA,
+            ok: false,
+            error: "coordination_session_unavailable",
+          });
+          return;
+        }
+        const installation = current.localProfileId === profile
+          ? await input.verifyTaskAccount?.(current.localProfileId, current.localSessionId) : null;
+        if (!installation || grant !== current ||
+            body.operation !== "pickup" && body.operation !== "acknowledge")
+          throw new Error("coordination_task_account_unavailable");
+        body.localSessionId = current.localSessionId;
+        body.method = "POST";
+        body.path = `${API_PREFIX}/streams/${body.operation}`;
+        body.body = { ...(body.payload as object), installation_id: installation };
+        taskGrant = current;
+        taskInstallation = installation;
+      }
+      if (request.url === "/v1/proxy" || request.url === "/v1/task-context") {
         const localProfileId = cleanIdentity(
           body.localProfileId,
           "coordination_local_profile_invalid",
@@ -248,7 +302,6 @@ export const startDesktopFriendsPartiesCoordinationBroker = async (input: {
           grant.localProfileId !== localProfileId ||
           grant.localSessionId !== localSessionId
         ) {
-          grant = null;
           sendJson(response, 401, {
             schema: BROKER_SCHEMA,
             ok: false,
@@ -259,28 +312,39 @@ export const startDesktopFriendsPartiesCoordinationBroker = async (input: {
         const method = typeof body.method === "string" ? body.method.toUpperCase() : "";
         if (!ALLOWED_METHODS.has(method)) throw new Error("coordination_method_invalid");
         const path = coordinationPath(body.path);
+        const requestBody = method === "GET" || body.body === null || body.body === undefined
+          ? undefined : JSON.stringify(body.body);
+        const current = grant;
         const upstream = await requestFetch(`${remoteOrigin}${path}`, {
           method,
+          redirect: "error",
           headers: {
             Accept: "application/json",
-            Cookie: grant.remoteCookie,
-            ...(body.body === null || body.body === undefined
+            Cookie: current.remoteCookie,
+            ...(requestBody === undefined
               ? {}
               : { "Content-Type": "application/json" }),
           },
-          body: body.body === null || body.body === undefined
-            ? undefined
-            : JSON.stringify(body.body),
+          body: requestBody,
           signal: AbortSignal.timeout(20_000),
         });
         const text = await upstream.text();
+        if (taskGrant && (grant !== taskGrant ||
+            await input.verifyTaskAccount?.(taskGrant.localProfileId, taskGrant.localSessionId) !== taskInstallation))
+          throw new Error("coordination_task_account_changed");
         let upstreamBody: unknown = null;
         try {
           upstreamBody = text ? JSON.parse(text) : null;
         } catch {
           upstreamBody = null;
         }
-        if (upstream.status === 401) grant = null;
+        if (grant !== current) throw new Error("coordination_session_changed");
+        if (upstream.status === 401) {
+          grant = null;
+          saveGrant();
+          sendJson(response, 401, { schema: BROKER_SCHEMA, ok: false, error: "coordination_session_unavailable" });
+          return;
+        }
         sendJson(response, 200, {
           schema: BROKER_SCHEMA,
           ok: true,

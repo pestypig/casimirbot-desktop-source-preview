@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -19,6 +19,13 @@ export type DesktopDeviceIdentity = Readonly<{
   deviceId: string;
   createdAt: string;
 }>;
+
+export const desktopPersonalMcpInstallationId = (deviceId: string): string => {
+  if (!/^desktop_device_[A-Za-z0-9_-]{22}$/u.test(deviceId)) {
+    throw new Error("Desktop device identity is invalid");
+  }
+  return `desktop_install_${createHash("sha256").update(deviceId).digest("hex").slice(0, 32)}`;
+};
 
 const parseIdentity = (value: unknown): DesktopDeviceIdentity | null => {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;

@@ -30,7 +30,7 @@ const rejectedRequestCode = (method: string): string => method === "thread/turns
  * bare Codex thread UUID. Reject other providers and malformed references. */
 export function codexThreadIdFromPairedTaskRef(value: unknown): string | null {
   if (typeof value !== "string") return null;
-  const match = /^(?:codex-task:|codex-thread:local:|codex:thread:)([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(value);
+  const match = /^(?:codex-task:|codex-thread:(?:local:)?|codex:thread:|codex:\/\/threads\/)([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(value);
   return match?.[1] ?? null;
 }
 
@@ -67,7 +67,7 @@ export function findInstalledCodexDesktopBinary(localAppData = process.env.LOCAL
   } catch { return null; }
 }
 
-/** Private local development adapter. It only reads stored user-visible items
+/** Local read-only adapter. It only reads stored user-visible items
  * from an existing Codex task. It never starts, resumes, steers or writes a turn. */
 export class CodexConversationReader {
   private child: ChildProcessWithoutNullStreams | null = null;
@@ -206,7 +206,14 @@ export class CodexConversationReader {
         ...(cursor ? { cursor } : {}),
       }) as { data?: unknown; nextCursor?: unknown } | null;
       if (!Array.isArray(response?.data)) throw new Error("codex_mirror_protocol_invalid");
-      turns.push(...response.data);
+      // Codex Desktop can expose an active turn with an empty summary while
+      // its user-visible commentary is already available in the item feed.
+      // Read only that newest turn's bounded visible items so the Float can
+      // show live progress without taking the task's writer or reading files.
+      if (page === 0 && response.data.length) {
+        const [newest, ...older] = response.data;
+        turns.push(await this.withCurrentTurnVisibleItem(taskId, newest), ...older);
+      } else turns.push(...response.data);
       const visible = projectCodexConversationMirror(turns, boundedLimit);
       if (visible.length === boundedLimit || response.nextCursor == null)
         return this.withLatestVisibleUpdates(taskId, visible, latestUpdatePages);
@@ -216,6 +223,41 @@ export class CodexConversationReader {
       cursor = response.nextCursor;
     }
     return this.withLatestVisibleUpdates(taskId, projectCodexConversationMirror(turns, boundedLimit), latestUpdatePages);
+  }
+
+  private async withCurrentTurnVisibleItem(taskId: string, candidate: unknown): Promise<unknown> {
+    if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) return candidate;
+    const turn = candidate as { id?: unknown; status?: unknown; items?: unknown };
+    if (turn.status === "completed" || !Array.isArray(turn.items) || turn.items.length ||
+      typeof turn.id !== "string" || !turn.id || turn.id.length > 160) return candidate;
+    try {
+      let cursor: string | null = null;
+      const seen = new Set<string>();
+      for (let page = 0; page < 3; page++) {
+        const response = await this.request("thread/items/list", {
+          threadId: taskId, turnId: turn.id, limit: 16, sortDirection: "desc",
+          ...(cursor ? { cursor } : {}),
+        }) as { data?: unknown; nextCursor?: unknown } | null;
+        if (!Array.isArray(response?.data)) break;
+        const visible = response.data.map(entry => entry && typeof entry === "object" &&
+          !Array.isArray(entry) ? (entry as { item?: unknown }).item : null)
+          .find(item => item && typeof item === "object" && !Array.isArray(item) &&
+            (item as { type?: unknown }).type === "agentMessage" &&
+            ((item as { phase?: unknown }).phase === "commentary" ||
+              (item as { phase?: unknown }).phase === "final_answer") &&
+            typeof (item as { text?: unknown }).text === "string" &&
+            !!(item as { text: string }).text.trim());
+        if (visible) return { ...turn, items: [visible] };
+        if (typeof response.nextCursor !== "string" || !response.nextCursor ||
+          seen.has(response.nextCursor)) break;
+        seen.add(response.nextCursor);
+        cursor = response.nextCursor;
+      }
+    } catch {
+      // The experimental item feed can be unavailable for a stored task.
+      // Keep the summary result rather than exposing transport diagnostics.
+    }
+    return candidate;
   }
 
   private async withLatestVisibleUpdates(taskId: string, turns: CodexMirrorTurn[], pageLimit: number): Promise<CodexMirrorTurn[]> {

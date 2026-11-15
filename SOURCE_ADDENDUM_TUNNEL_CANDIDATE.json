@@ -1,0 +1,74 @@
+{
+  "schema": "casimirbot.desktop_tunnel_source_addendum.v1",
+  "status": "private_working_copy_not_published",
+  "public_base_head": "2ecdce912999beabac0b294145a7d204bb3162b1",
+  "canonical_base_commit": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "canonical_frozen_source_commit": null,
+  "files": [
+    {
+      "path": "apps/desktop/src/mcp-tunnel.ts",
+      "canonical_sha256": "48f7e942bbbc53c21a49c4be3adf948f8187cb1fc182a438bd8474fe41718aee",
+      "export_sha256": "fd7ce1ce38b4992642680c17fcb39515f98c8ee404280e88c79d6fb6eed16831",
+      "bytes": 41218,
+      "previous_public_sha256": "44534238ebd421a653138170840e280ed7314cae95e3c27d7ffd9d7c2bf80d3d",
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "apps/desktop/src/mcp-tunnel-recovery-supervisor.ts",
+      "canonical_sha256": "6addb240b4ed037968568ec6702797f67fe998f4e5e72b01950126b060fc6c8c",
+      "export_sha256": "6addb240b4ed037968568ec6702797f67fe998f4e5e72b01950126b060fc6c8c",
+      "bytes": 5972,
+      "previous_public_sha256": "6036a4a9927e174f06bb54c83e2368c3f7cc421c5c882536b9b11f9637fa384c",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/mcp-tunnel-transition-broker.ts",
+      "canonical_sha256": "e2417798630a05a2e4c24400c8ff2d2c6c6eec162a85d44f25f2cbeb86ca4ed2",
+      "export_sha256": "f0c6cbb104cb8e956fe61467cf07a96239acf0011f8c9da5420e52038968469b",
+      "bytes": 44663,
+      "previous_public_sha256": "f0ef881276505e6abab65849a8fb39610d3388728115f30f93ee54ff414a2069",
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "apps/desktop/src/mcp-tunnel-transition-executor.ts",
+      "canonical_sha256": "bf1656355b09cd28752adca70b696d3d2699104b4789d82c30c9b5fa0e212398",
+      "export_sha256": "bf1656355b09cd28752adca70b696d3d2699104b4789d82c30c9b5fa0e212398",
+      "bytes": 10713,
+      "previous_public_sha256": "bd71a43bd44898f8d1f123c385e1c1ec699731bb22c1ab9bd09b7b48773c0abf",
+      "transformation": "identity"
+    }
+  ],
+  "review": {
+    "complete_changed_diff_reads": [
+      "apps/desktop/src/mcp-tunnel.ts",
+      "apps/desktop/src/mcp-tunnel-recovery-supervisor.ts",
+      "apps/desktop/src/mcp-tunnel-transition-broker.ts",
+      "apps/desktop/src/mcp-tunnel-transition-executor.ts"
+    ],
+    "complete_file_reads": [
+      "apps/desktop/src/mcp-tunnel-recovery-supervisor.ts",
+      "apps/desktop/src/mcp-tunnel-transition-executor.ts"
+    ],
+    "additional_context_read": [
+      "Tunnel process launch/readiness, scope changes and Stop",
+      "Broker bearer admission, bounded request parsing, deduplication and response projection",
+      "Main startup cancellation generation call site; main integration remains held"
+    ],
+    "findings": [
+      "Credentials are stored in encrypted profile-hashed vaults with embedded owner identity. Unowned legacy fallback remains developer-only. A reproduced cleared-profile fallback was repaired with a persistent per-profile denial marker; explicit Configure and other profiles remain independent.",
+      "Start, Stop, credential removal and scope transition validate the account session. Concurrent launch is excluded; Stop cancels launch before spawn. Active account revalidation withdraws a tunnel on owner mismatch and uses bounded read-only recovery for temporary account unavailability.",
+      "Automatic startup and recovery never select Full Harness. Recovery has finite attempts and rejects a changed session or ordinary account. Startup cancellation is now checked across its initial account lookup, closing a reproduced late-restart race.",
+      "Executable pinning accepts exact bytes or the reviewed content digest excluding only Authenticode mutable fields, with bounded PE/security-directory structure and exact appended-certificate geometry. This is content identity, not a claim that a certificate chain was verified here.",
+      "The loopback POST broker requires a timing-safe bearer check, bounded exact request envelopes and native callbacks for current profile/device/session authority. Personal setup, presentation and voice remain distinct from developer Full Harness transition authority.",
+      "Setup reads project bounded account-scoped state and exact source/destination references. Presentation receipts grant no authority. Native Responses apply now rejects non-finite expiry dates; two regression fixtures reproduced the previous false approval receipt.",
+      "Transition admission coalesces identical request references and rejects conflicts. Native handler and main composition remain responsible for final approval and current account checks; this source review does not establish installed transport or paid provider acceptance."
+    ],
+    "rights_scope": "First-party source only. No tunnel client binary, vault, bearer, account cookie, active grant or user message copied."
+  },
+  "total_selected_files": 99,
+  "limits": [
+    "Private source proposal and local fixture/loopback tests only; no user tunnel, live credential, account grant, voice session or funded model run changed.",
+    "Main-process composition, fixed runtime assets and final source freeze remain held. Shared/server dependencies are explicit external inputs, not part of this desktop preview.",
+    "Installed restart/revocation and signed ordinary-account acceptance must run on the matching later build/domain; R378 does not contain these repairs."
+  ]
+}

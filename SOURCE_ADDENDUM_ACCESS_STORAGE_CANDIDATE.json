@@ -1,0 +1,73 @@
+{
+  "schema": "casimirbot.desktop_access_storage_source_addendum.v1",
+  "status": "private_working_copy_not_published",
+  "public_base_head": "2ecdce912999beabac0b294145a7d204bb3162b1",
+  "canonical_base_commit": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "canonical_frozen_source_commit": null,
+  "files": [
+    {
+      "path": "apps/desktop/src/local-developer-access.ts",
+      "canonical_sha256": "04a6db68d318fad78ba34e7888812db5e5f6f4492c95e7eae140db995f37b1c6",
+      "export_sha256": "04a6db68d318fad78ba34e7888812db5e5f6f4492c95e7eae140db995f37b1c6",
+      "bytes": 17807,
+      "previous_public_sha256": "17dcdf642289aeab52fdd2da20a085196927586e6706e7a326d9df016e4eb4b3",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/local-developer-access-controller.ts",
+      "canonical_sha256": "51328b41576e419a305d661fc4777709da6f6eab9d7919e095d5b9227fdea261",
+      "export_sha256": "51328b41576e419a305d661fc4777709da6f6eab9d7919e095d5b9227fdea261",
+      "bytes": 16612,
+      "previous_public_sha256": "b2a5a67fb479ff81893121e120c9003259ea2ebcfa4fda95967c53f783b6645c",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/local-developer-usb-files.ts",
+      "canonical_sha256": "87756aeb54575267b28de9e868b21078a13d83acf904829b9dd901c426028492",
+      "export_sha256": "87756aeb54575267b28de9e868b21078a13d83acf904829b9dd901c426028492",
+      "bytes": 2360,
+      "previous_public_sha256": "004a50d9498585139abd0030138dfd7a3c63b7d05aabdef914f3c1864ccc04d7",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/civilization-maps-browser-key-store.ts",
+      "canonical_sha256": "d1131aed13fac140289a8288bad5157bc3e88361733f3376246c0f8385f6bbc2",
+      "export_sha256": "d1131aed13fac140289a8288bad5157bc3e88361733f3376246c0f8385f6bbc2",
+      "bytes": 3414,
+      "previous_public_sha256": "3262a4d081ff0dfc4def4000d3ddcfac583468a83b59ab13388a29b050db394b",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/solar-observation-save.ts",
+      "canonical_sha256": "05eae77713bc14f08bcc78ba606d38b639307fba71f182a8445814422c84f36e",
+      "export_sha256": "05eae77713bc14f08bcc78ba606d38b639307fba71f182a8445814422c84f36e",
+      "bytes": 4323,
+      "previous_public_sha256": "c5d19b556b72a93805aae53effbae3abfcfa542e7c286a9c0068c890845da9f0",
+      "transformation": "identity"
+    }
+  ],
+  "review": {
+    "complete_file_reads": [
+      "apps/desktop/src/local-developer-access.ts",
+      "apps/desktop/src/local-developer-access-controller.ts",
+      "apps/desktop/src/local-developer-usb-files.ts",
+      "apps/desktop/src/civilization-maps-browser-key-store.ts",
+      "apps/desktop/src/solar-observation-save.ts"
+    ],
+    "findings": [
+      "USB renewal is limited to a strictly newer signed grant from the same previously approved issuer for the same device/profile/key. No first grant, different profile or locally disabled profile is admitted automatically. Revocation/time/signature checks remain active.",
+      "USB discovery reads at most 32 newest matching grant filenames, with a 128 KiB JSON bound per document and symlink rejection. Tests use disposable directories; no actual USB document is read.",
+      "New issuer bootstrap requires base developer policy, rather than a temporary lease overlay. Regression tests reproduced a same-session policy downgrade across native approval; rechecking base policy now rejects it before issuer creation or backup.",
+      "Controller distinguishes transient account/vault failures from definitive grant loss and reports native lease acknowledgement separately. Owner identity is rechecked after async operations.",
+      "Civilization Maps keys use profile-hashed protected records and embedded profile binding; clearing records a profile-specific tombstone. Legacy unowned records are available only to developer-mode migration, never ordinary profiles.",
+      "Solar saves admit authenticated owner modes, bind session/profile/type across the dialog, verify and sanitize observation JSON, and write only a new native-selected JSON file. Observation replay identity is not scientific admission."
+    ],
+    "rights_scope": "First-party code only. Synthetic signatures and storage ports in tests; no live grants, map keys, native protected vaults or observation data copied."
+  },
+  "total_selected_files": 90,
+  "limits": [
+    "Private source proposal and fixture tests only; actual Windows protected storage, hardware USB and native account/renderer integration remain separate installed checks.",
+    "Shared/server schemas are explicit canonical test fixtures and remain outside this desktop preview.",
+    "No trust approval, paid map/provider call, live grant issuance, scientific validation or package publication occurred. Source freeze remains pending."
+  ]
+}

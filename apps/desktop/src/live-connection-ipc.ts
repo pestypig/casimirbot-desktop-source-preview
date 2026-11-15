@@ -47,10 +47,11 @@ export function createLiveConnectionIpc(input: {
     if (Object.keys(value).some(key => !allowed.includes(key))) return { ok: false, code: "request_rejected" };
     let account: ActiveDesktopAccount;
     try { account = await input.readAccount(); } catch { return { ok: false, code: "sign_in_required" }; }
+    const allowLauncherKey = account.accountType === "developer";
     try {
       if (!trusted()) return { ok: false, code: "account_changed" };
       if (value.action === "inspect") return { ok: true, code: "saved",
-        state: input.store.inspect(account.profileId),
+        state: input.store.inspect(account.profileId, allowLauncherKey),
         roomHostedInterpreterCanaryEnabled: input.hostedRoomInterpreterEnabled?.() === true,
         roomHostedInterpreterEvaluationEnabled: input.hostedRoomEvaluationEnabled?.() === true };
       if (value.action === "gemini_inspect") return { ok: true, code: "gemini_saved",
@@ -60,7 +61,8 @@ export function createLiveConnectionIpc(input: {
         const result = await input.store.testGemini(account.profileId);
         const current = await input.readAccount().catch(() => null);
         if (!trusted() || !current || current.sessionId !== account.sessionId ||
-            current.profileId !== account.profileId) return { ok: false, code: "account_changed" };
+            current.profileId !== account.profileId || current.accountType !== account.accountType)
+          return { ok: false, code: "account_changed" };
         return result;
       }
       if (value.action === "gemini_reflection_probe") {
@@ -78,20 +80,22 @@ export function createLiveConnectionIpc(input: {
           return { ok: false, code: "gemini_invalid_key_format" };
         const current = await input.readAccount().catch(() => null);
         if (!trusted() || !current || current.sessionId !== account.sessionId ||
-            current.profileId !== account.profileId) return { ok: false, code: "account_changed" };
+            current.profileId !== account.profileId || current.accountType !== account.accountType)
+          return { ok: false, code: "account_changed" };
         return value.action === "gemini_save"
           ? input.store.saveGemini(account.profileId, value.key)
           : input.store.disconnectGemini(account.profileId);
       }
       if (value.action === "conversation_inspect") {
         const current = await input.readAccount();
-        if (!trusted() || current.sessionId !== account.sessionId || current.profileId !== account.profileId)
+        if (!trusted() || current.sessionId !== account.sessionId || current.profileId !== account.profileId ||
+            current.accountType !== account.accountType)
           return { ok: false, code: "account_changed" };
         return { ok: true, code: "conversation_ready",
-          conversation: input.store.conversationView(account.profileId, account.sessionId) };
+          conversation: input.store.conversationView(account.profileId, account.sessionId, allowLauncherKey) };
       }
-      if (value.action === "conversation_clear") return await input.store.clearConversation(account.profileId, account.sessionId);
-      if (value.action === "conversation_stop") return await input.store.stopConversation(account.profileId, account.sessionId, value.turn_id);
+      if (value.action === "conversation_clear") return await input.store.clearConversation(account.profileId, account.sessionId, allowLauncherKey);
+      if (value.action === "conversation_stop") return await input.store.stopConversation(account.profileId, account.sessionId, value.turn_id, allowLauncherKey);
       if (value.action === "room_hosted_interpreter_stop") {
         if (account.accountType !== "developer" ||
             typeof value.room_id !== "string" || !ROOM_INTERPRETER_ROOM_ID_PATTERN.test(value.room_id) ||
@@ -116,16 +120,17 @@ export function createLiveConnectionIpc(input: {
             active.controller.abort();
             activeTurnAborted = true;
           }
-          const oldKey = input.store.keyForProfile(account.profileId);
+          const oldKey = input.store.keyForProfile(account.profileId, allowLauncherKey);
           const retainedConfirmed = input.closeRetainedRoomConversations
             ? await input.closeRetainedRoomConversations(account.profileId, oldKey).catch(() => false)
             : true;
           const current = await input.readAccount().catch(() => null);
           if (!trusted() || !current || current.sessionId !== account.sessionId ||
-              current.profileId !== account.profileId) return { ok: false, code: "account_changed" };
+              current.profileId !== account.profileId || current.accountType !== account.accountType)
+            return { ok: false, code: "account_changed" };
           const changed = value.action === "save"
-            ? input.store.save(account.profileId, value.key)
-            : input.store.disconnect(account.profileId);
+            ? input.store.save(account.profileId, value.key, allowLauncherKey)
+            : input.store.disconnect(account.profileId, allowLauncherKey);
           return input.closeRetainedRoomConversations
             ? { ...changed, cleanupConfirmed: retainedConfirmed && !activeTurnAborted }
             : changed;
@@ -156,7 +161,7 @@ export function createLiveConnectionIpc(input: {
             !input.hostedRoomEvaluationEnabled?.())
           return { ok: false, code: "room_hosted_interpreter_not_enabled" };
         if (rotatingProfiles.has(account.profileId)) return { ok: false, code: "room_hosted_interpreter_busy" };
-        if (!input.store.keyForProfile(account.profileId)) return { ok: false, code: "missing_key" };
+        if (!input.store.keyForProfile(account.profileId, true)) return { ok: false, code: "missing_key" };
         if (value.action === "room_hosted_interpreter_run" ||
             value.action === "room_hosted_interpreter_evaluation_run") {
           const identity = `${account.sessionId}:${value.room_id}:${value.request_id}`;
@@ -172,7 +177,8 @@ export function createLiveConnectionIpc(input: {
                 value.interpreter_session_id, value.generation as number,
                 value.request_id as string, controller.signal);
             const current = await input.readAccount();
-            if (!trusted() || current.sessionId !== account.sessionId || current.profileId !== account.profileId)
+            if (!trusted() || current.sessionId !== account.sessionId || current.profileId !== account.profileId ||
+                current.accountType !== account.accountType)
               return { ok: false, code: "account_changed" };
             return result;
           } finally { activeHostedTurns.delete(identity); }
@@ -182,23 +188,25 @@ export function createLiveConnectionIpc(input: {
         const result = await handler(account, value.room_id,
           value.interpreter_session_id, value.generation as number);
         const current = await input.readAccount();
-        if (!trusted() || current.sessionId !== account.sessionId || current.profileId !== account.profileId)
+        if (!trusted() || current.sessionId !== account.sessionId || current.profileId !== account.profileId ||
+            current.accountType !== account.accountType)
           return { ok: false, code: "account_changed" };
         return result;
       }
       if (value.action !== "test_chat" && value.action !== "conversation_send" &&
           (value.action !== "test" || !(LIVE_CONNECTION_MODELS as readonly unknown[]).includes(value.model)))
         return { ok: false, code: "request_rejected" };
-      const result = value.action === "test_chat" ? await input.store.testChat(account.profileId)
-        : value.action === "conversation_send" ? await input.store.sendConversation(account.profileId, account.sessionId, value.prompt, value.turn_id)
-        : await input.store.test(account.profileId, value.model as LiveConnectionModel);
+      const result = value.action === "test_chat" ? await input.store.testChat(account.profileId, allowLauncherKey)
+        : value.action === "conversation_send" ? await input.store.sendConversation(account.profileId, account.sessionId, value.prompt, value.turn_id, allowLauncherKey)
+        : await input.store.test(account.profileId, value.model as LiveConnectionModel, allowLauncherKey);
       let current: ActiveDesktopAccount;
       try { current = await input.readAccount(); }
       catch {
         if (value.action === "conversation_send") void input.store.stopConversation(account.profileId, account.sessionId, value.turn_id);
         return { ok: false, code: "account_changed" };
       }
-      if (!trusted() || current.sessionId !== account.sessionId || current.profileId !== account.profileId) {
+      if (!trusted() || current.sessionId !== account.sessionId || current.profileId !== account.profileId ||
+          current.accountType !== account.accountType) {
         if (value.action === "conversation_send") void input.store.stopConversation(account.profileId, account.sessionId, value.turn_id);
         return { ok: false, code: "account_changed" };
       }

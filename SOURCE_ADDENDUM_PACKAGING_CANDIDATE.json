@@ -1,0 +1,113 @@
+{
+  "schema": "casimirbot.desktop_packaging_source_addendum.v1",
+  "status": "private_working_copy_not_published",
+  "public_base_head": "2ecdce912999beabac0b294145a7d204bb3162b1",
+  "canonical_base_commit": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "canonical_frozen_source_commit": null,
+  "files": [
+    {
+      "path": "apps/desktop/electron-builder.config.cjs",
+      "canonical_sha256": "a314a1b97c23c21d24a2e8704c003d11243891f94f4a0e3e66e7e7a4d3ef6d57",
+      "export_sha256": "635c91feaaa967954d8bd4f32bc9b92e9ba6dff7fa3d7f262c68cf2008d13cbe",
+      "bytes": 3174,
+      "previous_public_sha256": "9fa351f825545054f50cae1f3dc8da02b1b83f90fc9bbfcea3528a550aad337e",
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "apps/desktop/scripts/build-host.mjs",
+      "canonical_sha256": "65b8e3bb294c2a6ade8e58918c2dfd3be54317daff4cda71ee042e8f3f09f7c2",
+      "export_sha256": "daabd078c9e94a3fb51f9cfb00d25b5554f130b52edb2330b5fbe48a2d5029a7",
+      "bytes": 7791,
+      "previous_public_sha256": "73b2d5630fe4365ed965d479f85f5f197eca4bf879b4f4f46d38e704de5ce1f6",
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "apps/desktop/scripts/stage-runtime.mjs",
+      "canonical_sha256": "61968571bc220afa3c5d3a38a1d7da4167a6b9885409b7a631dfa803bcc0db79",
+      "export_sha256": "fdf5c9d62152c06640d154a1c81fb55b543d341872068669dacc3379564e3342",
+      "bytes": 14001,
+      "previous_public_sha256": "0fbcc70a9a4cd7acc013f25a8d749928cb3bef2169228fcf5c9f5d9921cc9f45",
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "apps/desktop/scripts/verify-runtime-tree.mjs",
+      "canonical_sha256": "853828f88fbbf44b51e742eacbe0316353718584463432ce49cc49f9d40f6287",
+      "export_sha256": "4b2e2cbea9412c8e690b6e5f2a5ff4475921058ade7f32cb095ccab096d65f9e",
+      "bytes": 16030,
+      "previous_public_sha256": "cb1db888e6df36b77b9dc74c701b1eda2a127d5f570138c1de1761e530067d29",
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "apps/desktop/scripts/pe-signature-content.mjs",
+      "canonical_sha256": "e6e136fc8cefeba77cbd8b4eeae86659852c4b9abb453ac2bea8a15b4405ad06",
+      "export_sha256": "e6e136fc8cefeba77cbd8b4eeae86659852c4b9abb453ac2bea8a15b4405ad06",
+      "bytes": 3519,
+      "previous_public_sha256": "37c5bb10a8f668828ca3b7c68c0afac938e7579e4a76fdc6df59971c801b475e",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/updater.ts",
+      "canonical_sha256": "69a6a19afb5558df8feaafc37b0aaff0501bee8c700cd9bf907883aed86a4f31",
+      "export_sha256": "69a6a19afb5558df8feaafc37b0aaff0501bee8c700cd9bf907883aed86a4f31",
+      "bytes": 14912,
+      "previous_public_sha256": "5ebe2e574241fba6fe751ddd4813f93a29b9d39964dcf6057829f9cc351cb214",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/desktop-update-manifest.ts",
+      "canonical_sha256": "9ebe60ada99373df7d6dd9bbff370b4218cb9f5d0b6011f2e6f1811b4b947572",
+      "export_sha256": "0094a08b5d39c7d2081103e89e592443cb3d864e31899be4bc7a9d9c9e28fe35",
+      "bytes": 4847,
+      "previous_public_sha256": "00758652adba46ddbd6b7a04ef3b91f9d1f375e9bcb96d12c51579603120907f",
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "apps/desktop/scripts/smoke-packaged-launch.ps1",
+      "canonical_sha256": "c122a725d821a8be5c1d8972ce45a4462ecc64649098099d48feeb373e04c187",
+      "export_sha256": "c122a725d821a8be5c1d8972ce45a4462ecc64649098099d48feeb373e04c187",
+      "bytes": 9881,
+      "previous_public_sha256": "1058bb63c9372ff75ea83e403b2f35689a85a214749f74e5cc4e72a601a82c18",
+      "transformation": "identity"
+    }
+  ],
+  "review": {
+    "complete_file_reads": [
+      "apps/desktop/electron-builder.config.cjs",
+      "apps/desktop/scripts/pe-signature-content.mjs",
+      "apps/desktop/src/updater.ts",
+      "apps/desktop/src/desktop-update-manifest.ts"
+    ],
+    "complete_changed_diff_reads": [
+      "apps/desktop/electron-builder.config.cjs",
+      "apps/desktop/scripts/build-host.mjs",
+      "apps/desktop/scripts/stage-runtime.mjs",
+      "apps/desktop/scripts/verify-runtime-tree.mjs",
+      "apps/desktop/scripts/pe-signature-content.mjs",
+      "apps/desktop/src/updater.ts",
+      "apps/desktop/src/desktop-update-manifest.ts",
+      "apps/desktop/scripts/smoke-packaged-launch.ps1"
+    ],
+    "additional_context_reads": [
+      "stage-runtime dependency validation and runtime copy controls",
+      "verify-runtime-tree package root admission and manifest checks",
+      "smoke-packaged-launch process ancestry and cleanup scopes"
+    ],
+    "findings": [
+      "Packaging explicitly includes native keyring, local music helpers and separately gated private Companion/solar scripts; their runtime assets and licenses are not exported by this source addendum.",
+      "Build-host selects desktop-entry and separate personal MCP stdio with explicit private/public flags. Runtime staging verifies required dependency versions, service hash and data allowlist before replacing staged runtime; renderer cache is copied by dereferencing its source junction.",
+      "Runtime verifier admits canonical trusted private build roots, compares private sandbox copies and personal MCP entry, and checks PE content identity across signing. Its changed private-dev-channel dependency remains held until reviewed.",
+      "PE content digest excludes only checksum/security directory and validated certificate append/padding. It is not Authenticode signer verification; that remains a separate release gate.",
+      "Update manifest verifies detached signature, repository, version, publisher, latest metadata digest and installer SHA512/SHA256 agreement. Downloaded file bytes are rehashed before enabling installation.",
+      "Updater retains explicit Download and Restart/install, disallows downgrade and automatic install-on-quit, records custom-profile handoff and reports incomplete installation. Unit tests cannot establish a real NSIS relaunch.",
+      "Smoke process traversal checks descendant creation time and caps collected PIDs; cleanup remains confined to its generated test root. This script was parsed only, not launched.",
+      "Duplicate download admission reproduced while manifest verification was pending. A native in-flight guard now covers verification and download; repeated feed availability cannot replace the selected candidate. The guard clears on failure so an explicit retry remains possible."
+    ],
+    "rights_scope": "First-party source changes only. No runtime assets, signing credentials, binary content or local profiles exported."
+  },
+  "total_selected_files": 83,
+  "limits": [
+    "Source-only private proposal; packaging scripts and PowerShell smoke were not executed. No new installed package or release verification claim.",
+    "Private channel dependency, asset/license closure and main-process integration remain held. Existing preview helpers can be older than canonical source.",
+    "Azure signing, Casimir release gate, immutable publication, website promotion and installed ordinary-account update remain separate pending checks."
+  ]
+}

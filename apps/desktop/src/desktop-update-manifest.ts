@@ -55,7 +55,8 @@ export async function verifyDesktopUpdateCandidate(input: {
     if (!createPublicKey(input.publicKeyPem) || !verify(null, manifestBytes, createPublicKey(input.publicKeyPem), signature)) fail();
   } catch { fail(); }
 
-  if (manifest.schema !== "casimir_desktop_release_manifest/1" ||
+  if (!["casimir_desktop_release_manifest/1",
+      "casimir_desktop_release_manifest/2"].includes(String(manifest.schema)) ||
       manifest.binaryRepository !== input.repository ||
       manifest.version !== input.version ||
       manifest.publisherName !== input.expectedPublisher ||

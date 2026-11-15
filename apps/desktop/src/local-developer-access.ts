@@ -198,6 +198,25 @@ export class LocalDeveloperAccess {
     this.record("grant_imported", profileId, preview.grantId);
     this.save();
   }
+  importRenewalFromTrustedIssuer(value: unknown, profileId: string): boolean {
+    const state = this.load();
+    if (state.disabledProfiles.includes(profileId) || !state.imported) return false;
+    const currentIssuer = developerFingerprint(state.imported.issuerPublicKey);
+    if (state.trustedIssuers[currentIssuer] !== state.imported.issuerPublicKey) return false;
+    const preview = this.preview(value, profileId);
+    if (!preview.trusted || preview.issuerId !== currentIssuer) return false;
+    const currentIssuedAt = state.imported.grants
+      .filter(grant => grant.payload.profileId === profileId &&
+        grant.payload.deviceId === this.options.deviceId &&
+        grant.payload.publicKey === state.device.publicKey)
+      .reduce((latest, grant) => Math.max(latest, grant.payload.issuedAt), 0);
+    if (currentIssuedAt === 0) return false;
+    const nextIssuedAt = localDeveloperBundleSchema.parse(value).grants
+      .find(grant => grant.payload.grantId === preview.grantId)?.payload.issuedAt ?? 0;
+    if (nextIssuedAt <= currentIssuedAt) return false;
+    this.import(value, profileId, currentIssuer);
+    return true;
+  }
   importRevocations(value: unknown) {
     this.checkClock(); const bundle = localDeveloperBundleSchema.parse(value);
     this.validateBundle(bundle);

@@ -13,6 +13,11 @@ export const DESKTOP_MCP_TRANSITION_RESPONSE_DRAIN_MS = 15_000 as const;
 
 export type DesktopMcpTunnelTransitionControllerPort = {
   getState(): DesktopMcpTunnelState;
+  getStateForAccount?(account: Readonly<{
+    profileId: string;
+    accountType: "developer" | "user";
+  }> | null): DesktopMcpTunnelState;
+  isBoundToAccountSession?(accountSessionId: string): boolean;
   stop(): Promise<DesktopMcpTunnelState>;
   switchScope?(
     accountSessionId: string,
@@ -40,6 +45,7 @@ export type DesktopMcpTunnelReadOnlyAutoStartOutcome = Readonly<{
     | "ready"
     | "not_configured"
     | "already_running"
+    | "cancelled"
     | "account_unavailable"
     | "developer_required"
     | "start_failed"
@@ -59,9 +65,11 @@ export const startDesktopMcpTunnelForUserSession = async (input: {
     throw new Error("mcp_tunnel_full_developer_account_required");
   }
   const initial = input.controller.getState();
-  if (initial.processRunning && initial.scope === input.requestedScope) {
-    return initial;
+  if (initial.processRunning &&
+      !input.controller.isBoundToAccountSession?.(input.accountSessionId)) {
+    throw new Error("Tunnel account session changed before scope transition");
   }
+  if (initial.processRunning && initial.scope === input.requestedScope) return initial;
   try {
     const state = initial.processRunning && input.controller.switchScope
       ? await input.controller.switchScope(
@@ -95,28 +103,17 @@ export const startDesktopMcpTunnelForUserSession = async (input: {
 
 export const autoStartConfiguredDesktopMcpTunnelReadOnly = async (input: {
   controller: DesktopMcpTunnelTransitionControllerPort;
+  isCancelled?(): boolean;
   resolveAccount(): Promise<{
     sessionId: string;
+    profileId?: string;
     accountType: "developer" | "user";
   }>;
 }): Promise<DesktopMcpTunnelReadOnlyAutoStartOutcome> => {
+  if (input.isCancelled?.()) return Object.freeze({ attempted: false, ready: false, reason: "cancelled" });
   const initial = input.controller.getState();
-  if (!initial.configured) {
-    return Object.freeze({
-      attempted: false,
-      ready: false,
-      reason: "not_configured",
-    });
-  }
-  if (initial.processRunning) {
-    return Object.freeze({
-      attempted: false,
-      ready: initial.ready &&
-        initial.scope === "local_supervisor_coordination_and_device_check",
-      reason: "already_running",
-    });
-  }
   const account = await input.resolveAccount().catch(() => null);
+  if (input.isCancelled?.()) return Object.freeze({ attempted: false, ready: false, reason: "cancelled" });
   if (!account) {
     return Object.freeze({
       attempted: false,
@@ -131,10 +128,19 @@ export const autoStartConfiguredDesktopMcpTunnelReadOnly = async (input: {
       reason: "developer_required",
     });
   }
+  if (initial.processRunning &&
+      !input.controller.isBoundToAccountSession?.(account.sessionId)) {
+    return Object.freeze({ attempted: false, ready: false,
+      reason: "account_unavailable" });
+  }
   // Account restoration is asynchronous. A native owner action can start or
   // reconfigure the tunnel while it resolves; startup must not replace that
   // newer decision with its default read-only scope.
-  const current = input.controller.getState();
+  const current = account.profileId && input.controller.getStateForAccount
+    ? input.controller.getStateForAccount({
+        profileId: account.profileId, accountType: account.accountType,
+      })
+    : input.controller.getState();
   if (!current.configured) {
     return Object.freeze({ attempted: false, ready: false, reason: "not_configured" });
   }
@@ -162,11 +168,41 @@ export const autoStartConfiguredDesktopMcpTunnelReadOnly = async (input: {
   });
 };
 
+/** Account cookies and the native USB developer lease can restore after the
+ * window opens. Retry only that bounded startup window; owner Stop or an
+ * explicit scope change cancels it. */
+export const autoStartReadOnlyAfterAccountRestore = async (input: Parameters<
+  typeof autoStartConfiguredDesktopMcpTunnelReadOnly
+>[0] & Readonly<{
+  isCancelled(): boolean;
+  retryDelaysMs?: readonly number[];
+  wait?: (delayMs: number) => Promise<void>;
+}>): Promise<DesktopMcpTunnelReadOnlyAutoStartOutcome> => {
+  const delays = input.retryDelaysMs ?? [1_000, 3_000, 8_000, 15_000, 30_000];
+  const wait = input.wait ?? ((delayMs: number) => new Promise<void>(resolve => {
+    const timer = setTimeout(resolve, delayMs);
+    timer.unref();
+  }));
+  let result = await autoStartConfiguredDesktopMcpTunnelReadOnly(input);
+  for (const delayMs of delays) {
+    if ((result.reason !== "account_unavailable" &&
+         result.reason !== "developer_required") || input.isCancelled()) break;
+    await wait(delayMs);
+    if (input.isCancelled()) break;
+    result = await autoStartConfiguredDesktopMcpTunnelReadOnly(input);
+  }
+  return result;
+};
+
 export const restoreDesktopMcpTunnelReadOnly = async (input: {
   controller: DesktopMcpTunnelTransitionControllerPort;
   accountSessionId: string;
 }): Promise<boolean> => {
   const initial = input.controller.getState();
+  if (initial.processRunning &&
+      !input.controller.isBoundToAccountSession?.(input.accountSessionId)) {
+    throw new Error("Tunnel account session changed before scope transition");
+  }
   if (initial.processRunning && input.controller.switchScope) {
     const state = await input.controller.switchScope(
       input.accountSessionId,
@@ -190,8 +226,19 @@ export const executeDesktopMcpTunnelTransitionNow = async (input: {
   accountSessionId: string;
   targetScope: DesktopMcpTunnelScope;
 }): Promise<DesktopMcpTunnelTransitionExecution> => {
+  const initial = input.controller.getState();
+  if (initial.processRunning &&
+      !input.controller.isBoundToAccountSession?.(input.accountSessionId)) {
+    return Object.freeze({
+      requestedScope: input.targetScope,
+      finalScope: initial.scope,
+      requestedScopeReady: false,
+      readOnlyFallbackAttempted: false,
+      readOnlyFallbackReady: false,
+      failureReason: "account_session_changed",
+    });
+  }
   try {
-    const initial = input.controller.getState();
     const state = initial.processRunning && input.controller.switchScope
       ? await input.controller.switchScope(
           input.accountSessionId,

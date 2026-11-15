@@ -8,6 +8,16 @@ const desktopRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const defaultManifest = path.join(desktopRoot, '.private-dev-channel.json');
 const schema = 'casimir.private_dev_channel.v1';
 const buildName = /^release-[A-Za-z0-9][A-Za-z0-9.-]*$/u;
+const trustedExternalBuildRoot = process.platform === 'win32'
+  ? 'J:\\CasimirBot\\private-builds' : null;
+
+export function isTrustedPrivateBuildPath(rootReal, build, externalRoot = trustedExternalBuildRoot) {
+  if (build.startsWith(`${rootReal}${path.sep}`) && path.dirname(build) === rootReal)
+    return true;
+  if (!externalRoot) return false;
+  const allowed = path.resolve(externalRoot);
+  return build.startsWith(`${allowed}${path.sep}`) && path.dirname(build) === allowed;
+}
 
 const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
@@ -43,7 +53,7 @@ export function inspectPrivateBuild(root, name, expected = null) {
   if (typeof name !== 'string' || !buildName.test(name)) throw Error('invalid_private_build_name');
   const rootReal = realpathSync.native(root);
   const build = realpathSync.native(path.join(rootReal, name));
-  if (!build.startsWith(`${rootReal}${path.sep}`) || path.dirname(build) !== rootReal)
+  if (!isTrustedPrivateBuildPath(rootReal, build))
     throw Error('private_build_outside_desktop_root');
   const executable = path.join(build, 'win-unpacked', 'CasimirBot.exe');
   const appAsar = path.join(build, 'win-unpacked', 'resources', 'app.asar');
@@ -119,6 +129,45 @@ export function selectPrivateBuild(root, manifestPath, name) {
   return next;
 }
 
+/** Recover a selected build whose package was archived outside the desktop
+ * root. This is deliberately narrower than select: a still-valid selection
+ * must use the normal stage/handoff path, and the replacement must match the
+ * independently observed running EXE hash. */
+export function reconcileStalePrivateBuild(root, manifestPath, expectedOldCurrent,
+    currentName, rollbackName, expectedCurrentExeHash) {
+  const old = readManifest(manifestPath);
+  if (!old || old.current.name !== expectedOldCurrent || old.pending ||
+      currentName === rollbackName || !/^[a-f0-9]{64}$/u.test(expectedCurrentExeHash ?? ''))
+    throw Error('private_channel_reconcile_request_invalid');
+  let currentStillValid = false;
+  try {
+    inspectPrivateBuild(root, old.current.name, old.current.hashes);
+    currentStillValid = true;
+  } catch (error) {
+    if (error?.code !== 'ENOENT' && error?.message !== 'private_build_outside_desktop_root')
+      throw error;
+  }
+  if (currentStillValid) throw Error('private_channel_reconcile_current_still_valid');
+  const profilePath = verifyProfilePath(old.profilePath);
+  const current = inspectPrivateBuild(root, currentName);
+  const rollback = inspectPrivateBuild(root, rollbackName);
+  if (current.hashes.exe !== expectedCurrentExeHash)
+    throw Error('private_channel_reconcile_exe_hash_mismatch');
+  const next = {
+    ...old,
+    current: { name: current.name, hashes: current.hashes },
+    rollback: { name: rollback.name, hashes: rollback.hashes },
+    pending: null,
+    pendingAt: null,
+    lastHandoffError: null,
+    profilePath,
+    selectedAt: new Date().toISOString(),
+    reconciliation: { from: old.current.name, at: new Date().toISOString() },
+  };
+  writeManifest(manifestPath, next);
+  return next;
+}
+
 export function stagePrivateBuild(root, manifestPath, name) {
   const old = readManifest(manifestPath);
   if (!old) throw Error('private_channel_no_selected_build');
@@ -129,6 +178,18 @@ export function stagePrivateBuild(root, manifestPath, name) {
   const candidate = inspectPrivateBuild(root, name);
   const next = { ...old, pending: { name: candidate.name, hashes: candidate.hashes }, lastHandoffError: null,
     pendingAt: new Date().toISOString() };
+  writeManifest(manifestPath, next);
+  return next;
+}
+
+export function unstagePrivateBuild(root, manifestPath, expectedPending) {
+  const old = readManifest(manifestPath);
+  if (!old?.pending || old.pending.name !== expectedPending)
+    throw Error('private_channel_pending_changed');
+  inspectPrivateBuild(root, old.current.name, old.current.hashes);
+  if (old.rollback) inspectPrivateBuild(root, old.rollback.name, old.rollback.hashes);
+  inspectPrivateBuild(root, old.pending.name, old.pending.hashes);
+  const next = { ...old, pending: null, pendingAt: null, lastHandoffError: null };
   writeManifest(manifestPath, next);
   return next;
 }
@@ -287,6 +348,15 @@ export function parsePrivateHandoffArguments(argv) {
   return { currentName, pendingName, oldPid };
 }
 
+export function parsePrivateColdLaunchArguments(argv) {
+  const [command, currentName, pendingName, extra] = argv.slice(2);
+  if (command !== 'launch-pending' || !buildName.test(currentName ?? '') ||
+      !buildName.test(pendingName ?? '') || currentName === pendingName ||
+      extra !== undefined)
+    throw Error('private_channel_invalid_cold_launch_request');
+  return { currentName, pendingName };
+}
+
 function spawnPrivateExecutable(executable, profilePath) {
   return new Promise((resolve, reject) => {
     const child = spawn(executable, privateBuildLaunchArguments(profilePath),
@@ -305,9 +375,17 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     } else if (command === 'stage' && name) {
       const next = stagePrivateBuild(desktopRoot, defaultManifest, name);
       console.log(`Private channel staged ${next.pending.name} (EXE ${next.pending.hashes.exe}). Running build remains ${next.current.name}.`);
+    } else if (command === 'unstage' && name) {
+      const next = unstagePrivateBuild(desktopRoot, defaultManifest, name);
+      console.log(`Private channel withdrew pending ${name}. Running build remains ${next.current.name}; rollback remains ${next.rollback?.name ?? 'none'}.`);
     } else if (command === 'profile' && name) {
       const next = selectPrivateProfile(desktopRoot, defaultManifest, name);
       console.log(`Private channel profile selected: ${next.profilePath}. Builds and grants were not changed.`);
+    } else if (command === 'reconcile-stale' && name) {
+      const [, expectedOldCurrent, currentName, rollbackName, expectedExeHash] = process.argv.slice(2);
+      const next = reconcileStalePrivateBuild(desktopRoot, defaultManifest,
+        expectedOldCurrent, currentName, rollbackName, expectedExeHash);
+      console.log(`Private channel reconciled to ${next.current.name} (EXE ${next.current.hashes.exe}); rollback: ${next.rollback.name}.`);
     } else if (command === 'rollback') {
       const next = rollbackPrivateBuild(desktopRoot, defaultManifest);
       console.log(`Private channel rolled back to ${next.current.name} (EXE ${next.current.hashes.exe}).`);
@@ -336,6 +414,30 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         throw error;
       }
       console.log(`Launched ${next.current.name} from the retained profile. Full Harness must be owner-authorized again; pairing is checked separately.`);
+    } else if (command === 'launch-pending' && name) {
+      const { currentName, pendingName } = parsePrivateColdLaunchArguments(process.argv);
+      const before = inspectPrivateChannel(desktopRoot, defaultManifest);
+      if (!before || before.current.name !== currentName ||
+          before.pending?.name !== pendingName || !before.profilePath)
+        throw Error('private_channel_handoff_changed');
+      assertNoRunningCasimirBot();
+      const previousManifest = readManifest(defaultManifest);
+      const next = commitStagedPrivateBuild(desktopRoot, defaultManifest,
+        currentName, pendingName);
+      const executable = inspectPrivateBuild(desktopRoot,
+        next.current.name, next.current.hashes).executable;
+      try {
+        // A process can appear between the first check and the manifest write.
+        // Never start a second private EXE against the retained profile.
+        assertNoRunningCasimirBot();
+        await spawnPrivateExecutable(executable, next.profilePath);
+      } catch (error) {
+        // The candidate never launched. Restore the exact prior selection,
+        // pending package, and known-good rollback for a later retry.
+        writeManifest(defaultManifest, previousManifest);
+        throw error;
+      }
+      console.log(`Launched ${next.current.name} from the retained profile after a cold switch. Full Harness must be owner-authorized again; pairing is checked separately.`);
     } else if (command === 'launch') {
       const state = inspectPrivateChannel(desktopRoot, defaultManifest);
       if (!state) throw Error('private_channel_no_selected_build');
@@ -346,7 +448,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const archived = archiveSupersededPrivateBuilds(desktopRoot, defaultManifest, runningCasimirBotExecutables());
       console.log(`Archived superseded private builds: ${archived.join(', ') || 'none'}. Current and rollback were preserved.`);
     } else {
-      throw Error('usage: private-dev-channel.mjs status|status-json|select <release-name>|stage <release-name>|profile <existing-profile-path>|rollback|launch|handoff <current-name> <pending-name> <old-pid>|archive-superseded');
+      throw Error('usage: private-dev-channel.mjs status|status-json|select <release-name>|stage <release-name>|unstage <exact-pending-name>|profile <existing-profile-path>|reconcile-stale <expected-old> <current> <rollback> <expected-exe-hash>|rollback|launch|launch-pending <current-name> <pending-name>|handoff <current-name> <pending-name> <old-pid>|archive-superseded');
     }
   } catch (error) {
     if (command === 'handoff') {

@@ -2,10 +2,17 @@ import { contextBridge, ipcRenderer } from "electron";
 import { DESKTOP_LOCAL_DEVELOPER_ACCESS_CHANNEL,
   DESKTOP_RESPONSES_ACTION_ONCE_CHANNEL,
   DESKTOP_RESPONSES_ACTION_SESSION_CHANNEL } from "./channels";
+import { DESKTOP_DISCORD_ISOLATED_TRANSCRIPTION_CHANNEL } from "./channels";
 declare const __CASIMIR_PRIVATE_LOCAL_MVP__: boolean;
+declare const __CASIMIR_CODEX_MIRROR_ENABLED__: boolean;
+declare const __CASIMIR_LOCAL_DEVELOPER_ACCESS__: boolean;
 import { installPrivateEnvironmentRevocation } from "./environment-private-revocation";
+import { DESKTOP_REVIEWED_CONNECTOR_IMPORT_STATE_CHANNEL, DESKTOP_REVIEWED_CONNECTOR_IMPORT_CHANNEL,
+  DESKTOP_REVIEWED_CONNECTOR_REMOVE_CHANNEL, DESKTOP_REVIEWED_CONNECTOR_IMPORT_INVALIDATE_CHANNEL } from "./channels";
 import {
+  DESKTOP_LOCAL_MUSIC_CHANNEL,
   DESKTOP_LIVE_CONNECTION_CHANNEL,
+  DESKTOP_SOLAR_EDITORIAL_CHANNEL,
   DESKTOP_CIVILIZATION_MAPS_BROWSER_KEY_READ_CHANNEL,
   DESKTOP_CIVILIZATION_MAPS_BROWSER_KEY_SAVE_CHANNEL,
   DESKTOP_CIVILIZATION_MAPS_BROWSER_KEY_CLEAR_CHANNEL,
@@ -13,6 +20,8 @@ import {
   DESKTOP_CIVILIZATION_ROUTES_KEY_SAVE_CHANNEL,
   DESKTOP_CIVILIZATION_ROUTES_KEY_CLEAR_CHANNEL,
   DESKTOP_SOLAR_OBSERVATION_SAVE_CHANNEL,
+  DESKTOP_SOLAR_ROB_PFSS_VIEW_SAVE_CHANNEL,
+  DESKTOP_SOLAR_ROB_IMAGE_ENDPOINT_SAVE_CHANNEL,
   DESKTOP_PRIVATE_ENVIRONMENT_STATE_CHANNEL,
   DESKTOP_PRIVATE_ENVIRONMENT_INSTALL_CHANNEL,
   DESKTOP_PRIVATE_ENVIRONMENT_INVALIDATE_CHANNEL,
@@ -29,7 +38,14 @@ import {
   DESKTOP_ROOM_SERVICE_OPEN_CHANNEL,
   DESKTOP_PUBLISHER_ACCOUNT_OPEN_CHANNEL,
   DESKTOP_MANAGED_AI_DEVICE_LINK_CHANNEL,
+  DESKTOP_PERSONAL_MCP_DEVICE_REGISTRATION_CHANNEL,
+  DESKTOP_PERSONAL_MCP_P1_CONNECTION_CHANNEL,
+  DESKTOP_PERSONAL_MCP_P1_COMPLETION_CHANNEL,
   DESKTOP_MANAGED_AI_TEXT_TURN_CHANNEL,
+  DESKTOP_CAPPED_MEMBERSHIP_STATUS_CHANNEL,
+  DESKTOP_CAPPED_MEMBERSHIP_TEXT_TURN_CHANNEL,
+  DESKTOP_CAPPED_MEMBERSHIP_AGENT_PROBE_CHANNEL,
+  DESKTOP_CAPPED_MEMBERSHIP_VOICE_START_CHANNEL,
   DESKTOP_AUTH0_ACCOUNT_LINK_COMPLETION_CHANNEL,
   DESKTOP_AUTH0_ACCOUNT_LINK_OPEN_CHANNEL,
   DESKTOP_AUTH0_PROFILE_SIGN_IN_CHANNEL,
@@ -49,6 +65,9 @@ import {
   DESKTOP_MINECRAFT_RUN_PROFILE_SELECT_CHANNEL,
   DESKTOP_MINECRAFT_PLAYER_PROFILE_SELECT_CHANNEL,
   DESKTOP_MINECRAFT_RUN_PROFILE_CLEAR_CHANNEL,
+  DESKTOP_MINECRAFT_INTEGRATED_WORLD_STATE_CHANNEL,
+  DESKTOP_MINECRAFT_INTEGRATED_WORLD_SELECT_CHANNEL,
+  DESKTOP_MINECRAFT_INTEGRATED_WORLD_CLEAR_CHANNEL,
   DESKTOP_ROBINHOOD_OAUTH_OPEN_CHANNEL,
   DESKTOP_TEXTURE_PACK_FRAME_CHANNEL,
   DESKTOP_TEXTURE_PACK_REVEAL_CHANNEL,
@@ -61,6 +80,8 @@ import {
   DESKTOP_CODEX_MIRROR_SHOW_CHANNEL,
   DESKTOP_CODEX_MIRROR_READ_CHANNEL,
   DESKTOP_CODEX_STREAM_GRANTS_CHANNEL,
+  DESKTOP_FRIEND_PUBLISHER_TIMING_CHANNEL,
+  DESKTOP_DISCORD_PERSONAL_STREAM_CHANNEL,
   DESKTOP_MESSAGE_CLOUD_STOP_CHANNEL,
   DESKTOP_MESSAGE_CLOUD_STATUS_CHANNEL,
   DESKTOP_MESSAGE_CLOUD_STATE_CHANNEL,
@@ -73,14 +94,22 @@ import {
 } from "./channels";
 
 const desktopBridge = Object.freeze({
+  localMusic: (request: unknown) => ipcRenderer.invoke(DESKTOP_LOCAL_MUSIC_CHANNEL, request),
   authorizeResponsesActionChoiceOnce: () =>
     ipcRenderer.invoke(DESKTOP_RESPONSES_ACTION_ONCE_CHANNEL),
-  responsesActionSession: (action: "state" | "approve" | "stop") =>
-    ipcRenderer.invoke(DESKTOP_RESPONSES_ACTION_SESSION_CHANNEL, action),
-  localDeveloperAccess: (action: unknown, argument?: unknown) => argument === undefined
-    ? ipcRenderer.invoke(DESKTOP_LOCAL_DEVELOPER_ACCESS_CHANNEL, action)
-    : ipcRenderer.invoke(DESKTOP_LOCAL_DEVELOPER_ACCESS_CHANNEL, action, argument),
+  responsesActionSession: (action: "state" | "approve" | "approveContract" | "stop",
+    requestId?: string) => requestId === undefined
+    ? ipcRenderer.invoke(DESKTOP_RESPONSES_ACTION_SESSION_CHANNEL, action)
+    : ipcRenderer.invoke(DESKTOP_RESPONSES_ACTION_SESSION_CHANNEL, action, requestId),
+  transcribeIsolatedDiscordSegment: (request: unknown) =>
+    ipcRenderer.invoke(DESKTOP_DISCORD_ISOLATED_TRANSCRIPTION_CHANNEL, request),
+  ...(typeof __CASIMIR_LOCAL_DEVELOPER_ACCESS__ !== "undefined" && __CASIMIR_LOCAL_DEVELOPER_ACCESS__
+    ? { localDeveloperAccess: (action: unknown, argument?: unknown) => argument === undefined
+        ? ipcRenderer.invoke(DESKTOP_LOCAL_DEVELOPER_ACCESS_CHANNEL, action)
+        : ipcRenderer.invoke(DESKTOP_LOCAL_DEVELOPER_ACCESS_CHANNEL, action, argument) }
+    : {}),
   liveConnection: (request: unknown) => ipcRenderer.invoke(DESKTOP_LIVE_CONNECTION_CHANNEL, request),
+  solarEditorial: (request: unknown) => ipcRenderer.invoke(DESKTOP_SOLAR_EDITORIAL_CHANNEL, request),
   readCivilizationMapsBrowserKey: () => ipcRenderer.invoke(DESKTOP_CIVILIZATION_MAPS_BROWSER_KEY_READ_CHANNEL),
   saveCivilizationMapsBrowserKey: (key: unknown) => ipcRenderer.invoke(DESKTOP_CIVILIZATION_MAPS_BROWSER_KEY_SAVE_CHANNEL, key),
   clearCivilizationMapsBrowserKey: () => ipcRenderer.invoke(DESKTOP_CIVILIZATION_MAPS_BROWSER_KEY_CLEAR_CHANNEL),
@@ -88,8 +117,14 @@ const desktopBridge = Object.freeze({
   saveCivilizationRoutesKey: (key: unknown) => ipcRenderer.invoke(DESKTOP_CIVILIZATION_ROUTES_KEY_SAVE_CHANNEL, key),
   clearCivilizationRoutesKey: () => ipcRenderer.invoke(DESKTOP_CIVILIZATION_ROUTES_KEY_CLEAR_CHANNEL),
   saveSolarObservation: (text: unknown) => ipcRenderer.invoke(DESKTOP_SOLAR_OBSERVATION_SAVE_CHANNEL, text),
+  saveSolarRobPfssView: (text: unknown) => ipcRenderer.invoke(DESKTOP_SOLAR_ROB_PFSS_VIEW_SAVE_CHANNEL, text),
+  saveSolarRobImageEndpoints: (text: unknown) => ipcRenderer.invoke(DESKTOP_SOLAR_ROB_IMAGE_ENDPOINT_SAVE_CHANNEL, text),
   getPrivateEnvironmentState: () => ipcRenderer.invoke(DESKTOP_PRIVATE_ENVIRONMENT_STATE_CHANNEL),
   installPrivateEnvironmentPackage: () => ipcRenderer.invoke(DESKTOP_PRIVATE_ENVIRONMENT_INSTALL_CHANNEL),
+  getReviewedConnectorImportState: () => ipcRenderer.invoke(DESKTOP_REVIEWED_CONNECTOR_IMPORT_STATE_CHANNEL),
+  importReviewedConnectorPackage: () => ipcRenderer.invoke(DESKTOP_REVIEWED_CONNECTOR_IMPORT_CHANNEL),
+  removeReviewedConnectorPackage: () => ipcRenderer.invoke(DESKTOP_REVIEWED_CONNECTOR_REMOVE_CHANNEL),
+  invalidateReviewedConnectorImport: () => ipcRenderer.invoke(DESKTOP_REVIEWED_CONNECTOR_IMPORT_INVALIDATE_CHANNEL),
   getPrivateEnvironmentRemovalState: () => ipcRenderer.invoke(DESKTOP_PRIVATE_ENVIRONMENT_REMOVAL_STATE_CHANNEL),
   removePrivateEnvironmentPackage: () => ipcRenderer.invoke(DESKTOP_PRIVATE_ENVIRONMENT_REMOVE_CHANNEL),
   preparePrivateClock: () => ipcRenderer.invoke(DESKTOP_PRIVATE_CLOCK_PREPARE_CHANNEL),
@@ -104,8 +139,25 @@ const desktopBridge = Object.freeze({
   openPublisherAccount: () => ipcRenderer.invoke(DESKTOP_PUBLISHER_ACCOUNT_OPEN_CHANNEL),
   managedAiDeviceLink: (action: "inspect" | "start" | "check" | "disconnect") =>
     ipcRenderer.invoke(DESKTOP_MANAGED_AI_DEVICE_LINK_CHANNEL, action),
+  personalMcpDeviceRegistration: (action: "inspect" | "start" | "check") =>
+    ipcRenderer.invoke(DESKTOP_PERSONAL_MCP_DEVICE_REGISTRATION_CHANNEL, action),
+  personalMcpP1Connection: (action: "inspect" | "start" | "resume" | "completion") =>
+    ipcRenderer.invoke(DESKTOP_PERSONAL_MCP_P1_CONNECTION_CHANNEL, action),
+  onPersonalMcpP1Completion: (listener: (state: unknown) => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, state: unknown) => listener(state);
+    ipcRenderer.on(DESKTOP_PERSONAL_MCP_P1_COMPLETION_CHANNEL, handler);
+    return () => ipcRenderer.removeListener(DESKTOP_PERSONAL_MCP_P1_COMPLETION_CHANNEL, handler);
+  },
   managedAiTextTurn: (prompt: string) =>
     ipcRenderer.invoke(DESKTOP_MANAGED_AI_TEXT_TURN_CHANNEL, prompt),
+  cappedMembershipStatus: () =>
+    ipcRenderer.invoke(DESKTOP_CAPPED_MEMBERSHIP_STATUS_CHANNEL),
+  cappedMembershipTextTurn: (prompt: string) =>
+    ipcRenderer.invoke(DESKTOP_CAPPED_MEMBERSHIP_TEXT_TURN_CHANNEL, prompt),
+  cappedMembershipAgentProbe: () =>
+    ipcRenderer.invoke(DESKTOP_CAPPED_MEMBERSHIP_AGENT_PROBE_CHANNEL),
+  cappedMembershipVoiceStart: (request: unknown) =>
+    ipcRenderer.invoke(DESKTOP_CAPPED_MEMBERSHIP_VOICE_START_CHANNEL, request),
   getRuntimeSnapshot: () =>
     ipcRenderer.invoke(DESKTOP_RUNTIME_SNAPSHOT_CHANNEL),
   getUpdateState: () => ipcRenderer.invoke(DESKTOP_UPDATE_STATE_CHANNEL),
@@ -138,6 +190,12 @@ const desktopBridge = Object.freeze({
     ipcRenderer.invoke(DESKTOP_MINECRAFT_PLAYER_PROFILE_SELECT_CHANNEL),
   clearMinecraftRunProfile: () =>
     ipcRenderer.invoke(DESKTOP_MINECRAFT_RUN_PROFILE_CLEAR_CHANNEL),
+  getMinecraftIntegratedWorld: () =>
+    ipcRenderer.invoke(DESKTOP_MINECRAFT_INTEGRATED_WORLD_STATE_CHANNEL),
+  selectMinecraftIntegratedWorld: () =>
+    ipcRenderer.invoke(DESKTOP_MINECRAFT_INTEGRATED_WORLD_SELECT_CHANNEL),
+  clearMinecraftIntegratedWorld: () =>
+    ipcRenderer.invoke(DESKTOP_MINECRAFT_INTEGRATED_WORLD_CLEAR_CHANNEL),
   openAuth0AccountLink: (authorizationUrl: unknown) =>
     ipcRenderer.invoke(
       DESKTOP_AUTH0_ACCOUNT_LINK_OPEN_CHANNEL,
@@ -168,9 +226,9 @@ const desktopBridge = Object.freeze({
     ipcRenderer.invoke(DESKTOP_ENVIRONMENT_MISSION_HUD_STOP_CHANNEL),
   showMessageCloud: (frame: unknown) =>
     ipcRenderer.invoke(DESKTOP_MESSAGE_CLOUD_SHOW_CHANNEL, frame),
-  // This stored-turn reader is a private local preview. Ordinary packages
-  // expose only the honest Message Codex task-report cloud.
-  ...(__CASIMIR_PRIVATE_LOCAL_MVP__ ? {
+  // The signed P1 build exposes these controls only with a compiled public
+  // domain key. Main still verifies the exact owner binding for every read.
+  ...(__CASIMIR_CODEX_MIRROR_ENABLED__ ? {
     showCodexMirror: (selection: unknown) =>
       ipcRenderer.invoke(DESKTOP_CODEX_MIRROR_SHOW_CHANNEL, selection),
     readCodexMirror: (selection: unknown) =>
@@ -178,6 +236,10 @@ const desktopBridge = Object.freeze({
   } : {}),
   codexStreamGrants: (request: unknown) =>
     ipcRenderer.invoke(DESKTOP_CODEX_STREAM_GRANTS_CHANNEL, request),
+  setFriendPublisherActive: (active: boolean) =>
+    ipcRenderer.invoke(DESKTOP_FRIEND_PUBLISHER_TIMING_CHANNEL, active),
+  personalDiscordStream: (request: unknown) =>
+    ipcRenderer.invoke(DESKTOP_DISCORD_PERSONAL_STREAM_CHANNEL, request),
   stopMessageCloud: () => ipcRenderer.invoke(DESKTOP_MESSAGE_CLOUD_STOP_CHANNEL),
   getMessageCloudStatus: () => ipcRenderer.invoke(DESKTOP_MESSAGE_CLOUD_STATUS_CHANNEL),
   onMessageCloudState: (listener: (state: unknown) => void) => {
@@ -209,8 +271,11 @@ const desktopBridge = Object.freeze({
       ipcRenderer.removeListener(DESKTOP_AUTH0_STEP_UP_COMPLETION_CHANNEL, handler);
   },
   onMcpTunnelState: (listener: (state: unknown) => void) => {
-    const handler = (_event: Electron.IpcRendererEvent, state: unknown) =>
-      listener(state);
+    const handler = () => {
+      void ipcRenderer.invoke(DESKTOP_MCP_TUNNEL_STATE_CHANNEL)
+        .then(listener)
+        .catch(() => undefined);
+    };
     ipcRenderer.on(DESKTOP_MCP_TUNNEL_STATE_CHANNEL, handler);
     return () => ipcRenderer.removeListener(DESKTOP_MCP_TUNNEL_STATE_CHANNEL, handler);
   },
@@ -231,5 +296,8 @@ const desktopBridge = Object.freeze({
   },
 });
 
-installPrivateEnvironmentRevocation(window, () => ipcRenderer.invoke(DESKTOP_PRIVATE_ENVIRONMENT_INVALIDATE_CHANNEL));
+installPrivateEnvironmentRevocation(window, () => Promise.all([
+  ipcRenderer.invoke(DESKTOP_PRIVATE_ENVIRONMENT_INVALIDATE_CHANNEL),
+  ipcRenderer.invoke(DESKTOP_REVIEWED_CONNECTOR_IMPORT_INVALIDATE_CHANNEL),
+]));
 contextBridge.exposeInMainWorld("casimirDesktop", desktopBridge);

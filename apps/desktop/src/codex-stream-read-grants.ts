@@ -1,16 +1,18 @@
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { discordStreamSourceRef } from "../../../shared/discord-stream-selection";
+import { discordPersonalStreamIdSchema, discordStreamSourceRef } from "../../../shared/discord-stream-selection";
 import type { ProviderCredentialKeyStoragePort } from "./provider-credential-key";
 
 export type CodexStreamReadGrant = Readonly<{
   sourceRef: string; threadId: string; title: string;
   helixConversationId: string | null; grantedAt: string;
+  contractRequestId?: string; expiresAt?: string;
 }>;
 
 export const isCodexStreamRoomId = (roomId: string): boolean =>
-  /^(?:shared_realtime_room:)?[0-9a-f-]{36}$/u.test(roomId);
+  /^(?:shared_realtime_room:)?[0-9a-f-]{36}$/u.test(roomId) ||
+  discordPersonalStreamIdSchema.safeParse(roomId).success;
 
 type Stored = { version: 1; profileId: string; deviceId: string;
   grants: CodexStreamReadGrant[];
@@ -65,21 +67,32 @@ export class CodexStreamReadGrants {
     return this.read(profileId).grants.filter(grant =>
       /^codex-thread:[0-9a-f-]{36}$/u.test(grant.sourceRef) &&
       grant.sourceRef === `codex-thread:${grant.threadId}` &&
-      grant.title.length > 0 && grant.title.length <= 120).slice(0, 32);
+      grant.title.length > 0 && grant.title.length <= 120 &&
+      (grant.expiresAt === undefined ||
+        Number.isFinite(Date.parse(grant.expiresAt)) &&
+        Date.parse(grant.expiresAt) > Date.now())).slice(0, 32);
   }
 
   add(profileId: string, link: string, title: string,
-    helixConversationId: string | null): CodexStreamReadGrant {
+    helixConversationId: string | null,
+    contract?: { requestId: string; expiresAt: string }): CodexStreamReadGrant {
     const sourceRef = discordStreamSourceRef(link);
     if (!sourceRef || !title.trim() || title.trim().length > 120 ||
         helixConversationId && (helixConversationId.length > 320 ||
-          !/^[A-Za-z0-9:._-]+$/u.test(helixConversationId)))
+          !/^[A-Za-z0-9:._-]+$/u.test(helixConversationId)) ||
+        contract && (!/^[0-9a-f-]{36}$/iu.test(contract.requestId) ||
+          !Number.isFinite(Date.parse(contract.expiresAt)) ||
+          Date.parse(contract.expiresAt) <= Date.now()))
       throw new Error("codex_stream_grant_invalid");
     const record = this.read(profileId);
     const grant = { sourceRef, threadId: sourceRef.slice("codex-thread:".length),
       title: title.trim(), helixConversationId,
-      grantedAt: new Date().toISOString() };
-    record.grants = [...record.grants.filter(item => item.sourceRef !== sourceRef), grant].slice(-32);
+      grantedAt: new Date().toISOString(),
+      ...(contract ? { contractRequestId: contract.requestId,
+        expiresAt: contract.expiresAt } : {}) };
+    record.grants = [...record.grants.filter(item => item.sourceRef !== sourceRef &&
+      (item.expiresAt === undefined || Date.parse(item.expiresAt) > Date.now())),
+      grant].slice(-32);
     this.write(record);
     return grant;
   }
@@ -102,7 +115,7 @@ export class CodexStreamReadGrants {
         !Number.isFinite(Date.parse(selection.expiresAt ?? "")) ||
         Date.parse(selection.expiresAt) <= Date.now() ||
         !selection.sourceRefs.length || selection.sourceRefs.some(ref =>
-          !record.grants.some(grant => grant.sourceRef === ref))) return null;
+          !this.list(profileId).some(grant => grant.sourceRef === ref))) return null;
     return { mode: selection.mode, sourceRefs: [...selection.sourceRefs],
       approvalId: selection.approvalId, expiresAt: selection.expiresAt,
       durationHours: selection.durationHours };
@@ -120,7 +133,7 @@ export class CodexStreamReadGrants {
         Date.parse(approval.expiresAt) <= Date.now())
       throw new Error("codex_stream_resume_invalid");
     const record = this.read(profileId);
-    if (sourceRefs.some(ref => !record.grants.some(grant => grant.sourceRef === ref)))
+    if (sourceRefs.some(ref => !this.list(profileId).some(grant => grant.sourceRef === ref)))
       throw new Error("codex_stream_resume_grant_required");
     record.resumeSelection = { roomId, mode, sourceRefs: [...sourceRefs].sort(),
       approvalId: approval.approvalId, expiresAt: approval.expiresAt,
@@ -136,7 +149,10 @@ export class CodexStreamReadGrants {
   }
 
   has(profileId: string, sourceRef: string): boolean {
-    return this.list(profileId).some(grant => grant.sourceRef === sourceRef);
+    // Contract grants require a fresh service review before use. Synchronous
+    // callers cannot perform that check and must not inherit this authority.
+    return this.list(profileId).some(grant => grant.sourceRef === sourceRef &&
+      !grant.contractRequestId);
   }
 
   clear() {

@@ -1,0 +1,120 @@
+{
+  "schema": "casimirbot.desktop_account_source_addendum.v1",
+  "status": "private_working_copy_not_published",
+  "public_base_head": "2ecdce912999beabac0b294145a7d204bb3162b1",
+  "canonical_base_commit": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "canonical_frozen_source_commit": null,
+  "files": [
+    {
+      "path": "apps/desktop/src/auth0-account-link.ts",
+      "canonical_sha256": "efdac94f0bb67517d2fccf728a4f2721e1ad8eec0f3ad8b5d0dc714e3ca27e48",
+      "export_sha256": "5aa6f25d451b210a27ccf2aad0c8d701ec68cae5a1e9062fad6a9279333c8832",
+      "bytes": 6811,
+      "previous_public_sha256": "d057ab02fde0020769c66024dc86749e03fb01e3c22939311af3bad411800819",
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "apps/desktop/src/channels.ts",
+      "canonical_sha256": "ee0930bed110656ad0cd3a9941218b3f7594c4766c972eeab7267eea91e3e225",
+      "export_sha256": "3aee3805813522d5db9006a6fe461e69bb37bf45de705e20b0b83097d3286d99",
+      "bytes": 9917,
+      "previous_public_sha256": "a6249fc8c44e72851df67389ef82b7c35eaa17d8b4678ba01a9ac0e38a937cdc",
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "apps/desktop/src/friends-parties-coordination-broker.ts",
+      "canonical_sha256": "0a57205cd0e72e832271e7e6db15f2917ec085b33216409a92a441a1d3fcab36",
+      "export_sha256": "0a57205cd0e72e832271e7e6db15f2917ec085b33216409a92a441a1d3fcab36",
+      "bytes": 15319,
+      "previous_public_sha256": "dc06f74f39c135b90b17930a0cf76c3ea97d6ccfe2d6b1ed2382c9b890390f6c",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/managed-ai-device-link.ts",
+      "canonical_sha256": "76d60e8687819c3d1f6fd1a9932631bc8b03712c9bf57baf191af81ddc2c7caa",
+      "export_sha256": "d0c65fe1e63d26564c106fe64939fb83d52eeadbd73f8a18cf5da03779585d33",
+      "bytes": 34204,
+      "previous_public_sha256": "7677c520b410db0c36ed0bcec4dcf671edb0719559d76ec25a93d5d57366ef03",
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "apps/desktop/src/preload.ts",
+      "canonical_sha256": "5c00cfefb4b73062f1c69048ea494c754e1745ad656ae8b68cc34ab0320617d6",
+      "export_sha256": "3141105bd794d48d840cb4f31de14f0bd55375925034f97266730b7bc29e9f2d",
+      "bytes": 17061,
+      "previous_public_sha256": "cffbd36a54d8776c9003d704b1be883cc97ffd912972d5ebc013f627962a570d",
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "apps/desktop/src/service-environment.ts",
+      "canonical_sha256": "2ddd5d127874d60cdf6eb7d37dc8c48edab157d5858b31b0966ceff066be508d",
+      "export_sha256": "ff5bb35dd058afc965f762db96ba322f2c850b85f59ba050a2ac59fcc558d1d8",
+      "bytes": 19281,
+      "previous_public_sha256": "c13d242cc9126d756d45e1d4598a09b3840c8dffc1ab2368830e9e5ee55ca4ed",
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-release-config.ts",
+      "canonical_sha256": "5e155c442208e8c13bc12669b42819013b21097051c28c42c6884ed66597ea2c",
+      "export_sha256": "5e155c442208e8c13bc12669b42819013b21097051c28c42c6884ed66597ea2c",
+      "bytes": 3286,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-device-registration-status.ts",
+      "canonical_sha256": "2f6e4aae1457dd1b2855f8e60fb53612cacbdd0c2af7a174e008e85d1cf778d1",
+      "export_sha256": "2f6e4aae1457dd1b2855f8e60fb53612cacbdd0c2af7a174e008e85d1cf778d1",
+      "bytes": 2159,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    }
+  ],
+  "review": {
+    "complete_changed_hunk_reads": [
+      "apps/desktop/src/auth0-account-link.ts",
+      "apps/desktop/src/channels.ts",
+      "apps/desktop/src/friends-parties-coordination-broker.ts",
+      "apps/desktop/src/managed-ai-device-link.ts",
+      "apps/desktop/src/preload.ts",
+      "apps/desktop/src/service-environment.ts"
+    ],
+    "complete_new_file_reads": [
+      "apps/desktop/src/personal-mcp-p1-release-config.ts",
+      "apps/desktop/src/personal-mcp-device-registration-status.ts"
+    ],
+    "findings": [
+      "Friends broker restores only validated version-2 profile/session grants; task pickup/acknowledgement rechecks identity before and after the remote call. Cookies and broker bearers remain outside response metadata.",
+      "Auth0 profile authorization requires exactly one login prompt with existing PKCE/issuer/client/redirect validation.",
+      "Managed AI scopes distinguish text and voice. Capped calls use signed request scope, separate routes and bounded receipts; no personal provider key is exported by these interfaces.",
+      "Signed personal MCP configuration clears inherited native/private flags and enables the public path only with a compiled Ed25519 verifier. Trust parsing and domain-account status checks grant no task access themselves.",
+      "Channels/preload expose named IPC requests. Main-process handler admission and actual signed installed behavior remain separately held."
+    ],
+    "rights_scope": "Existing first-party changed hunks and two new helper files reviewed. No copied upstream implementation, live account literal or credential value observed; external packages and omitted platform modules remain separate."
+  },
+  "remaining_existing_changed_paths": [
+    "apps/desktop/electron-builder.config.cjs",
+    "apps/desktop/scripts/build-host.mjs",
+    "apps/desktop/scripts/private-dev-channel.mjs",
+    "apps/desktop/scripts/private-dev-channel.test.mjs",
+    "apps/desktop/scripts/smoke-packaged-launch.ps1",
+    "apps/desktop/scripts/stage-runtime.mjs",
+    "apps/desktop/scripts/verify-runtime-tree.mjs",
+    "apps/desktop/src/main.ts",
+    "apps/desktop/src/provider-credential-broker.ts"
+  ],
+  "limits": [
+    "Partial desktop source proposal. Main-process integration, credential broker and packaging changes remain held; new dependencies of those files are not yet included.",
+    "Shared/server contracts and external Electron/runtime packages remain outside this preview; this is not a standalone application or SDK.",
+    "No owner consent, live account authority, paid provider execution, signed installer or installed acceptance supplied.",
+    "Exact source freeze and coordinated publication remain pending."
+  ],
+  "friends_session_recovery_followup": {
+    "reviewed_at": "2026-11-14T03:55:12.420875+00:00",
+    "scope": "Task pickup and acknowledgement return the existing reconnect refusal for absent or expired Friends sessions.",
+    "limits": "Source-only follow-up; no grant renewal or upstream transport on refusal; no installed acceptance.",
+    "previous_export_sha256": "a6f88f2ab1dfa23ed355670ba57e553f962c40f6a8391a4ebe42619afbde498f",
+    "source_frozen": false,
+    "published": false
+  }
+}

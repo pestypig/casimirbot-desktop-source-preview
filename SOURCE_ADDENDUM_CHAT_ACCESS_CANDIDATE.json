@@ -1,0 +1,73 @@
+{
+  "schema": "casimirbot.desktop_chat_access_source_addendum.v1",
+  "status": "private_working_copy_not_published",
+  "public_base_head": "2ecdce912999beabac0b294145a7d204bb3162b1",
+  "canonical_base_commit": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "canonical_frozen_source_commit": null,
+  "files": [
+    {
+      "path": "apps/desktop/src/desktop-update-profile-handoff.ts",
+      "canonical_sha256": "c79dde749507a9961e4f30e1daefe3ed4c4448ae30e93140c31eea2afb778551",
+      "export_sha256": "0d5f7ae1bbaa2e45271b1d196386e99141833e0fef512d94ff18b4b46e32b4d0",
+      "bytes": 5228,
+      "previous_public_sha256": null,
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "apps/desktop/src/device-identity.ts",
+      "canonical_sha256": "a3a25eac63a34612e9bbe08991c4b05158d92f75d6ee312ec8fcb0a970bf831a",
+      "export_sha256": "a3a25eac63a34612e9bbe08991c4b05158d92f75d6ee312ec8fcb0a970bf831a",
+      "bytes": 2857,
+      "previous_public_sha256": "06d0030471751d8cdf9c844f4da43732f05011d5bdcc55132aaf22f9ea8bc659",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/desktop-hosted-room-registration.ts",
+      "canonical_sha256": "9c3674bca8540b3d7d33f0b84b08564efa2792ffcee38eafaf14fee2b5999f02",
+      "export_sha256": "9c3674bca8540b3d7d33f0b84b08564efa2792ffcee38eafaf14fee2b5999f02",
+      "bytes": 5184,
+      "previous_public_sha256": "c98e454dbcd4832040140178fd430e5440ccb6caf22644e5e0311ad455b65bcc",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/codex-stream-read-grants.ts",
+      "canonical_sha256": "cbaf8503441aae3f60513fbc7600765048613dae7f51ac4471b00f03ea1b5c4f",
+      "export_sha256": "cbaf8503441aae3f60513fbc7600765048613dae7f51ac4471b00f03ea1b5c4f",
+      "bytes": 8038,
+      "previous_public_sha256": "a4eaa17bb655e328193262b5bad1d99558cf18ecbee24aea9f4db8a6e975edd3",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/codex-conversation-reader.ts",
+      "canonical_sha256": "c94ef3729c74e4e32badc7013548387bbe77bd087b2dc50a1ae86df3b5a26d29",
+      "export_sha256": "17e5a8401e31be0d4b1d7278ea2f2748cf7fd615dfdfc5c8e03adea179e968fc",
+      "bytes": 16542,
+      "previous_public_sha256": "a739909e062fa2495c93e6502c90a33cada227294a852579c8e3d4c34180ad18",
+      "transformation": "CRLF to LF"
+    }
+  ],
+  "review": {
+    "complete_file_reads": [
+      "apps/desktop/src/desktop-update-profile-handoff.ts",
+      "apps/desktop/src/device-identity.ts",
+      "apps/desktop/src/desktop-hosted-room-registration.ts",
+      "apps/desktop/src/codex-stream-read-grants.ts",
+      "apps/desktop/src/codex-conversation-reader.ts"
+    ],
+    "findings": [
+      "Update profile handoff is consumed only for an updated launch without an explicit profile, matching version/journal/time and existing local Windows directory. It preserves profile selection, not a grant or signed-update verdict.",
+      "Device identity persists a random identifier; personal installation ID is deterministically derived. Invalid stored identity fails rather than silently replacing it.",
+      "Hosted-room registration captures the native owner window/session and rejects changed or destroyed windows. Interpreter/evaluation flags, native keys, room admission and provider authority remain separate.",
+      "Exact-chat read grants use the injected protected storage, bind profile/device, filter expiries and clear resume preference when a source is revoked. Synchronous has() excludes contract grants requiring a fresh service review.",
+      "Conversation reader uses read-only app-server methods with bounded pagination and visible-message projection. It sanitizes protocol errors, handles split UTF-8 and prevents restart after Stop; caller must still validate current owner grant.",
+      "Room registration retains older preview dependency versions for now. Current live-connection IPC/store integration remains separately held until its own source review."
+    ],
+    "rights_scope": "First-party source only. No transcript, saved grant, account profile, device identifier or Codex binary copied."
+  },
+  "total_selected_files": 67,
+  "limits": [
+    "Private source proposal only; no live chat read, grant mutation, update installation or provider call.",
+    "Main-process and live-connection integration remain held. Shared/server contracts remain separately scoped.",
+    "Synthetic fixtures do not establish installed Windows encryption, current pairing or forward-update acceptance."
+  ]
+}

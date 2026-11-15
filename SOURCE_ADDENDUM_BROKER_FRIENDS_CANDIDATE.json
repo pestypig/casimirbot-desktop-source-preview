@@ -1,0 +1,84 @@
+{
+  "schema": "casimirbot.desktop_broker_source_addendum.v1",
+  "status": "private_working_copy_not_published",
+  "public_base_head": "2ecdce912999beabac0b294145a7d204bb3162b1",
+  "canonical_base_commit": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "canonical_frozen_source_commit": null,
+  "files": [
+    {
+      "path": "apps/desktop/src/provider-credential-broker.ts",
+      "canonical_sha256": "53b4b48e65307801e404ba2755ffd0fba51b51b59550ad4e66b57d954dd8f4ef",
+      "export_sha256": "46f17215fac762c1531593c35e1614b0e662274dc9fca8c83605115a6f479ff2",
+      "bytes": 41353,
+      "previous_public_sha256": "a392dc51c8497b88cb9f966372fa5b2d4147f4ae9ae84158d78501d1d634e8c5",
+      "transformation": "CRLF to LF"
+    },
+    {
+      "path": "apps/desktop/src/responses-action-cost-budget.ts",
+      "canonical_sha256": "e2175cb706fdf79a89fca3f0baa82e99f7e0e4a03bb8fdc873fa6c59e817838d",
+      "export_sha256": "e2175cb706fdf79a89fca3f0baa82e99f7e0e4a03bb8fdc873fa6c59e817838d",
+      "bytes": 5950,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/setup-contract-responses-continuation-ledger.ts",
+      "canonical_sha256": "b3d2f08573b851c85654fb19bc04d2225f9711c809cb58fe7770ac7a010ff9da",
+      "export_sha256": "b3d2f08573b851c85654fb19bc04d2225f9711c809cb58fe7770ac7a010ff9da",
+      "bytes": 9811,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/friends-parties-session-storage.ts",
+      "canonical_sha256": "27ee59d28bccdbd5cf708a939f789729070ea238a5041adb8602918a243431d9",
+      "export_sha256": "27ee59d28bccdbd5cf708a939f789729070ea238a5041adb8602918a243431d9",
+      "bytes": 1573,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/friend-publisher-timing.ts",
+      "canonical_sha256": "b6416a7dd6dec912da9cac78a717043cc3859c7f16babaff38026c96941111da",
+      "export_sha256": "b6416a7dd6dec912da9cac78a717043cc3859c7f16babaff38026c96941111da",
+      "bytes": 674,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/auth0-authorization-purpose.ts",
+      "canonical_sha256": "8298c9a3b46df74d91c114f93b010974b247d236875956a9113fba0ac3c0d680",
+      "export_sha256": "8298c9a3b46df74d91c114f93b010974b247d236875956a9113fba0ac3c0d680",
+      "bytes": 1001,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    }
+  ],
+  "review": {
+    "complete_changed_hunk_reads": [
+      "apps/desktop/src/provider-credential-broker.ts"
+    ],
+    "complete_new_file_reads": [
+      "apps/desktop/src/responses-action-cost-budget.ts",
+      "apps/desktop/src/setup-contract-responses-continuation-ledger.ts",
+      "apps/desktop/src/friends-parties-session-storage.ts",
+      "apps/desktop/src/friend-publisher-timing.ts",
+      "apps/desktop/src/auth0-authorization-purpose.ts"
+    ],
+    "findings": [
+      "Broker keeps keys native, accepts fixed provider request shapes and scopes grants by requester, owner session, model, finite lifetime and call count.",
+      "Bounded cost reservation precedes provider dispatch; exact contract admission is checked before and after. Unknown billed outcomes retain funds; restored unfinished holds fail closed.",
+      "Continuation journal validates identity, budget monotonicity, sequence/checksum chain and original expiry, with fsync before dispatch. It is not an OAuth grant or an adversarial file-integrity certificate.",
+      "Friends cookie storage uses the injected native encryption port, rejects nonregular target files and replaces encrypted bytes atomically. Storage source alone does not prove installed OS encryption.",
+      "Publisher timing expires after 45 seconds and controls throttling only; Auth0 purpose routing is presentation after URL admission, not account or room authorization."
+    ],
+    "rights_scope": "First-party changed code and five new helpers read completely; no live key, profile, voice or game data observed. Shared request builders remain separately scoped."
+  },
+  "precedence": "Adds six source files to the prior eight-file account/Friends proposal. The older nine-file hold was only the release-path intersection; dependency traversal found additional existing and new desktop files, still held.",
+  "remaining_desktop_dependency_files": 86,
+  "limits": [
+    "No provider call, game action or live account authorization executed by this source review.",
+    "Main-process integration and packaging still need review; omitted shared/server contracts are not a standalone runtime.",
+    "Final source freeze, signed ordinary-account acceptance and coordinated publication remain pending."
+  ]
+}

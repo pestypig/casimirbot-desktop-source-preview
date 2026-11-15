@@ -9,6 +9,22 @@ import { buildHelixRealtimeProviderSession } from
 import { buildResponsesActionProviderRequest,
   type ResponsesActionProviderMenu } from
   "../../../shared/helix-responses-action-provider-request";
+import { buildResponsesMonitorProviderRequest,
+  type ResponsesMonitorProviderInput } from
+  "../../../shared/helix-responses-monitor-provider-request";
+import { buildMinecraftShelterProviderRequest,
+  type ShelterProviderInput } from
+  "../../../shared/helix-minecraft-shelter-provider-request";
+import { buildCompanionProgramProviderRequest,
+  type CompanionProgramMenu } from
+  "../../../shared/helix-companion-child-provider-request";
+import { buildCompanionResidentProviderRequest,
+  type CompanionResidentProviderMenu } from
+  "../../../shared/helix-companion-resident-provider-request";
+import { ResponsesActionCostBudget, type ResponsesActionRateCard } from
+  "./responses-action-cost-budget";
+import type { ResponsesContinuationLedger } from
+  "./setup-contract-responses-continuation-ledger";
 
 const ALGORITHM = "aes-256-gcm" as const;
 const MAX_REQUEST_BYTES = 256 * 1_024;
@@ -20,6 +36,8 @@ const OPENAI_REALTIME_CALLS_URL =
   "https://api.openai.com/v1/realtime/calls" as const;
 const OPENAI_REALTIME_TIMEOUT_MS = 10_000;
 const OPENAI_RESPONSES_ACTION_URL = "https://api.openai.com/v1/responses";
+const OPENAI_RESPONSES_INPUT_TOKENS_URL =
+  "https://api.openai.com/v1/responses/input_tokens";
 const MAX_RESPONSES_ACTION_BYTES = 65_536;
 
 export type DesktopProviderCredentialBroker = Readonly<{
@@ -34,11 +52,19 @@ export type DesktopProviderCredentialBroker = Readonly<{
   authorizeResponsesActionSession: (input: {
     requesterRef: string; ownerSessionId: string; model: string;
     lifetimeMs: number; maxCalls: number;
+    costLimit?: Readonly<{ maximumMicros: number; rate: ResponsesActionRateCard }>;
+    contractRequestId?: string;
+    continuationLedger?: ResponsesContinuationLedger;
   }) => boolean;
-  responsesActionSessionState: (requesterRef: string) => {
+  responsesActionSessionState: (requesterRef: string, ownerSessionId: string) => {
     active: boolean; remainingCalls: number; maxCalls: number; expiresAt: string | null;
+    kind: "single_choice" | "development_session" | null; model: string | null;
+    costBudget: ReturnType<ResponsesActionCostBudget["state"]> | null;
+    contractRequestId: string | null;
   };
-  revokeResponsesActionSession: (requesterRef: string) => void;
+  responsesActionProviderKeyAvailable: (requesterRef: string,
+    ownerSessionId: string) => Promise<boolean>;
+  revokeResponsesActionSession: (requesterRef: string) => boolean;
   close: () => Promise<void>;
 }>;
 
@@ -228,7 +254,7 @@ const sendJson = (
 
 /** Preserve only the fields the actor validates. In particular, reasoning
  * items and provider diagnostics never leave the native credential broker. */
-const projectResponsesActionChoiceReply = (raw: unknown): unknown => {
+const projectResponsesActionChoiceReply = (raw: unknown, maxTextLength = 1_024): unknown => {
   const value = raw && typeof raw === "object" && !Array.isArray(raw)
     ? raw as Record<string, unknown> : {};
   const output = Array.isArray(value.output) && value.output.length <= 32
@@ -243,7 +269,7 @@ const projectResponsesActionChoiceReply = (raw: unknown): unknown => {
             !Array.isArray(rawContent) ? rawContent as Record<string, unknown> : {};
           if (part.type === "refusal") return { type: "refusal" };
           if (part.type === "output_text" && typeof part.text === "string" &&
-              part.text.length <= 1_024) return { type: "output_text", text: part.text };
+              part.text.length <= maxTextLength) return { type: "output_text", text: part.text };
           return { type: "invalid" };
         }) : [{ type: "invalid" }];
       return { type: "message", role: item.role === "assistant" ? "assistant" : "invalid",
@@ -262,6 +288,8 @@ export const startDesktopProviderCredentialBroker = async (input: {
   token?: string;
   openAiApiKey?: string;
   resolveOpenAiApiKey?: (requesterRef: string, approvedOwnerSessionId?: string) => Promise<string | null>;
+  validateContractResponsesGrant?: (requestId: string,
+    approvedOwnerSessionId: string) => Promise<boolean>;
   fetchImpl?: typeof fetch;
 }): Promise<DesktopProviderCredentialBroker> => {
   const activeKey = keyBytes(input.keyring.activeKey);
@@ -276,6 +304,11 @@ export const startDesktopProviderCredentialBroker = async (input: {
   const responsesActionGrants = new Map<string, {
     ownerSessionId: string; model: string; expiresAt: number;
     expiresAtIso: string; remainingCalls: number; maxCalls: number;
+    kind: "single_choice" | "development_session";
+    costBudget?: ResponsesActionCostBudget;
+    contractRequestId?: string;
+    continuationLedger?: ResponsesContinuationLedger;
+    revoked?: boolean;
   }>();
   const server = http.createServer(async (request, response) => {
     if (request.socket.remoteAddress !== "127.0.0.1") {
@@ -332,31 +365,201 @@ export const startDesktopProviderCredentialBroker = async (input: {
         });
         return;
       }
-      if (request.url === "/v1/openai/responses/action-choice") {
+      if (request.url === "/v1/openai/responses/action-choice" ||
+          request.url === "/v1/openai/responses/monitor" ||
+          request.url === "/v1/openai/responses/minecraft-shelter" ||
+          request.url === "/v1/openai/responses/companion-program" ||
+          request.url === "/v1/openai/responses/companion-resident-program") {
         const requesterRef = typeof body.requesterRef === "string"
           ? body.requesterRef : "";
         if (!/^requester:responses-action:[a-f0-9]{20}$/u.test(requesterRef))
           throw new Error("responses_action_requester_invalid");
         // The native process owns both credential release and the fixed,
         // no-tools provider request. A local caller cannot supply prompts.
-        const providerRequest = buildResponsesActionProviderRequest(
-          body.menu as ResponsesActionProviderMenu,
-        );
+        const providerRequest = request.url ===
+            "/v1/openai/responses/companion-resident-program"
+          ? buildCompanionResidentProviderRequest(
+              body.residentProgram as CompanionResidentProviderMenu)
+          : request.url ===
+            "/v1/openai/responses/companion-program"
+          ? buildCompanionProgramProviderRequest(body.program as CompanionProgramMenu)
+          : request.url ===
+            "/v1/openai/responses/minecraft-shelter"
+          ? buildMinecraftShelterProviderRequest(
+              body.shelter as ShelterProviderInput)
+          : request.url === "/v1/openai/responses/monitor"
+          ? buildResponsesMonitorProviderRequest(
+              body.monitor as ResponsesMonitorProviderInput)
+          : buildResponsesActionProviderRequest(
+              body.menu as ResponsesActionProviderMenu);
         const grant = responsesActionGrants.get(requesterRef);
+        // Generated code is a longer, persistent child mission. A legacy
+        // one-choice grant or an uncapped development session cannot fund it.
+        if ((request.url === "/v1/openai/responses/companion-program" ||
+             request.url === "/v1/openai/responses/companion-resident-program") &&
+            (grant?.kind !== "development_session" || !grant.costBudget ||
+              !grant.contractRequestId)) {
+          sendJson(response, 409, { ok: false,
+            error: "responses_companion_program_owner_approval_required" });
+          return;
+        }
+        if (grant?.costBudget?.state().blocked) {
+          sendJson(response, 409, { ok: false,
+            error: "responses_action_budget_usage_uncertain" });
+          return;
+        }
         if (!grant || grant.expiresAt <= performance.now() ||
             grant.model !== providerRequest.model || grant.remainingCalls < 1) {
-          responsesActionGrants.delete(requesterRef);
           sendJson(response, 409, { ok: false,
             error: "responses_action_owner_approval_required" });
           return;
         }
+        const persistBudget = (): boolean => {
+          if (!grant.continuationLedger) return true;
+          const budget = grant.costBudget?.state();
+          if (!budget || !grant.continuationLedger.persist({
+            remainingCalls: grant.remainingCalls,
+            settledMicros: budget.settledMicros,
+            heldMicros: budget.heldMicros,
+            blocked: budget.blocked,
+          })) {
+            grant.revoked = true;
+            return false;
+          }
+          return true;
+        };
         // Reserve before credential lookup or network I/O. Unknown outcomes
         // consume one slot, so retries cannot create unapproved extra spend.
         grant.remainingCalls -= 1;
-        if (grant.remainingCalls === 0) responsesActionGrants.delete(requesterRef);
+        if (!persistBudget()) {
+          sendJson(response, 409, { ok: false,
+            error: "responses_action_budget_record_unavailable" });
+          return;
+        }
         const key = await input.resolveOpenAiApiKey?.(requesterRef, grant.ownerSessionId);
         if (!key || typeof fetchImpl !== "function") {
           sendJson(response, 409, { ok: false, error: "responses_action_credential_unavailable" });
+          return;
+        }
+        const grantStillCurrent = () => !response.destroyed && !grant.revoked &&
+          responsesActionGrants.get(requesterRef) === grant &&
+          grant.expiresAt > performance.now();
+        const contractStillCurrent = async () => {
+          if (!grant.contractRequestId) return true;
+          try { return await input.validateContractResponsesGrant?.(
+            grant.contractRequestId, grant.ownerSessionId) === true; }
+          catch { return false; }
+        };
+        if (!grantStillCurrent()) {
+          sendJson(response, 409, { ok: false,
+            error: "responses_action_owner_approval_required" });
+          return;
+        }
+        if (!(await contractStillCurrent())) {
+          grant.revoked = true;
+          sendJson(response, 409, { ok: false,
+            error: "responses_action_contract_not_current" });
+          return;
+        }
+        const costBudget = grant.costBudget;
+        let costRequestId: string | null = null;
+        const markCostUnknown = () => {
+          if (costRequestId && costBudget) {
+            costBudget.markUnknown(costRequestId);
+            persistBudget();
+          }
+        };
+        if (costBudget) {
+          // Count the exact model input before reserving. This call cannot
+          // dispatch a model response; a failed count never authorizes one.
+          let countResponse: Response;
+          try {
+            countResponse = await fetchImpl(OPENAI_RESPONSES_INPUT_TOKENS_URL, {
+              method: "POST",
+              headers: { Authorization: `Bearer ${key}`,
+                "Content-Type": "application/json" },
+              body: JSON.stringify({ model: providerRequest.model,
+                input: providerRequest.input, tools: providerRequest.tools,
+                parallel_tool_calls: providerRequest.parallel_tool_calls,
+                text: providerRequest.text }),
+              signal: AbortSignal.timeout(8_000),
+            });
+          } catch {
+            sendJson(response, 502, { ok: false, error: "responses_action_input_count_unavailable" });
+            return;
+          }
+          let countText = "";
+          if (countResponse.ok &&
+              Number(countResponse.headers.get("content-length")) <= 1_024) {
+            const countReader = countResponse.body?.getReader();
+            if (countReader) {
+              const chunks: Uint8Array[] = [];
+              let countBytes = 0;
+              try {
+                for (;;) {
+                  const chunk = await countReader.read();
+                  if (chunk.done) break;
+                  countBytes += chunk.value.byteLength;
+                  if (countBytes > 1_024) {
+                    await countReader.cancel();
+                    break;
+                  }
+                  chunks.push(chunk.value);
+                }
+              } catch { countBytes = 1_025; }
+              finally { countReader.releaseLock(); }
+              if (countBytes <= 1_024)
+                countText = Buffer.concat(chunks).toString("utf8");
+            }
+          }
+          let count: unknown;
+          try { count = JSON.parse(countText); } catch { count = null; }
+          const counted = count as { object?: unknown; input_tokens?: unknown } | null;
+          if (countText.length > 1_024 || counted?.object !== "response.input_tokens" ||
+              !Number.isSafeInteger(counted.input_tokens)) {
+            sendJson(response, 502, { ok: false, error: "responses_action_input_count_unavailable" });
+            return;
+          }
+          if (!grantStillCurrent()) {
+            sendJson(response, 409, { ok: false,
+              error: "responses_action_owner_approval_required" });
+            return;
+          }
+          costRequestId = crypto.randomUUID();
+          try {
+            costBudget.reserve(costRequestId, counted.input_tokens as number,
+              providerRequest.max_output_tokens);
+            if (!persistBudget()) {
+              sendJson(response, 409, { ok: false,
+                error: "responses_action_budget_record_unavailable" });
+              return;
+            }
+          } catch (error) {
+            costRequestId = null;
+            sendJson(response, 409, { ok: false,
+              error: error instanceof Error &&
+                error.message === "responses_action_budget_exhausted"
+                ? error.message : "responses_action_budget_not_current" });
+            return;
+          }
+        }
+        if (!grantStillCurrent()) {
+          if (costBudget && costRequestId) {
+            costBudget.releaseBeforeDispatch(costRequestId);
+            persistBudget();
+          }
+          sendJson(response, 409, { ok: false,
+            error: "responses_action_owner_approval_required" });
+          return;
+        }
+        if (!(await contractStillCurrent()) || !grantStillCurrent()) {
+          if (costBudget && costRequestId) {
+            costBudget.releaseBeforeDispatch(costRequestId);
+            persistBudget();
+          }
+          grant.revoked = true;
+          sendJson(response, 409, { ok: false,
+            error: "responses_action_contract_not_current" });
           return;
         }
         let providerResponse: Response;
@@ -366,24 +569,36 @@ export const startDesktopProviderCredentialBroker = async (input: {
             headers: { Authorization: `Bearer ${key}`,
               "Content-Type": "application/json" },
             body: JSON.stringify(providerRequest),
-            signal: AbortSignal.timeout(8_000),
+            // Monitoring is an attended, no-action interpretation. Give its
+            // short model response time beyond the separate input-count read;
+            // the MCP caller retains a 30-second overall broker deadline.
+            signal: AbortSignal.timeout(request.url ===
+              "/v1/openai/responses/monitor" || request.url ===
+              "/v1/openai/responses/minecraft-shelter" || request.url ===
+              "/v1/openai/responses/companion-program" || request.url ===
+              "/v1/openai/responses/companion-resident-program"
+              ? 30_000 : 8_000),
           });
         } catch {
+          markCostUnknown();
           sendJson(response, 502, { ok: false, error: "responses_action_provider_network_error" });
           return;
         }
         if (!providerResponse.ok) {
+          markCostUnknown();
           sendJson(response, 502, { ok: false,
             error: `responses_action_provider_http_${providerResponse.status}` });
           return;
         }
         if (Number(providerResponse.headers.get("content-length")) >
             MAX_RESPONSES_ACTION_BYTES) {
+          markCostUnknown();
           sendJson(response, 502, { ok: false, error: "responses_action_response_oversize" });
           return;
         }
         const reader = providerResponse.body?.getReader();
         if (!reader) {
+          markCostUnknown();
           sendJson(response, 502, { ok: false, error: "responses_action_response_invalid" });
           return;
         }
@@ -396,6 +611,7 @@ export const startDesktopProviderCredentialBroker = async (input: {
             bytes += chunk.value.byteLength;
             if (bytes > MAX_RESPONSES_ACTION_BYTES) {
               await reader.cancel();
+              markCostUnknown();
               sendJson(response, 502, { ok: false,
                 error: "responses_action_response_oversize" });
               return;
@@ -406,10 +622,48 @@ export const startDesktopProviderCredentialBroker = async (input: {
         let providerPayload: unknown;
         try { providerPayload = JSON.parse(Buffer.concat(chunks).toString("utf8")); }
         catch {
+          markCostUnknown();
           sendJson(response, 502, { ok: false, error: "responses_action_response_invalid" });
           return;
         }
-        sendJson(response, 200, projectResponsesActionChoiceReply(providerPayload));
+        if (costBudget && costRequestId) {
+          const payload = providerPayload as { model?: unknown; service_tier?: unknown;
+            usage?: { input_tokens?: unknown; output_tokens?: unknown } } | null;
+          const usage = {
+            model: payload?.model as string,
+            serviceTier: payload?.service_tier as "default",
+            inputTokens: payload?.usage?.input_tokens as number,
+            outputTokens: payload?.usage?.output_tokens as number,
+          };
+          try {
+            costBudget.settle(costRequestId, usage);
+            if (!persistBudget()) {
+              sendJson(response, 409, { ok: false,
+                error: "responses_action_budget_record_unavailable" });
+              return;
+            }
+          } catch {
+            const mismatch = costBudget.usageMismatch(costRequestId, usage);
+            sendJson(response, 502, { ok: false,
+              error: mismatch === null
+                ? "responses_action_budget_usage_uncertain"
+                : `responses_action_budget_usage_uncertain_${mismatch}` });
+            return;
+          }
+        }
+        if (!grantStillCurrent()) {
+          sendJson(response, 409, { ok: false,
+            error: "responses_action_owner_approval_required" });
+          return;
+        }
+        if (!(await contractStillCurrent()) || !grantStillCurrent()) {
+          grant.revoked = true;
+          sendJson(response, 409, { ok: false,
+            error: "responses_action_contract_not_current" });
+          return;
+        }
+        sendJson(response, 200, projectResponsesActionChoiceReply(providerPayload,
+          request.url === "/v1/openai/responses/companion-program" ? 20_000 : 1_024));
         return;
       }
       if (request.url === "/v1/openai/realtime/client-secret") {
@@ -644,42 +898,98 @@ export const startDesktopProviderCredentialBroker = async (input: {
           !/^gpt-[A-Za-z0-9._-]{1,64}$/u.test(model) ||
           !Number.isSafeInteger(lifetimeMs) || lifetimeMs < 1_000 ||
           lifetimeMs > 120_000) return false;
+      const previous = responsesActionGrants.get(requesterRef);
+      if (previous) {
+        previous.revoked = true;
+        previous.continuationLedger?.close();
+      }
       responsesActionGrants.set(requesterRef, { ownerSessionId, model,
         expiresAt: performance.now() + lifetimeMs,
         expiresAtIso: new Date(Date.now() + lifetimeMs).toISOString(),
-        remainingCalls: 1, maxCalls: 1 });
+        remainingCalls: 1, maxCalls: 1, kind: "single_choice" });
       return true;
     },
     authorizeResponsesActionSession: ({ requesterRef, ownerSessionId, model,
-      lifetimeMs, maxCalls }) => {
+      lifetimeMs, maxCalls, costLimit, contractRequestId, continuationLedger }) => {
       if (closed || !/^requester:responses-action:[a-f0-9]{20}$/u.test(requesterRef) ||
           !/^account_session:[0-9a-f-]{36}$/iu.test(ownerSessionId) ||
           !/^gpt-[A-Za-z0-9._-]{1,64}$/u.test(model) ||
           !Number.isSafeInteger(lifetimeMs) || lifetimeMs < 60_000 ||
-          lifetimeMs > 8 * 60 * 60_000 || !Number.isSafeInteger(maxCalls) ||
+          lifetimeMs > 24 * 60 * 60_000 || !Number.isSafeInteger(maxCalls) ||
           maxCalls < 1 || maxCalls > 5_000) return false;
+      if (contractRequestId !== undefined &&
+          (!costLimit || !/^[0-9a-f-]{36}$/iu.test(contractRequestId))) return false;
+      if (continuationLedger && (!contractRequestId || !costLimit ||
+          continuationLedger.state.remainingCalls < 1 ||
+          continuationLedger.state.remainingCalls > maxCalls ||
+          continuationLedger.expiresAtMs <= Date.now())) return false;
+      let costBudget: ResponsesActionCostBudget | undefined;
+      if (costLimit) {
+        if (costLimit.rate.model !== model ||
+            costLimit.rate.verifiedUntilMs < Date.now() + lifetimeMs) return false;
+        try { costBudget = new ResponsesActionCostBudget(
+          costLimit.maximumMicros, costLimit.rate,
+          continuationLedger?.state); }
+        catch { return false; }
+      }
+      const previous = responsesActionGrants.get(requesterRef);
+      if (previous) {
+        previous.revoked = true;
+        previous.continuationLedger?.close();
+      }
       responsesActionGrants.set(requesterRef, { ownerSessionId, model,
         expiresAt: performance.now() + lifetimeMs,
         expiresAtIso: new Date(Date.now() + lifetimeMs).toISOString(),
-        remainingCalls: maxCalls, maxCalls });
+        remainingCalls: continuationLedger?.state.remainingCalls ?? maxCalls,
+        maxCalls, kind: "development_session",
+        ...(costBudget ? { costBudget } : {}),
+        ...(contractRequestId ? { contractRequestId } : {}),
+        ...(continuationLedger ? { continuationLedger } : {}) });
       return true;
     },
-    responsesActionSessionState: (requesterRef) => {
+    responsesActionSessionState: (requesterRef, ownerSessionId) => {
       const grant = responsesActionGrants.get(requesterRef);
-      if (!grant || closed || grant.expiresAt <= performance.now() ||
+      if (!grant || closed || grant.revoked || grant.ownerSessionId !== ownerSessionId ||
+          grant.expiresAt <= performance.now() ||
           grant.remainingCalls < 1) {
-        responsesActionGrants.delete(requesterRef);
-        return { active: false, remainingCalls: 0, maxCalls: 0, expiresAt: null };
+        if (grant?.expiresAt && grant.expiresAt <= performance.now()) {
+          grant.continuationLedger?.close();
+          responsesActionGrants.delete(requesterRef);
+        }
+        return { active: false, remainingCalls: 0, maxCalls: 0, expiresAt: null,
+          kind: null, model: null, costBudget: null, contractRequestId: null };
       }
-      return { active: true, remainingCalls: grant.remainingCalls,
-        maxCalls: grant.maxCalls, expiresAt: grant.expiresAtIso };
+      const budgetState = grant.costBudget?.state() ?? null;
+      return { active: budgetState === null ||
+          (!budgetState.blocked && budgetState.remainingMicros > 0),
+        remainingCalls: grant.remainingCalls,
+        maxCalls: grant.maxCalls, expiresAt: grant.expiresAtIso,
+        kind: grant.kind, model: grant.model,
+        costBudget: budgetState,
+        contractRequestId: grant.contractRequestId ?? null };
+    },
+    responsesActionProviderKeyAvailable: async (requesterRef, ownerSessionId) => {
+      if (closed || !/^requester:responses-action:[a-f0-9]{20}$/u.test(requesterRef) ||
+          !/^account_session:[0-9a-f-]{36}$/iu.test(ownerSessionId)) return false;
+      try { return Boolean((await input.resolveOpenAiApiKey?.(
+        requesterRef, ownerSessionId))?.trim()); }
+      catch { return false; }
     },
     revokeResponsesActionSession: (requesterRef) => {
+      const grant = responsesActionGrants.get(requesterRef);
+      if (grant) {
+        grant.revoked = true;
+        if (grant.continuationLedger && !grant.continuationLedger.stop()) return false;
+        grant.continuationLedger?.close();
+      }
       responsesActionGrants.delete(requesterRef);
+      return true;
     },
     close: async () => {
       if (closed) return;
       closed = true;
+      for (const grant of responsesActionGrants.values())
+        grant.continuationLedger?.close();
       responsesActionGrants.clear();
       try {
         await new Promise<void>((resolve, reject) =>

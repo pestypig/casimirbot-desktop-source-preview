@@ -1,4 +1,6 @@
 import path from "node:path";
+import { isSignedP1SetupContractEnabled } from
+  "./personal-mcp-p1-release-config";
 
 const INHERITED_DESKTOP_SERVICE_KEYS = [
   "SystemRoot",
@@ -17,8 +19,8 @@ const INHERITED_DESKTOP_SERVICE_KEYS = [
 ] as const;
 
 // These are public verifier identifiers, never OAuth client secrets or tokens.
-// They may be supplied through a developer workstation/system environment
-// until the signed release has a reviewed Auth0 deployment profile.
+// Private builds may inherit them from a developer environment. Signed builds
+// supply the pinned public profile before this service environment is built.
 const INHERITED_DESKTOP_OAUTH_PUBLIC_KEYS = [
   "HELIX_AGENT_OAUTH_ISSUER",
   "HELIX_AGENT_OAUTH_AUDIENCE",
@@ -28,6 +30,7 @@ const INHERITED_DESKTOP_OAUTH_PUBLIC_KEYS = [
   "HELIX_AGENT_OAUTH_TENANT_CLAIM",
   "HELIX_AGENT_OAUTH_NATIVE_CLIENT_ID",
   "HELIX_AGENT_OAUTH_LINK_SCOPE",
+  "HELIX_FRIENDS_PARTIES_COORDINATION_ORIGIN",
   // Public room-service origin, validated against the OAuth audience before
   // explicit room authorization. No access token is inherited.
   "HELIX_SHARED_LIVE_ROOM_AUTHORITY_ORIGIN",
@@ -74,6 +77,10 @@ export const DESKTOP_LOCAL_MINECRAFT_PROFILES_RELATIVE_PATH = path.join(
   "state",
   "local-minecraft-run-profiles.json",
 );
+export const DESKTOP_LOCAL_MINECRAFT_INTEGRATED_WORLDS_RELATIVE_PATH = path.join(
+  "state",
+  "local-minecraft-integrated-world-profiles.json",
+);
 
 export const resolveDesktopUserDataOverride = (
   value: string | null | undefined,
@@ -90,6 +97,15 @@ export const resolveDesktopUserDataOverride = (
 
 export const buildDesktopServiceEnvironment = (input: {
   processEnv: NodeJS.ProcessEnv;
+  privateBuild?: boolean;
+  packagedBuild?: boolean;
+  signedP1SetupContract?: boolean;
+  setupContractExecutableSha256?: string;
+  setupContractPackageSha256?: string;
+  signedSetupContractPackageVersion?: string | null;
+  setupContractPrivateChannelRoot?: string;
+  setupContractRunningBuild?: string;
+  programOAuthKey?: string | null;
   userDataPath: string;
   serviceOrigin: string;
   providerCredentialBroker: Readonly<{
@@ -216,6 +232,18 @@ export const buildDesktopServiceEnvironment = (input: {
     const value = input.processEnv[key]?.trim();
     if (value) environment[key] = value;
   }
+  const p1ClientId = input.processEnv.HELIX_AUTH0_P1_CLIENT_ID?.trim() ?? "";
+  if (/^[A-Za-z0-9_-]{8,256}$/u.test(p1ClientId) &&
+      p1ClientId !== environment.HELIX_AGENT_OAUTH_NATIVE_CLIENT_ID) {
+    environment.HELIX_AUTH0_P1_CLIENT_ID = p1ClientId;
+  }
+  if (input.processEnv.CASIMIR_PERSONAL_MCP_P1_ISSUE === "1") {
+    environment.CASIMIR_PERSONAL_MCP_P1_ISSUE = "1";
+    const keyId = input.processEnv.CASIMIR_PERSONAL_MCP_DOMAIN_TRUST_KEY_ID?.trim();
+    const publicKey = input.processEnv.CASIMIR_PERSONAL_MCP_DOMAIN_PUBLIC_KEY_SPKI_B64?.trim();
+    if (keyId) environment.CASIMIR_PERSONAL_MCP_DOMAIN_TRUST_KEY_ID = keyId;
+    if (publicKey) environment.CASIMIR_PERSONAL_MCP_DOMAIN_PUBLIC_KEY_SPKI_B64 = publicKey;
+  }
   const roomAuthority = resolveDesktopRoomAuthority(
     input.processEnv.HELIX_SHARED_LIVE_ROOM_AUTHORITY_ORIGIN,
     input.processEnv.HELIX_AGENT_OAUTH_AUDIENCE,
@@ -224,6 +252,27 @@ export const buildDesktopServiceEnvironment = (input: {
   for (const key of INHERITED_DESKTOP_ACCOUNT_POLICY_KEYS) {
     const value = input.processEnv[key]?.trim();
     if (value) environment[key] = value;
+  }
+  // A numbered private package may opt one known ordinary profile into the
+  // room pilot. Keep this test allowlist out of signed public packages; the
+  // public path uses its domain-backed account and room authority checks.
+  if (input.privateBuild) {
+    const roomPilotProfileIds = input.processEnv.HELIX_PRIVATE_ROOMS_PROFILE_IDS?.trim();
+    if (roomPilotProfileIds) environment.HELIX_PRIVATE_ROOMS_PROFILE_IDS = roomPilotProfileIds;
+    const sourcePilotProfileIds = input.processEnv.HELIX_PRIVATE_ROOM_SOURCE_PROFILE_IDS?.trim();
+    if (sourcePilotProfileIds) {
+      environment.HELIX_PRIVATE_ROOM_SOURCE_PROFILE_IDS = sourcePilotProfileIds;
+    }
+    if (input.processEnv.HELIX_VERIFIED_USER_ROOMS_EXPERIMENT === "1") {
+      environment.HELIX_VERIFIED_USER_ROOMS_EXPERIMENT = "1";
+    }
+    // Expose the companion disclosure route in an installed private pilot.
+    // This is only feature availability: each utterance still requires the
+    // speaker's current opt-in, an owner-selected exact task, and a live
+    // pairing. Published packages keep the route closed.
+    if (input.packagedBuild) {
+      environment.DISCORD_TASK_TRANSCRIPT_SHARING_ENABLED = "1";
+    }
   }
   // A bounded, discovery-only profile lets a private package isolate MCP
   // catalog import failures without changing registered tool authority.
@@ -262,6 +311,65 @@ export const buildDesktopServiceEnvironment = (input: {
     userDataRoot,
     DESKTOP_LOCAL_DATABASE_RELATIVE_PATH,
   );
+  // Workflow metadata only. The service opens this journal only when the
+  // packaged host explicitly admits a setup contract.
+  environment.CASIMIR_SETUP_CONTRACT_JOURNAL_PATH = path.join(
+    userDataRoot, "state", "setup-contract-requests.json",
+  );
+  const privateContract = input.privateBuild === true &&
+    input.packagedBuild === true &&
+    input.processEnv.CASIMIR_PRIVATE_SETUP_CONTRACT === "1";
+  const signedPersonalContract = input.signedP1SetupContract === true &&
+    input.privateBuild !== true && isSignedP1SetupContractEnabled({
+      releaseBuild: true, packagedBuild: input.packagedBuild === true,
+      environment: input.processEnv,
+    });
+  if (privateContract || signedPersonalContract) {
+    if (!/^[a-f0-9]{64}$/u.test(input.setupContractExecutableSha256 ?? "") ||
+        !/^[a-f0-9]{64}$/u.test(input.setupContractPackageSha256 ?? "")) {
+      throw new Error("Setup contract requires native executable and package SHA-256");
+    }
+    environment.CASIMIR_SETUP_CONTRACT_ENABLED = "1";
+    // Exposure is not authority: each later task still needs an approved
+    // parent contract, a bounded slot, and its own finite pairing invitation.
+    if (signedPersonalContract ||
+        input.processEnv.CASIMIR_SETUP_CONTRACT_FUTURE_TASK_JOIN === "1") {
+      environment.CASIMIR_SETUP_CONTRACT_FUTURE_TASK_JOIN = "1";
+    }
+    if (privateContract) environment.CASIMIR_PRIVATE_SETUP_CONTRACT = "1";
+    environment.CASIMIR_SETUP_CONTRACT_EXECUTABLE_SHA256 =
+      input.setupContractExecutableSha256;
+    environment.CASIMIR_SETUP_CONTRACT_PACKAGE_SHA256 =
+      input.setupContractPackageSha256;
+    if (signedPersonalContract && input.signedSetupContractPackageVersion &&
+        /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/u
+          .test(input.signedSetupContractPackageVersion)) {
+      environment.CASIMIR_SETUP_CONTRACT_SIGNED_PACKAGE_VERSION =
+        input.signedSetupContractPackageVersion;
+    }
+    if (privateContract && input.setupContractPrivateChannelRoot &&
+        input.setupContractRunningBuild) {
+      environment.CASIMIR_SETUP_CONTRACT_PRIVATE_CHANNEL_ROOT =
+        input.setupContractPrivateChannelRoot;
+      environment.CASIMIR_SETUP_CONTRACT_RUNNING_BUILD =
+        input.setupContractRunningBuild;
+    }
+    if (!input.programOAuthKey || !/^[A-Za-z0-9_-]{43}$/u.test(input.programOAuthKey) ||
+        Buffer.from(input.programOAuthKey, "base64url").length !== 32)
+      throw new Error("Setup contract requires a protected program OAuth key");
+    environment.CASIMIR_PROGRAM_OAUTH_ENCRYPTION_KEY = input.programOAuthKey;
+    environment.CASIMIR_PROGRAM_OAUTH_GRANT_PATH = path.join(
+      userDataRoot, "security", "program-oauth-grant.bin");
+  }
+  // Capability presentation only. The task OAuth grant and personal source
+  // grant are still independently checked for every read. Never inherit the
+  // domain's task/feed execution flags into an embedded desktop service.
+  if (input.processEnv.CASIMIR_DISCORD_AGENT_TASK_CLIENT_ENABLED === "1" &&
+      environment.CASIMIR_PROGRAM_OAUTH_ENCRYPTION_KEY &&
+      environment.HELIX_AGENT_OAUTH_AUDIENCE === "https://casimirbot.com/mcp" &&
+      environment.HELIX_AGENT_OAUTH_ISSUER?.startsWith("https://")) {
+    environment.CASIMIR_DISCORD_AGENT_TASK_CLIENT_ENABLED = "1";
+  }
   environment.HELIX_LOCAL_PG_MEM_PERSIST = "1";
   // Environment telemetry can mutate the local store several times per
   // second. Awaiting a complete atomic pg-mem snapshot on every request makes
@@ -310,6 +418,18 @@ export const buildDesktopServiceEnvironment = (input: {
     userDataRoot,
     DESKTOP_LOCAL_MINECRAFT_PROFILES_RELATIVE_PATH,
   );
+  environment.HELIX_DESKTOP_MINECRAFT_INTEGRATED_WORLD_STORE = path.join(
+    userDataRoot,
+    DESKTOP_LOCAL_MINECRAFT_INTEGRATED_WORLDS_RELATIVE_PATH,
+  );
+  // A private launcher can direct large attended world backups to a separate
+  // local disk. MCP callers never choose this path. Public installs default to
+  // the native profile's private data directory.
+  environment.HELIX_MINECRAFT_SHELTER_BACKUP_ROOT =
+    process.env.HELIX_MINECRAFT_SHELTER_BACKUP_ROOT &&
+    path.isAbsolute(process.env.HELIX_MINECRAFT_SHELTER_BACKUP_ROOT)
+      ? process.env.HELIX_MINECRAFT_SHELTER_BACKUP_ROOT
+      : path.join(userDataRoot, "minecraft-shelter-backups");
   // The private desktop MCP publishes discovery at its per-launch loopback
   // origin. OpenAI Secure MCP Tunnel performs that discovery locally and
   // rewrites resource URLs to the public tunnel endpoint. Never inherit the

@@ -1,3 +1,24 @@
+## Consolidated .83 source checkpoint
+
+The [frozen selected-source inventory](SOURCE_FREEZE_DESKTOP_ALPHA83.json) pins 187 selected paths to canonical commit `7e5414c4b2eaac794f8cb0a46bfa53570631c68a`, with exact export hashes and any declared transformations or exceptions. Earlier candidate notes below are historical preparation evidence. Existing omitted-dependency and license notices remain in force. This source-only checkpoint does not establish signed-desktop, website, scientific or live-game acceptance.
+
+> A [post-R384 callback reporting follow-up](SOURCE_ADDENDUM_ROOM_CALLBACK_DETAIL_CANDIDATE.json) is included in this unpublished source proposal. It has local test evidence but is not installed in R384.
+
+> Friends session recovery follow-up: the account/Friends addendum records
+> the revised broker bytes. A missing or expired Friends session now yields
+> the same reconnect refusal for task pickup and acknowledgement as for
+> the panel. This source-only revision does not renew consent and has not
+> been installed or publicly released.
+
+> Private working-copy proposal â€” not published. Sixteen addenda contain
+> one hundred selected desktop source files, including the
+> [main-process composition](SOURCE_ADDENDUM_MAIN_CANDIDATE.json).
+> This completes the identified changed desktop-code review, not release
+> qualification. Runtime assets, shared/server dependencies, final source
+> freeze and signed installed acceptance remain separate. This preview is
+> not a standalone application or the public signed download.
+> Original provenance below applies to unlisted files.
+
 # CasimirBot desktop source preview
 
 This MIT-licensed, source-only snapshot contains 127 selected CasimirBot desktop files: 90 TypeScript host files and four C# native clock-bridge files from private platform commit `2729878dee699a975cd8738d123baa0c341dc1ec`, plus 29 JavaScript/CJS/MJS and four PowerShell packaging/verification files from private platform commit `99507d86eae44d39e3186f0363da0e4273e6f20a`. The [initial inventory](SOURCE_SELECTION.json) and [script addendum inventory](SOURCE_ADDENDUM.json) record each selected file's SHA-256 and byte length.
@@ -20,3 +41,13 @@ The host source imports Electron, Zod, and other separately obtained dependencie
 ## Source boundary and license
 
 The initial 94 files match their committed platform source after CRLF/LF line-ending normalization; their public Git blobs are not byte-identical to the private source-commit blobs. The hashes and byte lengths in `SOURCE_SELECTION.json` identify those public snapshot files. The 33 script addendum files are byte-identical to their named private source-commit blobs, and `SOURCE_ADDENDUM.json` identifies those same bytes. This clean-history snapshot omits platform Git history, local profiles, signing certificates and passwords, private release manifests, runtime binaries, and current in-progress desktop worktree files. The first-party content here is released under the [MIT License](LICENSE). Separately obtained dependencies retain their upstream terms.
+
+
+## Unpublished R383 release helper reconciliation
+
+The [release helper addendum](SOURCE_ADDENDUM_R383_RELEASE_HELPERS.json) updates six previously selected modules to the reviewed R383 source: private renderer receipts, retained-build status, staged tunnel integrity, and signed installed-package identity checks. Relevant local release contract tests and private runtime verification passed. This remains an unpublished source proposal; it does not establish signed or installed release acceptance.
+
+
+## Consolidated candidate dependency boundaries
+
+The [current dependency disclosure](DEPENDENCY_BOUNDARIES_CURRENT_CANDIDATE.json) names 9 omitted dependencies referenced by this selected preview. These code, documentation and evidence dependencies are not supplied by this repository; their call sites and tests do not make it a standalone build. This disclosure preserves the existing selected-source boundary and does not remove those capabilities from the separate consolidated desktop/domain candidate. Private package receipts, live account/room authority, research evidence, and public release acceptance remain separate checks. This candidate is not published.

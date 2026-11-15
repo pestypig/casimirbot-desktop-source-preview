@@ -3,6 +3,7 @@ import { autoUpdater } from "electron-updater";
 import { readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { verifyDesktopUpdateCandidate, verifyDownloadedDesktopUpdatePackage } from "./desktop-update-manifest";
+import { clearDesktopUpdateProfileHandoff, writeDesktopUpdateProfileHandoff } from "./desktop-update-profile-handoff";
 import {
   DESKTOP_UPDATE_STATE_SCHEMA_VERSION,
   type DesktopUpdatePhase,
@@ -119,6 +120,7 @@ const errorCode = (error: unknown): string => {
 export class DesktopUpdateController {
   private state: DesktopUpdateState;
   private initialized = false;
+  private downloading = false;
   private readonly available: boolean;
   private handoffIncomplete = false;
   private availableUpdateInfo: { version: string; files: Array<{ url: string; sha512: string }> } | null = null;
@@ -137,9 +139,14 @@ export class DesktopUpdateController {
       try { return getDesktopUpdatePublisher(readFileSync(path.join(process.resourcesPath, "app-update.yml"), "utf8")); }
       catch { return null; }
     },
+    private profileHandoff: { appDataPath: string; customProfile: boolean } = { appDataPath: "", customProfile: false },
   ) {
     this.available = packaged && feedConfigured && Boolean(this.expectedBinaryRepository);
     this.state = this.buildState(this.available ? "idle" : "unavailable");
+  }
+
+  setProfileHandoff(config: { appDataPath: string; customProfile: boolean }): void {
+    this.profileHandoff = config;
   }
 
   private buildState(
@@ -204,6 +211,7 @@ export class DesktopUpdateController {
     this.updater.on("checking-for-update", () => this.setState("checking"));
     this.updater.on("update-not-available", () => this.setState("idle"));
     this.updater.on("update-available", (info) => {
+      if (this.downloading) return;
       this.availableUpdateInfo = info;
       this.setState("available", {
         availableVersion: info.version,
@@ -257,7 +265,20 @@ export class DesktopUpdateController {
   }
 
   async download(): Promise<DesktopUpdateState> {
-    if (!this.state.canDownload) return this.state;
+    if (!this.state.canDownload || this.downloading) return this.state;
+    this.downloading = true;
+    this.setState("downloading", {
+      availableVersion: this.state.availableVersion,
+      progressPercent: 0,
+    });
+    try {
+      return await this.verifyAndDownload();
+    } finally {
+      this.downloading = false;
+    }
+  }
+
+  private async verifyAndDownload(): Promise<DesktopUpdateState> {
     try {
       const updateInfo = this.availableUpdateInfo;
       const expectedPublisher = this.publisherProvider();
@@ -303,9 +324,26 @@ export class DesktopUpdateController {
 
   install(): DesktopUpdateState {
     if (!this.state.canInstall) return this.state;
+    const toVersion = this.state.availableVersion ?? "";
+    const profilePath = path.dirname(this.handoffJournalPath);
+    let journalWritten = false;
+    let profileHandoffWritten = false;
     try {
-      writeHandoffJournal(this.handoffJournalPath, this.currentVersion, this.state.availableVersion ?? "");
+      writeHandoffJournal(this.handoffJournalPath, this.currentVersion, toVersion);
+      journalWritten = true;
+      if (this.profileHandoff.customProfile) {
+        writeDesktopUpdateProfileHandoff({
+          appDataPath: this.profileHandoff.appDataPath,
+          profilePath,
+          fromVersion: this.currentVersion,
+          toVersion,
+        });
+        profileHandoffWritten = true;
+      }
     } catch {
+      if (journalWritten) {
+        try { removeHandoffJournal(this.handoffJournalPath); } catch { /* preserve original failure */ }
+      }
       this.setState("error", {
         availableVersion: this.state.availableVersion,
         errorCode: "update_handoff_storage_failed",
@@ -319,6 +357,11 @@ export class DesktopUpdateController {
       this.updater.quitAndInstall(true, true);
     } catch {
       try { removeHandoffJournal(this.handoffJournalPath); } catch { /* the incomplete journal remains visible on relaunch */ }
+      if (profileHandoffWritten) {
+        clearDesktopUpdateProfileHandoff({
+          appDataPath: this.profileHandoff.appDataPath, profilePath, toVersion,
+        });
+      }
       this.setState("error", {
         availableVersion: this.state.availableVersion,
         errorCode: "update_handoff_failed",

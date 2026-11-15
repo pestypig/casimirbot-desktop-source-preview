@@ -36,7 +36,7 @@ export class DesktopMcpTunnelRecoverySupervisor {
   private attemptCount = 0;
   private expectedAccountSessionId: string | null = null;
   private active = false;
-  private lastTrigger: "process_exit" | "health_failed" = "process_exit";
+  private lastTrigger: "process_exit" | "health_failed" | "account_unavailable" = "process_exit";
 
   constructor(private readonly options: RecoveryOptions) {
     this.retryDelaysMs = options.retryDelaysMs ?? [1_000, 5_000, 15_000];
@@ -79,7 +79,7 @@ export class DesktopMcpTunnelRecoverySupervisor {
 
   trigger(input: Readonly<{
     accountSessionId: string;
-    reason: "process_exit" | "health_failed";
+    reason: "process_exit" | "health_failed" | "account_unavailable";
   }>): void {
     if (this.active || !this.options.controller.getState().configured) return;
     this.active = true;
@@ -90,13 +90,16 @@ export class DesktopMcpTunnelRecoverySupervisor {
     this.queue(this.generation);
   }
 
-  private queue(generation: number): void {
+  private queue(
+    generation: number,
+    reason: "process_exit" | "health_failed" | "account_unavailable" = this.lastTrigger,
+  ): void {
     if (!this.active || generation !== this.generation) return;
     if (this.attemptCount >= this.retryDelaysMs.length) {
       this.active = false;
       this.project({
         phase: "exhausted",
-        lastReason: "start_failed",
+        lastReason: reason === "account_unavailable" ? reason : "start_failed",
         manualInterventionRequired: true,
       });
       return;
@@ -104,7 +107,7 @@ export class DesktopMcpTunnelRecoverySupervisor {
     const delayMs = this.retryDelaysMs[this.attemptCount] ?? 0;
     this.project({
       phase: "scheduled",
-      lastReason: this.lastTrigger,
+      lastReason: reason,
       nextAttemptAt: new Date(this.now() + delayMs).toISOString(),
     });
     this.timer = this.schedule(() => {
@@ -119,7 +122,10 @@ export class DesktopMcpTunnelRecoverySupervisor {
     this.project({ phase: "revalidating", lastReason: this.lastTrigger });
     const account = await this.options.resolveAccount().catch(() => null);
     if (!this.active || generation !== this.generation) return;
-    if (!account) return this.exhaust("account_unavailable");
+    // A saved desktop account may still be restoring when the tunnel exits.
+    // Keep the transport stopped and retry only this read within the finite
+    // recovery budget; never infer developer identity from stale UI state.
+    if (!account) return this.queue(generation, "account_unavailable");
     if (account.accountType !== "developer") return this.exhaust("developer_required");
     if (account.sessionId !== this.expectedAccountSessionId) {
       return this.exhaust("account_session_changed");

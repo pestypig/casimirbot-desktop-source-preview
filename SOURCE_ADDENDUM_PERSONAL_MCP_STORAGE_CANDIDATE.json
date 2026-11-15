@@ -1,0 +1,118 @@
+{
+  "schema": "casimirbot.desktop_personal_storage_source_addendum.v1",
+  "status": "private_working_copy_not_published",
+  "public_base_head": "2ecdce912999beabac0b294145a7d204bb3162b1",
+  "canonical_base_commit": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "canonical_frozen_source_commit": null,
+  "files": [
+    {
+      "path": "apps/desktop/src/personal-mcp-installation-key-store.ts",
+      "canonical_sha256": "47fb1e5b7a59fe0389b96b6696ff4fb2bcfe1fccb146c37a21205d12143acb93",
+      "export_sha256": "47fb1e5b7a59fe0389b96b6696ff4fb2bcfe1fccb146c37a21205d12143acb93",
+      "bytes": 4114,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-credential-store.ts",
+      "canonical_sha256": "5d9158a54c321f8ff76be459b1dd53747e0a8cb341acc2c8fc155d30a0b8d921",
+      "export_sha256": "5d9158a54c321f8ff76be459b1dd53747e0a8cb341acc2c8fc155d30a0b8d921",
+      "bytes": 5678,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-service-identity-store.ts",
+      "canonical_sha256": "6f5d645e78290a3b4c5b6fca1bf53657ffcfbe7a42e5c24d9d1a377f9c91768c",
+      "export_sha256": "6f5d645e78290a3b4c5b6fca1bf53657ffcfbe7a42e5c24d9d1a377f9c91768c",
+      "bytes": 5214,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-pending-store.ts",
+      "canonical_sha256": "49c60bc7b9a87eee164049091b45eac7bb439259a28057ff599e1af35db4db53",
+      "export_sha256": "49c60bc7b9a87eee164049091b45eac7bb439259a28057ff599e1af35db4db53",
+      "bytes": 4027,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-pending-recovery.ts",
+      "canonical_sha256": "3bb6c1c1f073edc137bb375f7549259d216ee1310ebf852be1aaa421e25cf405",
+      "export_sha256": "3bb6c1c1f073edc137bb375f7549259d216ee1310ebf852be1aaa421e25cf405",
+      "bytes": 4408,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-deadline.ts",
+      "canonical_sha256": "3c5ca57a2f1cf548124762ad44db5ca0060331714317c63b90d7c2955f9dbfc8",
+      "export_sha256": "3c5ca57a2f1cf548124762ad44db5ca0060331714317c63b90d7c2955f9dbfc8",
+      "bytes": 402,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-selected-owner.ts",
+      "canonical_sha256": "2e3fcae3af3f30e068259bebd51ce1c1a0ad06daf2a5cdd144b3cbe100c2ccf0",
+      "export_sha256": "2e3fcae3af3f30e068259bebd51ce1c1a0ad06daf2a5cdd144b3cbe100c2ccf0",
+      "bytes": 2207,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-device-registration-account.ts",
+      "canonical_sha256": "912ef19b732a5bbcd70d6711b1310f56af1f34fac75d243d506e87a895af14cf",
+      "export_sha256": "912ef19b732a5bbcd70d6711b1310f56af1f34fac75d243d506e87a895af14cf",
+      "bytes": 1611,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-device-registration-proof.ts",
+      "canonical_sha256": "d021a48c9a1f4bbe96bb4b2371bb48bf4c449ef440a281abea2751690cd42029",
+      "export_sha256": "d021a48c9a1f4bbe96bb4b2371bb48bf4c449ef440a281abea2751690cd42029",
+      "bytes": 1967,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/active-account-session.ts",
+      "canonical_sha256": "74d52c5076efd043d0a5a85dbd227d856954a66d1a4f32e7c4fdbc3e1f0d5e3c",
+      "export_sha256": "74d52c5076efd043d0a5a85dbd227d856954a66d1a4f32e7c4fdbc3e1f0d5e3c",
+      "bytes": 5387,
+      "previous_public_sha256": "ab2b466b1efd1d00404e2136538b12425dea05117553b583a01218b65796ae30",
+      "transformation": "identity"
+    }
+  ],
+  "review": {
+    "complete_file_reads": [
+      "apps/desktop/src/personal-mcp-installation-key-store.ts",
+      "apps/desktop/src/personal-mcp-credential-store.ts",
+      "apps/desktop/src/personal-mcp-service-identity-store.ts",
+      "apps/desktop/src/personal-mcp-p1-pending-store.ts",
+      "apps/desktop/src/personal-mcp-p1-pending-recovery.ts",
+      "apps/desktop/src/personal-mcp-p1-deadline.ts",
+      "apps/desktop/src/personal-mcp-p1-selected-owner.ts",
+      "apps/desktop/src/personal-mcp-device-registration-account.ts",
+      "apps/desktop/src/personal-mcp-device-registration-proof.ts",
+      "apps/desktop/src/active-account-session.ts"
+    ],
+    "findings": [
+      "Installation signing keys use Ed25519 and strict profile, subject, installation and device context with public/private key agreement.",
+      "Client and service credentials enforce exact slot and grant binding, certificate key agreement, purpose and lifetime; no plaintext fallback.",
+      "Pending metadata cannot overwrite a different target. Recovery rechecks current owner and existing grant before reconnecting; it does not mint approval.",
+      "Selected owner lookup is restricted to a plain loopback origin and checks current renderer before and after the bounded native-identity lookup.",
+      "Registration requires an active verified ordinary Auth0 account and signs an exact nonce/domain/device/session message. Private keys remain in the store.",
+      "Delegated cookie restoration refuses replacement of a different active session; authenticated delegated authority remains a caller precondition."
+    ],
+    "rights_scope": "First-party source reviewed. No saved credentials, runtime keyring records or native binary copied. External keyring dependency remains separate."
+  },
+  "total_selected_files": 24,
+  "limits": [
+    "Private source proposal only; no installed or native keyring acceptance.",
+    "Shared/server imports remain separately scoped and omitted from this desktop preview.",
+    "Main-process integration, remaining dependencies, source freeze and coordinated signed publication remain pending."
+  ]
+}

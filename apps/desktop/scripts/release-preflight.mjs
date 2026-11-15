@@ -10,6 +10,7 @@ import {
 import signingConfig from "./release-signing-config.cjs";
 import updateChannelConfig from "./desktop-update-channel.cjs";
 import { assertReleaseManifestKeyPair } from "./desktop-release-manifest.mjs";
+import { peExecutableContentSha256 } from "./pe-signature-content.mjs";
 
 const { RELEASE_SIGNING_BACKENDS, resolveReleaseSigning } = signingConfig;
 const { resolveDesktopUpdateChannel } = updateChannelConfig;
@@ -105,16 +106,19 @@ if (
   typeof runtimeManifest.tunnelClient.version !== "string" ||
   !/^[a-f0-9]{64}$/u.test(
     runtimeManifest.tunnelClient.executableSha256 ?? "",
-  )
+  ) ||
+  !Number.isSafeInteger(runtimeManifest.tunnelClient.executableLength) ||
+  runtimeManifest.tunnelClient.executableLength < 1 ||
+  !/^[a-f0-9]{64}$/u.test(runtimeManifest.tunnelClient.executableContentSha256 ?? "")
 ) {
   fail("tunnel-client integrity receipt is missing");
 }
 const tunnelClientBytes = await readFile(
   path.join(desktopRoot, "runtime", "bin", "tunnel-client.exe"),
 );
-if (
-  sha256(tunnelClientBytes) !== runtimeManifest.tunnelClient.executableSha256
-) {
+if (sha256(tunnelClientBytes) !== runtimeManifest.tunnelClient.executableSha256 ||
+    tunnelClientBytes.length !== runtimeManifest.tunnelClient.executableLength ||
+    peExecutableContentSha256(tunnelClientBytes) !== runtimeManifest.tunnelClient.executableContentSha256) {
   fail("staged tunnel-client hash does not match runtime manifest");
 }
 if (runtimeManifest.sourceCommit !== sourceCommit) {

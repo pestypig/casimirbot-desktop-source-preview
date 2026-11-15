@@ -14,7 +14,7 @@ if (process.env.CASIMIR_PRIVATE_LOCAL_MVP_BUILD === '1' ||
     throw new Error(`Private developer packages must be built from Git main; current branch is ${branch}`);
   }
   const head = git('rev-parse', 'HEAD');
-  const dirtyFiles = git('status', '--porcelain', '--untracked-files=no')
+  const dirtyFiles = git('status', '--porcelain', '--untracked-files=no', '--ignore-submodules=all')
     .split(/\r?\n/u).filter(Boolean).length;
   console.log(`[desktop-source] branch=${branch} head=${head} modified_tracked_files=${dirtyFiles}`);
 }

@@ -1,0 +1,83 @@
+{
+  "schema": "casimirbot.desktop_auxiliary_source_addendum.v1",
+  "status": "private_working_copy_not_published",
+  "public_base_head": "2ecdce912999beabac0b294145a7d204bb3162b1",
+  "canonical_base_commit": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "canonical_frozen_source_commit": null,
+  "files": [
+    {
+      "path": "apps/desktop/src/reviewed-connector-import.ts",
+      "canonical_sha256": "0cf30420a4098be81a366eb4779875d2903a8dc4ccf56dea1b5fbfeb5d751376",
+      "export_sha256": "0cf30420a4098be81a366eb4779875d2903a8dc4ccf56dea1b5fbfeb5d751376",
+      "bytes": 9256,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/reviewed-connector-import-ipc.ts",
+      "canonical_sha256": "e1c354d8cb37def259441e0bd3f91a195dab7b205d950993410ef118fd67e295",
+      "export_sha256": "e1c354d8cb37def259441e0bd3f91a195dab7b205d950993410ef118fd67e295",
+      "bytes": 2061,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/solar-editorial-worker.ts",
+      "canonical_sha256": "a9e8aecdc06b5a3b73625615ee7278160656d9ae3e05b9fa3d35443a9bca345c",
+      "export_sha256": "a9e8aecdc06b5a3b73625615ee7278160656d9ae3e05b9fa3d35443a9bca345c",
+      "bytes": 10737,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/solar-rob-pfss-view-save.ts",
+      "canonical_sha256": "1abd9c7c7d2e56c622884b5d05902823516bb3640d9938103885711d2ef20b84",
+      "export_sha256": "1abd9c7c7d2e56c622884b5d05902823516bb3640d9938103885711d2ef20b84",
+      "bytes": 3061,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/scripts/p1-public-release-config.mjs",
+      "canonical_sha256": "76146b15f46c57cc4682f36070c00b48fd9f258e559400aa79e4c1ddddf5731d",
+      "export_sha256": "76146b15f46c57cc4682f36070c00b48fd9f258e559400aa79e4c1ddddf5731d",
+      "bytes": 1361,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/scripts/renderer-build-receipt.mjs",
+      "canonical_sha256": "ef167dfe8fd857a5abe5bab1cf6311f4686a86a9aaa3698274c460ea164f1de2",
+      "export_sha256": "ef167dfe8fd857a5abe5bab1cf6311f4686a86a9aaa3698274c460ea164f1de2",
+      "bytes": 2110,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    }
+  ],
+  "review": {
+    "complete_file_reads": [
+      "apps/desktop/src/reviewed-connector-import.ts",
+      "apps/desktop/src/reviewed-connector-import-ipc.ts",
+      "apps/desktop/src/solar-editorial-worker.ts",
+      "apps/desktop/src/solar-rob-pfss-view-save.ts",
+      "apps/desktop/scripts/p1-public-release-config.mjs",
+      "apps/desktop/scripts/renderer-build-receipt.mjs"
+    ],
+    "findings": [
+      "Reviewed connector import is cold storage only: native file selection and confirmation, current account/device checks across awaits, serialized mutations and no runtime execution route. IPC rejects foreign frames and any renderer arguments.",
+      "Its frozen developer-starter review expired 2026-11-09. That JSON and external archive are omitted; the source proposal does not admit installation or distribution. Removal remains separately authorized. Current installation-store integration is held for its pending source review.",
+      "Solar editorial worker requires developer identity, selected profile key, explicit native approval and finite domain budget. It checks leases, prompt identity and local cost/call floors; uncertain dispatched work prevents same-process rearming. Tests use injected network responses only.",
+      "Solar JSON savers enforce validation, owner checks, new-file-only writing and a 4 MB input limit. Renderer endpoint export rejects claims of source byte readback. Schema and hash checks are not scientific validation.",
+      "P1 release config requires explicit release opt-in and canonical Ed25519 public SPKI. No private signer is returned.",
+      "Renderer completion receipt binds index.html and its entry asset list, checking file existence and lexical root containment. It does not hash asset contents and is not a signature or supply-chain verification."
+    ],
+    "rights_scope": "Selected first-party code only; no connector archive, solar data, runtime credentials or provider output copied."
+  },
+  "total_selected_files": 75,
+  "limits": [
+    "Private source-only proposal; canonical shared/server and the omitted fixed review JSON are explicit test fixtures, not exported runtime closure.",
+    "Connector import artifact tests are not run without the separately reviewed external artifact. Current installation-store/main-process integration remains held.",
+    "No paid provider call, scientific admission, package build, signing or publication. Live provider availability and current pricing are not established.",
+    "Renderer receipt is completion evidence, not an integrity proof for asset contents. Source freeze and installed acceptance remain pending."
+  ]
+}

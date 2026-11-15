@@ -1,13 +1,14 @@
 import { createHash } from "node:crypto";
+import { realpathSync } from "node:fs";
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import asar from "@electron/asar";
-import { assertPrivateExecutable } from "./private-dev-channel.mjs";
+import { assertPrivateExecutable, isTrustedPrivateBuildPath } from "./private-dev-channel.mjs";
 import { assertReleaseSliceIdentity } from "./release-slice-audit-lib.mjs";
 import { resolveCurrentP8qDocumentChain } from "./nhm2-research-document-chain.mjs";
 import { verifyStagedSolarRuntime } from './solar-runtime-staging-lib.mjs';
-import { isSignedCopyOfStagedPe } from "./pe-signature-content.mjs";
+import { isSignedCopyOfStagedPe, peExecutableContentSha256 } from "./pe-signature-content.mjs";
 import {
   assertNoRequiredCodexRuntimePackage,
   assertProviderNeutralRuntimeTree,
@@ -26,9 +27,14 @@ if (packageArgument.length &&
   throw new Error("Usage: verify-runtime-tree.mjs [--package-dir <desktop build/win-unpacked> [--expect-private-developer-access]]");
 }
 const packageRoot = path.resolve(desktopRoot, packageArgument[1] ?? "release/win-unpacked");
-const packageRelative = path.relative(desktopRoot, packageRoot);
-if (!packageRelative || packageRelative.startsWith("..") || path.isAbsolute(packageRelative) || path.basename(packageRoot) !== "win-unpacked") {
-  throw new Error("Package must be an explicit win-unpacked build inside apps/desktop");
+const buildRoot = realpathSync.native(path.dirname(packageRoot));
+const desktopReal = realpathSync.native(desktopRoot);
+const selectedBuild = packageArgument.length === 0
+  ? buildRoot === path.join(desktopReal, "release")
+  : isTrustedPrivateBuildPath(desktopReal, buildRoot) &&
+    /^release-[A-Za-z0-9][A-Za-z0-9.-]*$/u.test(path.basename(buildRoot));
+if (!selectedBuild || path.basename(packageRoot) !== "win-unpacked") {
+  throw new Error("Package must be an explicit trusted private win-unpacked build");
 }
 assertPrivateExecutable(path.join(packageRoot, "CasimirBot.exe"));
 const packedRuntimeRoot = path.join(packageRoot, "resources", "runtime");
@@ -98,7 +104,7 @@ const stagedManifestBytes = await readFile(stagedManifestPath);
 const packedManifestBytes = await readFile(packedManifestPath);
 const manifest = JSON.parse(stagedManifestBytes.toString("utf8"));
 assertNoRequiredCodexRuntimePackage(manifest.requiredRuntimePackages);
-for (const dependency of ["astronomy-engine", "sharp"]) {
+for (const dependency of ["@napi-rs/keyring", "astronomy-engine", "sharp"]) {
   if (!manifest.requiredRuntimePackages?.[dependency]) {
     throw new Error(`Desktop runtime manifest omits required service dependency: ${dependency}`);
   }
@@ -108,10 +114,29 @@ const appAsarEntries = new Set(
   asar.listPackage(appAsarPath).map((entry) => entry.replaceAll("\\", "/").replace(/^\/+/, "")),
 );
 if (expectPrivateDeveloperAccess) {
+  const sandboxPath = "scripts/companion-child-step-sandbox.mjs";
+  const sandboxHash = manifest.companionChildSandbox?.sha256;
+  if (manifest.companionChildSandbox?.path !== sandboxPath ||
+      !/^[a-f0-9]{64}$/u.test(sandboxHash ?? "")) {
+    throw new Error("Private companion sandbox manifest is invalid");
+  }
+  const sandboxReceipts = await Promise.all([
+    path.join(desktopRoot, "dist", "companion-child-step-sandbox.mjs"),
+    path.join(desktopRoot, "runtime", sandboxPath),
+    path.join(packedRuntimeRoot, sandboxPath),
+  ].map(async file => sha256(await readFile(file))));
+  if (sandboxReceipts.some(receipt => receipt !== sandboxHash))
+    throw new Error("Packaged companion sandbox differs from the verified build");
   const packagedHost = asar.extractFile(appAsarPath, path.join("dist", "main.cjs")).toString("utf8");
   if (!/CASIMIR_LOCAL_DEVELOPER_ACCESS_ENABLED:\s*true\s*\?\s*"1"\s*:\s*"0"/u.test(packagedHost) ||
       !/LocalDeveloperAccessController\(\{\s*enabled:\s*true/u.test(packagedHost)) {
     throw new Error("Packaged desktop host does not enable private local developer access");
+  }
+  const packagedPersonalMcp = asar.extractFile(appAsarPath,
+    path.join("dist", "personal-mcp-stdio.cjs")).toString("utf8");
+  if (!/(?:const|var) discoveryPath = process\.env\.CASIMIR_PERSONAL_MCP_PRIVATE_DISCOVERY_PATH;\s*if \(!discoveryPath\)/u
+    .test(packagedPersonalMcp)) {
+    throw new Error("Packaged desktop host does not enable the private personal MCP bridge");
   }
 }
 if (!appAsarEntries.has("dist/service.mjs") ||
@@ -277,7 +302,10 @@ if (
 if (
   !manifest.tunnelClient ||
   typeof manifest.tunnelClient.version !== "string" ||
-  !/^[a-f0-9]{64}$/u.test(manifest.tunnelClient.executableSha256 ?? "")
+  !/^[a-f0-9]{64}$/u.test(manifest.tunnelClient.executableSha256 ?? "") ||
+  !Number.isSafeInteger(manifest.tunnelClient.executableLength) ||
+  manifest.tunnelClient.executableLength < 1 ||
+  !/^[a-f0-9]{64}$/u.test(manifest.tunnelClient.executableContentSha256 ?? "")
 ) {
   throw new Error("Desktop tunnel-client receipt is missing or invalid");
 }
@@ -296,6 +324,9 @@ const tunnelPayloadReceipts = Object.fromEntries(Object.entries(tunnelPayloads).
   ([label, { executableSha256, licenseBytes }]) => [label, { executableSha256, licenseBytes }],
 ));
 if (tunnelPayloads.staged.executableSha256 !== manifest.tunnelClient.executableSha256 ||
+    tunnelPayloads.staged.executable.length !== manifest.tunnelClient.executableLength ||
+    peExecutableContentSha256(tunnelPayloads.staged.executable) !== manifest.tunnelClient.executableContentSha256 ||
+    peExecutableContentSha256(tunnelPayloads.packed.executable, manifest.tunnelClient.executableLength) !== manifest.tunnelClient.executableContentSha256 ||
     Object.values(tunnelPayloads).some(({ licenseBytes }) => licenseBytes === 0) ||
     (tunnelPayloads.packed.executableSha256 !== manifest.tunnelClient.executableSha256 &&
       !isSignedCopyOfStagedPe(tunnelPayloads.staged.executable, tunnelPayloads.packed.executable))) {

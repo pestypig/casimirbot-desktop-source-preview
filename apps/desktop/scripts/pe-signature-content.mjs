@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 // Authenticode adds a certificate table and may update the PE checksum. Compare
 // every other byte so signing cannot hide a changed bundled executable.
 const peLayout = (bytes) => {
@@ -45,4 +47,24 @@ export const isSignedCopyOfStagedPe = (staged, packed) => {
     cursor = end;
   }
   return staged.subarray(cursor).equals(packed.subarray(cursor, staged.length));
+};
+
+export const peExecutableContentSha256 = (bytes, unsignedLength = bytes.length) => {
+  const layout = peLayout(bytes);
+  if (!layout || !Number.isSafeInteger(unsignedLength) || unsignedLength < layout.securityOffset + 8 ||
+      unsignedLength > bytes.length) return null;
+  if (layout.certificateOffset === 0 && layout.certificateSize === 0) {
+    if (unsignedLength !== bytes.length) return null;
+  } else if (layout.certificateOffset % 8 !== 0 || layout.certificateSize < 8 ||
+      layout.certificateOffset < unsignedLength ||
+      layout.certificateOffset - unsignedLength > 7 ||
+      layout.certificateOffset + layout.certificateSize !== bytes.length ||
+      bytes.subarray(unsignedLength, layout.certificateOffset).some((byte) => byte !== 0)) {
+    return null;
+  }
+  const hash = createHash("sha256");
+  hash.update(bytes.subarray(0, layout.checksumOffset));
+  hash.update(bytes.subarray(layout.checksumOffset + 4, layout.securityOffset));
+  hash.update(bytes.subarray(layout.securityOffset + 8, unsignedLength));
+  return hash.digest("hex");
 };

@@ -148,30 +148,32 @@ export class LiveConnectionStore {
         (record.key !== null && !validLiveConnectionKey(record.key))) throw Error("storage_unavailable");
     return record;
   }
-  keyForProfile(profile: string): string | null {
+  keyForProfile(profile: string, allowLauncherKey = false): string | null {
     const record = this.read(profile);
-    return record ? record.key : this.input.launcherKey?.trim() || null;
+    return record ? record.key : allowLauncherKey ? this.input.launcherKey?.trim() || null : null;
   }
-  inspect(profile: string): LiveConnectionState {
+  inspect(profile: string, allowLauncherKey = false): LiveConnectionState {
     const record = this.read(profile);
     return record ? { configured: Boolean(record.key), source: record.key ? "saved" : "none" }
-      : { configured: Boolean(this.input.launcherKey?.trim()), source: this.input.launcherKey?.trim() ? "launcher" : "none" };
+      : { configured: Boolean(allowLauncherKey && this.input.launcherKey?.trim()),
+          source: allowLauncherKey && this.input.launcherKey?.trim() ? "launcher" : "none" };
   }
-  save(profile: string, key: unknown): LiveConnectionResult {
+  save(profile: string, key: unknown, allowLauncherKey = false): LiveConnectionResult {
     if (typeof key !== "string" || !validLiveConnectionKey(key.trim())) return { ok: false, code: "invalid_key_format" };
-    return this.write(profile, key.trim(), "saved");
+    return this.write(profile, key.trim(), "saved", allowLauncherKey);
   }
-  disconnect(profile: string): LiveConnectionResult {
+  disconnect(profile: string, allowLauncherKey = false): LiveConnectionResult {
     // Persist a tombstone so removing a saved key never silently selects the launcher key.
-    return this.write(profile, null, "disconnected");
+    return this.write(profile, null, "disconnected", allowLauncherKey);
   }
-  private write(profile: string, key: string | null, code: "saved" | "disconnected"): LiveConnectionResult {
+  private write(profile: string, key: string | null, code: "saved" | "disconnected",
+    allowLauncherKey: boolean): LiveConnectionResult {
     if (this.closing) return { ok: false, code: "request_rejected" };
     let temporary: string | undefined;
     try {
       if (!this.input.storage.isEncryptionAvailable()) throw Error("storage_unavailable");
       const prior = this.conversations.get(profile);
-      const priorKey = prior ? this.keyForProfile(profile) : null;
+      const priorKey = prior ? this.keyForProfile(profile, allowLauncherKey) : null;
       const file = this.location(profile);
       const bytes = this.input.storage.encryptString(JSON.stringify({ version: 1, profile, key }));
       mkdirSync(path.dirname(file), { recursive: true });
@@ -197,11 +199,11 @@ export class LiveConnectionStore {
       return { ok: false, code: "storage_unavailable" };
     } finally { if (temporary) { try { rmSync(temporary, { force: true }); } catch { /* Never serialize filesystem errors. */ } } }
   }
-  async test(profile: string, model: LiveConnectionModel): Promise<LiveConnectionResult> {
+  async test(profile: string, model: LiveConnectionModel, allowLauncherKey = false): Promise<LiveConnectionResult> {
     if (!(LIVE_CONNECTION_MODELS as readonly string[]).includes(model)) return { ok: false, code: "request_rejected" };
     const revision = this.revision.get(profile) ?? 0;
     try {
-      const key = this.keyForProfile(profile);
+      const key = this.keyForProfile(profile, allowLauncherKey);
       if (!key) return { ok: false, code: "missing_key" };
       const response = await (this.input.fetchImpl ?? fetch)(`https://api.openai.com/v1/models/${model}`, {
         method: "GET", headers: { Authorization: `Bearer ${key}` },
@@ -213,14 +215,14 @@ export class LiveConnectionStore {
       return { ok: response.ok, code: response.ok ? "model_access_confirmed" :
         response.status === 401 ? "authentication_failed" :
         response.status === 403 || response.status === 404 ? "model_access_denied" :
-        response.status === 429 ? "rate_limited" : "provider_error", state: this.inspect(profile) };
+        response.status === 429 ? "rate_limited" : "provider_error", state: this.inspect(profile, allowLauncherKey) };
     } catch { return { ok: false, code: "network_error" }; }
   }
-  async testChat(profile: string): Promise<LiveConnectionResult> {
+  async testChat(profile: string, allowLauncherKey = false): Promise<LiveConnectionResult> {
     if (this.closing) return { ok: false, code: "request_rejected" };
     const revision = this.revision.get(profile) ?? 0;
     let key: string | null;
-    try { key = this.keyForProfile(profile); } catch { return { ok: false, code: "storage_unavailable" }; }
+    try { key = this.keyForProfile(profile, allowLauncherKey); } catch { return { ok: false, code: "storage_unavailable" }; }
     if (!key) return { ok: false, code: "missing_key" };
     const controller = new AbortController();
     const result = probeManagedAgent({ key, fetchImpl: this.input.fetchImpl, signal: controller.signal });
@@ -230,40 +232,40 @@ export class LiveConnectionStore {
       const outcome = await result;
       if (revision !== (this.revision.get(profile) ?? 0) || this.closing)
         return { ok: false, code: "account_changed", cleanupConfirmed: outcome.cleanupConfirmed === true };
-      return { ...outcome, state: this.inspect(profile) };
+      return { ...outcome, state: this.inspect(profile, allowLauncherKey) };
     } finally { this.probes.delete(probe); }
   }
-  conversationView(profile: string, ownerSession: string): ManagedConversationView {
+  conversationView(profile: string, ownerSession: string, allowLauncherKey = false): ManagedConversationView {
     const current = this.conversations.get(profile);
     if (current && current.ownerSession !== ownerSession) {
       this.conversations.delete(profile);
       try {
-        const key = this.keyForProfile(profile);
+        const key = this.keyForProfile(profile, allowLauncherKey);
         if (key) void deleteManagedConversation({ key, sessionId: current.providerSession, fetchImpl: this.input.fetchImpl });
       } catch { /* Session is not exposed to the new account. */ }
     }
     const matching = this.conversations.get(profile);
     return { active: Boolean(matching), messages: matching ? [...matching.messages] : [] };
   }
-  async clearConversation(profile: string, ownerSession: string): Promise<LiveConnectionResult> {
+  async clearConversation(profile: string, ownerSession: string, allowLauncherKey = false): Promise<LiveConnectionResult> {
     if (this.conversationBusy.has(profile)) return { ok: false, code: "conversation_busy" };
     const current = this.conversations.get(profile);
-    if (current?.ownerSession !== ownerSession) return { ok: true, code: "conversation_cleared", conversation: this.conversationView(profile, ownerSession) };
+    if (current?.ownerSession !== ownerSession) return { ok: true, code: "conversation_cleared", conversation: this.conversationView(profile, ownerSession, allowLauncherKey) };
     this.conversations.delete(profile);
     let cleanupConfirmed = false;
     try {
-      const key = this.keyForProfile(profile);
+      const key = this.keyForProfile(profile, allowLauncherKey);
       if (key) cleanupConfirmed = await deleteManagedConversation({ key, sessionId: current.providerSession, fetchImpl: this.input.fetchImpl });
     } catch { /* Local context remains cleared. */ }
     return { ok: true, code: "conversation_cleared", conversation: { active: false, messages: [] }, cleanupConfirmed };
   }
-  async stopConversation(profile: string, ownerSession: string, turnId: unknown): Promise<LiveConnectionResult> {
+  async stopConversation(profile: string, ownerSession: string, turnId: unknown, allowLauncherKey = false): Promise<LiveConnectionResult> {
     if (typeof turnId !== "string" || !MANAGED_CONVERSATION_TURN_PATTERN.test(turnId)) return { ok: false, code: "request_rejected" };
     const pending = this.inflight.get(profile);
     if (!pending) {
       const finished = this.conversations.get(profile);
       if (finished?.ownerSession === ownerSession && finished.lastTurnId === turnId) {
-        return this.clearConversation(profile, ownerSession);
+        return this.clearConversation(profile, ownerSession, allowLauncherKey);
       }
       if (finished) return { ok: false, code: "request_rejected" };
       this.preStopped.set(profile, { ownerSession, turnId, expiresAt: Date.now() + 60_000 });
@@ -292,8 +294,8 @@ export class LiveConnectionStore {
       const pending = this.inflight.get(profile);
       try {
         const result = pending
-          ? await this.stopConversation(profile, pending.ownerSession, pending.turnId)
-          : await this.clearConversation(profile, this.conversations.get(profile)!.ownerSession);
+          ? await this.stopConversation(profile, pending.ownerSession, pending.turnId, true)
+          : await this.clearConversation(profile, this.conversations.get(profile)!.ownerSession, true);
         return result.ok && result.cleanupConfirmed === true;
       } catch { return false; }
     }));
@@ -308,7 +310,8 @@ export class LiveConnectionStore {
       })]);
     } finally { if (timer) clearTimeout(timer); }
   }
-  async sendConversation(profile: string, ownerSession: string, prompt: unknown, turnId: unknown): Promise<LiveConnectionResult> {
+  async sendConversation(profile: string, ownerSession: string, prompt: unknown, turnId: unknown,
+    allowLauncherKey = false): Promise<LiveConnectionResult> {
     if (this.closing) return { ok: false, code: "request_rejected" };
     if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 8_000 ||
         typeof turnId !== "string" || !MANAGED_CONVERSATION_TURN_PATTERN.test(turnId)) return { ok: false, code: "request_rejected" };
@@ -323,7 +326,7 @@ export class LiveConnectionStore {
     const revision = this.revision.get(profile) ?? 0;
     let pending: { ownerSession: string; turnId: string; key: string; controller: AbortController; providerSession?: string; stopped: boolean } | undefined;
     try {
-      const key = this.keyForProfile(profile);
+      const key = this.keyForProfile(profile, allowLauncherKey);
       if (!key) return { ok: false, code: "missing_key" };
       pending = { ownerSession, turnId, key, controller: new AbortController(), providerSession: undefined, stopped: false };
       this.inflight.set(profile, pending);

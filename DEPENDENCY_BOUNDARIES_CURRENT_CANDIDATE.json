@@ -1,0 +1,85 @@
+{
+  "status": "unpublished consolidated candidate disclosure",
+  "scope": "Omitted direct dependencies; selected source only, not a standalone application or test suite.",
+  "files": [
+    {
+      "path": "apps/desktop/environment-packages/system-clock/reviewed-native-runtime-2026-10-20.json",
+      "category": "private_native_receipts",
+      "reason": "Private reviewed-package evidence; the source preview supplies packaging code, not a native executable or a current approval receipt.",
+      "referenced_by": [
+        "apps/desktop/src/environment-private-runtime-artifacts.ts"
+      ]
+    },
+    {
+      "path": "apps/desktop/environment-packages/system-clock/reviewed-private.json",
+      "category": "private_native_receipts",
+      "reason": "Private reviewed-package evidence; the source preview supplies packaging code, not a native executable or a current approval receipt.",
+      "referenced_by": [
+        "apps/desktop/src/environment-private-clock-host.ts",
+        "apps/desktop/src/environment-private-clock-permission.ts",
+        "apps/desktop/src/environment-private-install.ts"
+      ]
+    },
+    {
+      "path": "server/auth/helix-desktop-mcp-identity.ts",
+      "category": "account_and_credential_runtime",
+      "reason": "Integrated account, credential, budget or profile-storage implementation is outside the existing selected preview boundary. No live configuration, credentials, account data or funded entitlement is supplied.",
+      "referenced_by": [
+        "apps/desktop/src/environment-private-clock-permission.ts"
+      ]
+    },
+    {
+      "path": "server/services/solar-research/solar-reasoning.ts",
+      "category": "research_and_artifact_runtime",
+      "reason": "Research/artifact service implementation is outside the existing selection. Source references do not supply an operating service, paid allowance or scientific result.",
+      "referenced_by": [
+        "apps/desktop/src/solar-editorial-worker.ts"
+      ]
+    },
+    {
+      "path": "shared/helix-companion-child-provider-request.ts",
+      "category": "shared_contracts_and_helpers",
+      "reason": "These newly referenced contracts/helpers are not in the existing selected source inventories. Their exact dependency is disclosed; the selected previews remain non-standalone. No source rights or physics/runtime acceptance is claimed for the omitted bytes.",
+      "referenced_by": [
+        "apps/desktop/src/provider-credential-broker.ts"
+      ]
+    },
+    {
+      "path": "shared/helix-companion-resident-provider-request.ts",
+      "category": "shared_contracts_and_helpers",
+      "reason": "These newly referenced contracts/helpers are not in the existing selected source inventories. Their exact dependency is disclosed; the selected previews remain non-standalone. No source rights or physics/runtime acceptance is claimed for the omitted bytes.",
+      "referenced_by": [
+        "apps/desktop/src/provider-credential-broker.ts"
+      ]
+    },
+    {
+      "path": "shared/helix-minecraft-shelter-provider-request.ts",
+      "category": "shared_contracts_and_helpers",
+      "reason": "These newly referenced contracts/helpers are not in the existing selected source inventories. Their exact dependency is disclosed; the selected previews remain non-standalone. No source rights or physics/runtime acceptance is claimed for the omitted bytes.",
+      "referenced_by": [
+        "apps/desktop/src/provider-credential-broker.ts"
+      ]
+    },
+    {
+      "path": "shared/helix-responses-monitor-provider-request.ts",
+      "category": "shared_contracts_and_helpers",
+      "reason": "These newly referenced contracts/helpers are not in the existing selected source inventories. Their exact dependency is disclosed; the selected previews remain non-standalone. No source rights or physics/runtime acceptance is claimed for the omitted bytes.",
+      "referenced_by": [
+        "apps/desktop/src/provider-credential-broker.ts"
+      ]
+    },
+    {
+      "path": "shared/personal-mcp-p1-scopes.ts",
+      "category": "shared_contracts_and_helpers",
+      "reason": "These newly referenced contracts/helpers are not in the existing selected source inventories. Their exact dependency is disclosed; the selected previews remain non-standalone. No source rights or physics/runtime acceptance is claimed for the omitted bytes.",
+      "referenced_by": [
+        "apps/desktop/src/personal-mcp-p1-enrollment.ts"
+      ]
+    }
+  ],
+  "limits": [
+    "No transitive dependency completeness or standalone-build claim.",
+    "Source publication, final source freeze, installed acceptance and existing native/research evidence holds remain open.",
+    "No additional omitted code has been silently copied into a public source proposal."
+  ]
+}

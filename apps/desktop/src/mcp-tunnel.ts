@@ -24,7 +24,8 @@ import {
   type DesktopMcpTunnelStatus,
 } from "../../../shared/desktop-mcp-tunnel";
 
-const VAULT_SCHEMA_VERSION = "casimir_desktop_mcp_tunnel_credentials/1";
+const LEGACY_VAULT_SCHEMA_VERSION = "casimir_desktop_mcp_tunnel_credentials/1";
+const VAULT_SCHEMA_VERSION = "casimir_desktop_mcp_tunnel_credentials/2";
 const DESKTOP_SESSION_ENV = "CASIMIR_TUNNEL_DESKTOP_SESSION_SECRET";
 const DESKTOP_SESSION_HEADER = "X-Casimir-Desktop-Session";
 const ACCOUNT_SESSION_ENV = "CASIMIR_TUNNEL_ACCOUNT_SESSION_ID";
@@ -93,18 +94,24 @@ export type SecureStoragePort = Readonly<{
 type ControllerOptions = Readonly<{
   binaryPath: string;
   expectedBinarySha256: string;
+  expectedBinaryContentSha256?: string;
+  expectedBinaryLength?: number;
   binaryVersion: string;
   userDataPath: string;
   runtimeOrigin: string;
   desktopSessionSecret: string;
   storage: SecureStoragePort;
+  resolveAccountForSession: (accountSessionId: string) => Promise<Readonly<{
+    profileId: string;
+    accountType: "developer" | "user";
+  }>>;
   stableMcpRoute?: boolean;
   routeScope?: (scope: DesktopMcpTunnelScope) => Promise<void> | void;
   publishState?: (state: DesktopMcpTunnelState) => void;
   onUnexpectedExit?: (event: Readonly<{
     accountSessionId: string;
     previousScope: DesktopMcpTunnelScope;
-    reason: "process_exit" | "health_failed";
+    reason: "process_exit" | "health_failed" | "account_unavailable";
   }>) => void;
 }>;
 
@@ -123,6 +130,40 @@ const delay = (milliseconds: number) =>
 
 const sha256File = (filePath: string): string =>
   createHash("sha256").update(readFileSync(filePath)).digest("hex");
+
+/** Hash executable bytes while excluding only the fields Authenticode changes. */
+export function signedPeExecutableContentSha256(
+  bytes: Buffer, unsignedLength: number,
+): string | null {
+  if (!Number.isSafeInteger(unsignedLength) || unsignedLength < 0x40 ||
+      unsignedLength > bytes.length || bytes.toString("ascii", 0, 2) !== "MZ") return null;
+  const peOffset = bytes.readUInt32LE(0x3c);
+  if (peOffset + 26 > unsignedLength ||
+      bytes.toString("ascii", peOffset, peOffset + 4) !== "PE\0\0") return null;
+  const optionalOffset = peOffset + 24;
+  const optionalSize = bytes.readUInt16LE(peOffset + 20);
+  const magic = bytes.readUInt16LE(optionalOffset);
+  const directoryOffset = magic === 0x10b ? optionalOffset + 96
+    : magic === 0x20b ? optionalOffset + 112 : -1;
+  const securityOffset = directoryOffset + 8 * 4;
+  const checksumOffset = optionalOffset + 64;
+  if (directoryOffset < 0 || optionalSize < securityOffset + 8 - optionalOffset ||
+      securityOffset + 8 > unsignedLength || checksumOffset + 4 > unsignedLength) return null;
+  const directoryCountOffset = magic === 0x10b ? optionalOffset + 92 : optionalOffset + 108;
+  if (bytes.readUInt32LE(directoryCountOffset) < 5) return null;
+  const certificateOffset = bytes.readUInt32LE(securityOffset);
+  const certificateSize = bytes.readUInt32LE(securityOffset + 4);
+  if (certificateOffset === 0 || certificateSize === 0) return null;
+  if (certificateOffset % 8 !== 0 || certificateSize < 8 ||
+      certificateOffset < unsignedLength || certificateOffset - unsignedLength > 7 ||
+      certificateOffset + certificateSize !== bytes.length ||
+      bytes.subarray(unsignedLength, certificateOffset).some((byte) => byte !== 0)) return null;
+  const hash = createHash("sha256");
+  hash.update(bytes.subarray(0, checksumOffset));
+  hash.update(bytes.subarray(checksumOffset + 4, securityOffset));
+  hash.update(bytes.subarray(securityOffset + 8, unsignedLength));
+  return hash.digest("hex");
+}
 
 // The pinned tunnel-client writes one JSON event per line. Inspect only the
 // current run's bounded tail and only the fields needed for this failure. Never
@@ -317,11 +358,17 @@ export class DesktopMcpTunnelController {
   private controlPlaneLogPath: string | null = null;
   private healthTimer: NodeJS.Timeout | null = null;
   private stopping = false;
+  private starting = false;
+  private startingAccountSessionId: string | null = null;
+  private startCancellation = 0;
+  private clearingCredentials = false;
+  private accountValidationInFlight = false;
   private activeScope: DesktopMcpTunnelScope = READ_ONLY_TUNNEL_SCOPE;
   private activeAccountSessionId: string | null = null;
   private unexpectedExitReason: "process_exit" | "health_failed" = "process_exit";
   private consecutiveHealthFailures = 0;
   private state: DesktopMcpTunnelState;
+  private stateProfileId: string | null = null;
   private readonly vaultPath: string;
   private readonly runRoot: string;
 
@@ -343,7 +390,14 @@ export class DesktopMcpTunnelController {
       failureCode = "binary_missing";
     } else {
       try {
-        if (sha256File(this.options.binaryPath) !== this.options.expectedBinarySha256) {
+        const exactMatch = sha256File(this.options.binaryPath) === this.options.expectedBinarySha256;
+        const signedContentMatch = !exactMatch &&
+          this.options.expectedBinaryContentSha256 !== undefined &&
+          this.options.expectedBinaryLength !== undefined &&
+          signedPeExecutableContentSha256(
+            readFileSync(this.options.binaryPath), this.options.expectedBinaryLength,
+          ) === this.options.expectedBinaryContentSha256;
+        if (!exactMatch && !signedContentMatch) {
           failureCode = "binary_invalid";
         } else {
           binaryVersion = this.options.binaryVersion;
@@ -356,7 +410,7 @@ export class DesktopMcpTunnelController {
     let configured = false;
     if (!failureCode && existsSync(this.vaultPath)) {
       try {
-        this.readCredentials();
+        this.stateProfileId = this.readCredentials(this.vaultPath).ownerProfileId;
         configured = true;
       } catch {
         failureCode = "vault_corrupt";
@@ -410,6 +464,99 @@ export class DesktopMcpTunnelController {
     return this.state;
   }
 
+  getStateForAccount(account: Readonly<{
+    profileId: string;
+    accountType: "developer" | "user";
+  }> | null): DesktopMcpTunnelState {
+    const hostFailure = this.state.failureCode === "binary_missing" ||
+      this.state.failureCode === "binary_invalid" ||
+      this.state.failureCode === "vault_unavailable"
+      ? this.state.failureCode : null;
+    const unconfigured = Object.freeze({ ...this.state,
+      status: hostFailure ? "blocked" : "unconfigured", configured: false,
+      scope: READ_ONLY_TUNNEL_SCOPE, processRunning: false, healthy: false,
+      ready: false, adminUiAvailable: false, failureCode: hostFailure,
+      recovery: INITIAL_RECOVERY_STATE });
+    if (!account) return unconfigured;
+    const scopedPath = this.profileVaultPath(account.profileId);
+    if (!existsSync(scopedPath) && !existsSync(this.vaultPath)) return unconfigured;
+    try {
+      this.readCredentialsForAccount(account);
+    } catch (error) {
+      if (error instanceof Error &&
+          (error.message === "Tunnel credentials belong to a different account profile" ||
+           error.message === "Tunnel credentials were cleared for this account profile")) {
+        return unconfigured;
+      }
+      if (hostFailure) return unconfigured;
+      return Object.freeze({ ...unconfigured, status: "blocked",
+        failureCode: "vault_corrupt" });
+    }
+    if (hostFailure) return Object.freeze({ ...unconfigured, configured: true });
+    if (this.state.configured &&
+        (this.stateProfileId === account.profileId ||
+          (this.stateProfileId === null && account.accountType === "developer" &&
+            !existsSync(scopedPath)))) {
+      return this.state;
+    }
+    return Object.freeze({ ...unconfigured, status: "stopped", configured: true });
+  }
+
+  isBoundToAccountSession(accountSessionId: string): boolean {
+    return this.child !== null && this.activeAccountSessionId === accountSessionId;
+  }
+
+  async revalidateActiveAccount(currentAccount?: Readonly<{
+    sessionId: string;
+    profileId: string;
+    accountType: "developer" | "user";
+  }> | null): Promise<boolean> {
+    const child = this.child;
+    const accountSessionId = this.activeAccountSessionId;
+    if (!child || !accountSessionId || this.stopping) return false;
+    let account: Readonly<{
+      sessionId?: string;
+      profileId: string;
+      accountType: "developer" | "user";
+    }> | null = null;
+    try {
+      account = currentAccount === undefined
+        ? await this.options.resolveAccountForSession(accountSessionId)
+        : currentAccount;
+    } catch {
+      // A transient account-store read cannot retain the old Full Harness
+      // scope. Stop first, then allow only bounded same-session read-only
+      // recovery through the existing supervisor.
+    }
+    const accountUnavailable = account === null;
+    let admitted = false;
+    try {
+      const vault = account === null ? null : this.readCredentialsForAccount(account);
+      admitted = account !== null && vault !== null &&
+        (!("sessionId" in account) || account.sessionId === accountSessionId) &&
+        (vault.ownerProfileId === account.profileId ||
+          (vault.ownerProfileId === null && account.accountType === "developer")) &&
+        (this.activeScope !== "full_helix_agent" || account.accountType === "developer");
+    } catch {
+      admitted = false;
+    }
+    if (this.child !== child || this.activeAccountSessionId !== accountSessionId ||
+        this.stopping) return false;
+    if (!admitted) {
+      const previousScope = this.activeScope;
+      await this.stop();
+      if (accountUnavailable) {
+        this.options.onUnexpectedExit?.({
+          accountSessionId,
+          previousScope,
+          reason: "account_unavailable",
+        });
+      }
+      return false;
+    }
+    return true;
+  }
+
   supportsStableScopeRouting(): boolean {
     return this.options.stableMcpRoute === true && Boolean(this.options.routeScope);
   }
@@ -418,24 +565,72 @@ export class DesktopMcpTunnelController {
     return this.setState({ recovery: Object.freeze({ ...recovery }) });
   }
 
-  private readCredentials(): McpTunnelCredentials {
-    const encrypted = readFileSync(this.vaultPath);
-    const raw = this.options.storage.decryptString(encrypted);
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    if (parsed.schemaVersion !== VAULT_SCHEMA_VERSION) {
-      throw new Error("Unsupported tunnel credential vault");
+  private profileVaultPath(profileId: string): string {
+    if (!profileId || profileId.length > 320) {
+      throw new Error("Tunnel credential owner is invalid");
     }
-    return parseMcpTunnelCredentials({
-      tunnelId: parsed.tunnelId,
-      runtimeApiKey: parsed.runtimeApiKey,
-    });
+    const digest = createHash("sha256").update(profileId).digest("hex");
+    return path.join(this.options.userDataPath, "mcp-tunnel", "profiles", `${digest}.dpapi`);
   }
 
-  configure(value: unknown): DesktopMcpTunnelState {
+  private readCredentials(vaultPath: string): Readonly<{
+    credentials: McpTunnelCredentials;
+    ownerProfileId: string | null;
+  }> {
+    const encrypted = readFileSync(vaultPath);
+    const raw = this.options.storage.decryptString(encrypted);
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if (parsed.schemaVersion !== VAULT_SCHEMA_VERSION &&
+        parsed.schemaVersion !== LEGACY_VAULT_SCHEMA_VERSION) {
+      throw new Error("Unsupported tunnel credential vault");
+    }
+    const ownerProfileId = parsed.schemaVersion === VAULT_SCHEMA_VERSION
+      ? parsed.ownerProfileId
+      : null;
+    if (parsed.schemaVersion === VAULT_SCHEMA_VERSION &&
+        (typeof ownerProfileId !== "string" || !ownerProfileId ||
+          ownerProfileId.length > 320)) {
+      throw new Error("Tunnel credential owner is invalid");
+    }
+    return Object.freeze({ credentials: parseMcpTunnelCredentials({
+      tunnelId: parsed.tunnelId,
+      runtimeApiKey: parsed.runtimeApiKey,
+    }), ownerProfileId: ownerProfileId as string | null });
+  }
+
+  private readCredentialsForAccount(account: Readonly<{
+    profileId: string;
+    accountType: "developer" | "user";
+  }>): ReturnType<DesktopMcpTunnelController["readCredentials"]> {
+    const scopedPath = this.profileVaultPath(account.profileId);
+    if (!existsSync(scopedPath) && existsSync(`${scopedPath}.cleared`)) {
+      throw new Error("Tunnel credentials were cleared for this account profile");
+    }
+    const vaultPath = existsSync(scopedPath) ? scopedPath : this.vaultPath;
+    const vault = this.readCredentials(vaultPath);
+    if (vault.ownerProfileId !== account.profileId &&
+        !(vaultPath === this.vaultPath && vault.ownerProfileId === null &&
+          account.accountType === "developer")) {
+      throw new Error("Tunnel credentials belong to a different account profile");
+    }
+    return vault;
+  }
+
+  configure(value: unknown, ownerProfileId: string): DesktopMcpTunnelState {
+    if (this.clearingCredentials) throw new Error("Tunnel credentials are being cleared");
+    if (this.starting) throw new Error("Tunnel start is in progress");
     if (!this.options.storage.isEncryptionAvailable()) {
       return this.setState({ status: "blocked", failureCode: "vault_unavailable" });
     }
     if (this.child) throw new Error("Stop the tunnel before replacing credentials");
+    if (!ownerProfileId || ownerProfileId.length > 320) {
+      throw new Error("Tunnel credential owner is invalid");
+    }
+    const scopedPath = this.profileVaultPath(ownerProfileId);
+    if (existsSync(scopedPath) &&
+        this.readCredentials(scopedPath).ownerProfileId !== ownerProfileId) {
+      throw new Error("Tunnel credential owner is invalid");
+    }
     let credentials: McpTunnelCredentials;
     try {
       credentials = parseMcpTunnelCredentials(value);
@@ -443,13 +638,14 @@ export class DesktopMcpTunnelController {
       this.setState({ status: "blocked", failureCode: "credentials_invalid" });
       throw error;
     }
-    mkdirSync(path.dirname(this.vaultPath), { recursive: true });
+    mkdirSync(path.dirname(scopedPath), { recursive: true });
     const encrypted = this.options.storage.encryptString(
-      JSON.stringify({ schemaVersion: VAULT_SCHEMA_VERSION, ...credentials }),
+      JSON.stringify({ schemaVersion: VAULT_SCHEMA_VERSION, ownerProfileId, ...credentials }),
     );
-    const temporary = `${this.vaultPath}.${process.pid}.${randomBytes(6).toString("hex")}.tmp`;
+    const temporary = `${scopedPath}.${process.pid}.${randomBytes(6).toString("hex")}.tmp`;
     writeFileSync(temporary, encrypted, { mode: 0o600 });
-    renameSync(temporary, this.vaultPath);
+    renameSync(temporary, scopedPath);
+    this.stateProfileId = ownerProfileId;
     return this.setState({
       status: "stopped",
       configured: true,
@@ -457,16 +653,70 @@ export class DesktopMcpTunnelController {
     });
   }
 
-  async clear(): Promise<DesktopMcpTunnelState> {
-    await this.stop();
-    rmSync(this.vaultPath, { force: true });
-    this.activeScope = READ_ONLY_TUNNEL_SCOPE;
-    return this.setState({
-      status: "unconfigured",
-      configured: false,
-      scope: this.activeScope,
-      failureCode: null,
-    });
+  async clearForAccountSession(accountSessionId: string): Promise<DesktopMcpTunnelState> {
+    if (this.clearingCredentials) throw new Error("Tunnel credentials are being cleared");
+    if (this.starting) throw new Error("Tunnel start is in progress");
+    const account = await this.options.resolveAccountForSession(accountSessionId);
+    if (this.child && this.activeAccountSessionId !== accountSessionId) {
+      throw new Error("Tunnel account session changed before credential removal");
+    }
+    const scopedPath = this.profileVaultPath(account.profileId);
+    const hasScopedVault = existsSync(scopedPath);
+    const wasCleared = existsSync(`${scopedPath}.cleared`);
+    if (hasScopedVault &&
+        this.readCredentials(scopedPath).ownerProfileId !== account.profileId) {
+      throw new Error("Tunnel credential owner is invalid");
+    }
+    const legacyOwned = !hasScopedVault && !wasCleared && existsSync(this.vaultPath) && (() => {
+      const ownerProfileId = this.readCredentials(this.vaultPath).ownerProfileId;
+      return ownerProfileId === account.profileId ||
+        (ownerProfileId === null && account.accountType === "developer");
+    })();
+    if (!hasScopedVault && !wasCleared && existsSync(this.vaultPath) && !legacyOwned) {
+      throw new Error("Tunnel credentials belong to a different account profile");
+    }
+    if (this.clearingCredentials) throw new Error("Tunnel credentials are being cleared");
+    this.clearingCredentials = true;
+    try {
+      if (this.child || this.stateProfileId === account.profileId ||
+          (this.stateProfileId === null && legacyOwned)) await this.stop();
+      const current = await this.options.resolveAccountForSession(accountSessionId);
+      if (current.profileId !== account.profileId) {
+        throw new Error("Tunnel account session changed before credential removal");
+      }
+      // Persist denial of legacy fallback before removing this profile's vault.
+      // A crash/reopen or repeated Clear must not revive an older credential,
+      // nor remove a legacy vault another developer profile may still own.
+      mkdirSync(path.dirname(scopedPath), { recursive: true });
+      writeFileSync(`${scopedPath}.cleared`, "cleared\n", { mode: 0o600 });
+      if (hasScopedVault) {
+        if (existsSync(scopedPath) &&
+            this.readCredentials(scopedPath).ownerProfileId !== current.profileId) {
+          throw new Error("Tunnel credential owner is invalid");
+        }
+        rmSync(scopedPath, { force: true });
+      } else if (legacyOwned && existsSync(this.vaultPath)) {
+        const ownerProfileId = this.readCredentials(this.vaultPath).ownerProfileId;
+        if (ownerProfileId !== current.profileId && ownerProfileId !== null) {
+          throw new Error("Tunnel credential owner is invalid");
+        }
+        rmSync(this.vaultPath, { force: true });
+      }
+      if (this.stateProfileId === current.profileId ||
+          (this.stateProfileId === null && legacyOwned)) {
+        this.stateProfileId = null;
+        this.activeScope = READ_ONLY_TUNNEL_SCOPE;
+        return this.setState({
+          status: "unconfigured",
+          configured: false,
+          scope: this.activeScope,
+          failureCode: null,
+        });
+      }
+      return this.getStateForAccount(current);
+    } finally {
+      this.clearingCredentials = false;
+    }
   }
 
   private async probe(pathname: "/healthz" | "/readyz"): Promise<boolean> {
@@ -485,31 +735,38 @@ export class DesktopMcpTunnelController {
   private startHealthMonitor(): void {
     if (this.healthTimer) clearInterval(this.healthTimer);
     this.healthTimer = setInterval(() => {
-      void Promise.all([this.probe("/healthz"), this.probe("/readyz")]).then(
-        ([healthy, ready]) => {
-          if (!this.child || this.stopping) return;
-          this.consecutiveHealthFailures = healthy
-            ? 0
-            : this.consecutiveHealthFailures + 1;
-          const observed = projectMcpTunnelProbeState({
-            healthy,
-            localReady: ready,
-            controlPlaneAuthInvalidated: this.controlPlaneLogPath !== null &&
-              hasRepeatedControlPlaneTokenInvalidation(this.controlPlaneLogPath),
-          });
-          this.setState({
-            ...observed,
-            processRunning: true,
-            adminUiAvailable: healthy,
-          });
-          if (this.consecutiveHealthFailures >= 3 && this.child) {
-            this.unexpectedExitReason = "health_failed";
-            if (this.healthTimer) clearInterval(this.healthTimer);
-            this.healthTimer = null;
-            this.child.kill();
-          }
-        },
-      );
+      if (this.accountValidationInFlight || !this.child || this.stopping) return;
+      this.accountValidationInFlight = true;
+      const child = this.child;
+      void (async () => {
+        if (!await this.revalidateActiveAccount()) return;
+        const [healthy, ready] = await Promise.all([
+          this.probe("/healthz"), this.probe("/readyz"),
+        ]);
+        if (this.child !== child || this.stopping) return;
+        this.consecutiveHealthFailures = healthy
+          ? 0
+          : this.consecutiveHealthFailures + 1;
+        const observed = projectMcpTunnelProbeState({
+          healthy,
+          localReady: ready,
+          controlPlaneAuthInvalidated: this.controlPlaneLogPath !== null &&
+            hasRepeatedControlPlaneTokenInvalidation(this.controlPlaneLogPath),
+        });
+        this.setState({
+          ...observed,
+          processRunning: true,
+          adminUiAvailable: healthy,
+        });
+        if (this.consecutiveHealthFailures >= 3 && this.child) {
+          this.unexpectedExitReason = "health_failed";
+          if (this.healthTimer) clearInterval(this.healthTimer);
+          this.healthTimer = null;
+          this.child.kill();
+        }
+      })().catch(() => undefined).finally(() => {
+        this.accountValidationInFlight = false;
+      });
     }, HEALTH_MONITOR_MS);
     this.healthTimer.unref();
   }
@@ -518,18 +775,61 @@ export class DesktopMcpTunnelController {
     accountSessionId: string,
     scope: DesktopMcpTunnelScope = READ_ONLY_TUNNEL_SCOPE,
   ): Promise<DesktopMcpTunnelState> {
+    if (this.starting) throw new Error("Tunnel start is in progress");
+    this.starting = true;
+    this.startingAccountSessionId = accountSessionId;
+    try {
+      return await this.startInternal(accountSessionId, scope);
+    } finally {
+      this.starting = false;
+      this.startingAccountSessionId = null;
+    }
+  }
+
+  private async startInternal(
+    accountSessionId: string,
+    scope: DesktopMcpTunnelScope,
+  ): Promise<DesktopMcpTunnelState> {
+    const cancellation = this.startCancellation;
+    if (this.clearingCredentials) throw new Error("Tunnel credentials are being cleared");
+    if (this.state.status === "blocked" &&
+        this.state.failureCode !== "credentials_invalid" &&
+        this.state.failureCode !== "vault_corrupt") {
+      throw new Error(`Tunnel is blocked: ${this.state.failureCode ?? "unknown"}`);
+    }
+    const account = await this.options.resolveAccountForSession(accountSessionId);
+    if (scope === "full_helix_agent" && account.accountType !== "developer") {
+      throw new Error("mcp_tunnel_full_developer_account_required");
+    }
+    if (!existsSync(this.profileVaultPath(account.profileId)) &&
+        !existsSync(this.vaultPath)) throw new Error("Configure the tunnel first");
+    const vault = this.readCredentialsForAccount(account);
     if (this.child) {
+      if (this.activeAccountSessionId !== accountSessionId) {
+        throw new Error("Tunnel account session changed before scope transition");
+      }
       if (scope !== this.activeScope) {
         return this.switchScope(accountSessionId, scope);
       }
       return this.state;
     }
-    if (this.state.status === "blocked" && this.state.failureCode !== "credentials_invalid") {
-      throw new Error(`Tunnel is blocked: ${this.state.failureCode ?? "unknown"}`);
-    }
-    if (!this.state.configured) throw new Error("Configure the tunnel first");
-    const credentials = this.readCredentials();
+    const credentials = vault.credentials;
     await this.options.routeScope?.(scope);
+    try {
+      const current = await this.options.resolveAccountForSession(accountSessionId);
+      if (current.profileId !== account.profileId ||
+          (scope === "full_helix_agent" && current.accountType !== "developer")) {
+        throw new Error("Tunnel account session changed before process start");
+      }
+      this.readCredentialsForAccount(current);
+      if (this.startCancellation !== cancellation) {
+        throw new Error("Tunnel start was stopped before process launch");
+      }
+    } catch (error) {
+      await this.options.routeScope?.(READ_ONLY_TUNNEL_SCOPE);
+      throw error;
+    }
+    this.stateProfileId = vault.ownerProfileId;
     this.activeScope = scope;
     mkdirSync(this.runRoot, { recursive: true });
     const healthUrlFile = path.join(
@@ -554,6 +854,7 @@ export class DesktopMcpTunnelController {
     this.controlPlaneLogPath = `${healthUrlFile}.log`;
     this.setState({
       status: "starting",
+      configured: true,
       scope: this.activeScope,
       processRunning: false,
       healthy: false,
@@ -690,12 +991,26 @@ export class DesktopMcpTunnelController {
     if (!this.supportsStableScopeRouting() || !this.options.routeScope) {
       throw new Error("Stable MCP scope routing is unavailable");
     }
+    const child = this.child;
+    const account = await this.options.resolveAccountForSession(accountSessionId);
+    if (scope === "full_helix_agent" && account.accountType !== "developer") {
+      throw new Error("mcp_tunnel_full_developer_account_required");
+    }
+    this.readCredentialsForAccount(account);
+    if (this.child !== child || this.activeAccountSessionId !== accountSessionId) {
+      throw new Error("Tunnel account session changed before scope transition");
+    }
     await this.options.routeScope(scope);
     this.activeScope = scope;
+    if (!await this.revalidateActiveAccount()) {
+      if (!this.child) await this.options.routeScope(READ_ONLY_TUNNEL_SCOPE);
+      throw new Error("Tunnel account session changed before scope transition");
+    }
     return this.setState({ scope });
   }
 
   async stop(): Promise<DesktopMcpTunnelState> {
+    this.startCancellation += 1;
     const child = this.child;
     if (!child) {
       await this.options.routeScope?.(READ_ONLY_TUNNEL_SCOPE);
@@ -734,6 +1049,19 @@ export class DesktopMcpTunnelController {
       adminUiAvailable: false,
       failureCode: null,
     });
+  }
+
+  async stopForAccountSession(accountSessionId: string): Promise<DesktopMcpTunnelState> {
+    const account = await this.options.resolveAccountForSession(accountSessionId);
+    if (this.starting && this.startingAccountSessionId !== accountSessionId) {
+      throw new Error("Tunnel account session changed before stop");
+    }
+    if (this.child && this.activeAccountSessionId !== accountSessionId) {
+      throw new Error("Tunnel account session changed before stop");
+    }
+    if (!this.child && !this.starting) return this.getStateForAccount(account);
+    await this.stop();
+    return this.getStateForAccount(account);
   }
 
   getAdminUiUrl(): string | null {

@@ -4,6 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { desktopMcpClientRef } from "../../../server/auth/helix-desktop-mcp-identity";
 import { PRIVATE_CLOCK_INSTALL_REVIEW, PRIVATE_INSTALL_DIRECTORY_REVISION } from "../../../shared/environment-private-install";
+import predecessorReview from "../environment-packages/system-clock/reviewed-private.json";
 import type { PrivateClockPermissionState } from "../../../shared/desktop-private-clock-permission";
 import type { ActiveDesktopAccount } from "./active-account-session";
 import type { PrivateEnvironmentState } from "../../../shared/desktop-environment-home";
@@ -18,6 +19,10 @@ const recordSchema = z.object({
   grantRef: z.string().uuid(), artifactSha256: z.literal(review.archiveSha256),
   reviewRevision: z.literal(review.policyRevision), expiresAt: z.literal(review.expiresAt),
 }).strict();
+const predecessorRecordSchema = recordSchema.extend({
+  reviewRevision: z.literal(predecessorReview.policyRevision),
+  expiresAt: z.literal(predecessorReview.expiresAt),
+});
 type Grant = z.infer<typeof recordSchema>;
 type Identity<S> = { session: S; account: ActiveDesktopAccount };
 const fail = (reason: string): never => { throw Error(`private_clock_permission_${reason}`); };
@@ -58,6 +63,10 @@ export class PrivateClockMcpPermission<S extends object> {
       if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || stat.size > 4096) return fail("store_invalid");
       const value: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
       if (value === null) return null;
+      // The expired predecessor grant is inert under this review. Recognize
+      // only its exact old schema so a fresh owner approval can replace it;
+      // malformed or unknown records still fence the store.
+      if (predecessorRecordSchema.safeParse(value).success) return null;
       return recordSchema.parse(value);
     } catch { this.active?.abort.abort(); return fail("store_unavailable"); }
   }

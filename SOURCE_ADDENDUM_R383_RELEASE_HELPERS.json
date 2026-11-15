@@ -1,0 +1,71 @@
+{
+  "observed_at": "2026-11-15T04:50:46.988698+00:00",
+  "canonical_base_commit": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "canonical_candidate": "R383 exact dirty inputs",
+  "public_base_head": "2ecdce912999beabac0b294145a7d204bb3162b1",
+  "source_frozen": false,
+  "published": false,
+  "files": [
+    {
+      "path": "apps/desktop/scripts/check-build-retention.mjs",
+      "canonical_sha256": "107f9fcfd208e21cdb31547b218a4d8023c1ca73f8e2002d3eb9fce0556c9423",
+      "export_sha256": "107f9fcfd208e21cdb31547b218a4d8023c1ca73f8e2002d3eb9fce0556c9423",
+      "previous_export_sha256": "f9eabf4684dbdc6cad435345271a62172c38717b659327f5c4d675ff3420f316",
+      "transformation": "CRLF to LF only"
+    },
+    {
+      "path": "apps/desktop/scripts/private-dev-package.ps1",
+      "canonical_sha256": "3ed0005cb4b5f2c81371272aa3107a2da18fd912e9fb3a54aead812099e199d8",
+      "export_sha256": "3ed0005cb4b5f2c81371272aa3107a2da18fd912e9fb3a54aead812099e199d8",
+      "previous_export_sha256": "31ccb2cc1a409a50d761be465d67385613138b91ea003da5ea1c853211bfd748",
+      "transformation": "CRLF to LF only"
+    },
+    {
+      "path": "apps/desktop/scripts/release-preflight.mjs",
+      "canonical_sha256": "e66968049fd0da103008fa2f585d42c34d1eaa002276c4760e2341b7ffe31012",
+      "export_sha256": "dc70aa0507335572cce81c3d0691d6dbde23263ece88ce986652eb96f5323ad2",
+      "previous_export_sha256": "09bad690833604903c71d4fbc372a0fa4ca674dd985304b02f9daa008c99da78",
+      "transformation": "CRLF to LF only"
+    },
+    {
+      "path": "apps/desktop/scripts/site-release-metadata-lib.mjs",
+      "canonical_sha256": "e6570ad2d07437823ba597a8edf8f33dae217afeafc07f67a8bb8546a8263451",
+      "export_sha256": "737fb0c04a0e4c6ec0057fab79f5d00e1027279c3114e8026d7a681c00b22cff",
+      "previous_export_sha256": "af90f156ac0419c9c823841e5f866b1c53747c27d3d61f42fbd6780134cfbc7c",
+      "transformation": "CRLF to LF only"
+    },
+    {
+      "path": "apps/desktop/scripts/verify-publish-bundle.mjs",
+      "canonical_sha256": "d12d067513516d5193bd69a8a0b588f35a05483cc4efa4d4df9bb3ca6ca934f8",
+      "export_sha256": "d12d067513516d5193bd69a8a0b588f35a05483cc4efa4d4df9bb3ca6ca934f8",
+      "previous_export_sha256": "a333aa57a20f78f910f4bd32f88dfc3b6547f28e772994323616f8b791598094",
+      "transformation": "CRLF to LF only"
+    },
+    {
+      "path": "apps/desktop/scripts/verify-release-artifacts.mjs",
+      "canonical_sha256": "1635b8a2a0eb5c704dbc103cc794c90e9a4f891e5295a92512860e1045c5dcfa",
+      "export_sha256": "5b6ebec2265892e3d4e85270b6c1da334592015bfa98cf50e4b7d563937df691",
+      "previous_export_sha256": "5f8dcfd21f0018f8eda5c8918ea66bca66cfbf4a41274a4b254eea363b735782",
+      "transformation": "CRLF to LF only"
+    }
+  ],
+  "scope": "Six already selected desktop release helper modules, reconciled with the current private package source.",
+  "review": [
+    "Retention status ignores nested submodule dirtiness for its informational count; retention limit unchanged.",
+    "Private packaging uses the existing receipt-producing client build command.",
+    "Tunnel preflight checks staged PE content identity and length as well as exact SHA-256. Its imported PE helper is already included and matches.",
+    "Website/publish verification validates the installed EXE, ASAR, runtime-manifest and combined package identity.",
+    "Artifact metadata preserves v1 compatibility while including the signed installed-package extension; reads binary hashes as streams."
+  ],
+  "rights_and_content": "Existing first-party MIT-selected modules; reviewed delta adds no third-party code, credentials, account identifiers, machine paths, assets or new operational grants.",
+  "qualification": {
+    "canonical_contract_tests": "198 desktop release contract tests passed within the 1078-execution local release qualification.",
+    "private_build": "R383 packaging and packaged runtime verification passed.",
+    "software_gate": "The recorded local release-contract gate passed with certificate integrity OK; no installed or public release acceptance inferred."
+  },
+  "limits": [
+    "Selected source preview, not a standalone build.",
+    "No private canonical history, runtime binary, signing key or profile is copied.",
+    "Signed candidate, live site pin, installed update and coordinated public release remain unverified."
+  ]
+}

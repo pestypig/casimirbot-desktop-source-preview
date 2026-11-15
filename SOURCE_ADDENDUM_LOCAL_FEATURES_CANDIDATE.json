@@ -1,0 +1,120 @@
+{
+  "schema": "casimirbot.desktop_local_features_source_addendum.v1",
+  "status": "private_working_copy_not_published",
+  "public_base_head": "2ecdce912999beabac0b294145a7d204bb3162b1",
+  "canonical_base_commit": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "canonical_frozen_source_commit": null,
+  "files": [
+    {
+      "path": "apps/desktop/src/local-music/desktop.ts",
+      "canonical_sha256": "dc644cde5e14f189c392da46427f5c2f4ad1b96566c868d131c71d1fb9642fd4",
+      "export_sha256": "dc644cde5e14f189c392da46427f5c2f4ad1b96566c868d131c71d1fb9642fd4",
+      "bytes": 6755,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/local-music/broker.ts",
+      "canonical_sha256": "ec24d0482b5cb09f2c2242b1c4dc2fb084428c65d88ef21cd436861d5c50c79e",
+      "export_sha256": "ec24d0482b5cb09f2c2242b1c4dc2fb084428c65d88ef21cd436861d5c50c79e",
+      "bytes": 2011,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/local-music/service.ts",
+      "canonical_sha256": "54110b689b7371aed7d7d79122a20372f468e86084f540d21ed9e8d108ab94c0",
+      "export_sha256": "54110b689b7371aed7d7d79122a20372f468e86084f540d21ed9e8d108ab94c0",
+      "bytes": 17168,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/local-music/runtime.ts",
+      "canonical_sha256": "01d07af8498a88617501cb5215ff5adb5dfb5548a9638de5c7351c1ca65d30aa",
+      "export_sha256": "01d07af8498a88617501cb5215ff5adb5dfb5548a9638de5c7351c1ca65d30aa",
+      "bytes": 2237,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/local-music/process.ts",
+      "canonical_sha256": "d99e882fa72ad8101d774026f55a3e8c777d14dcf7707a1318219386ab356234",
+      "export_sha256": "d99e882fa72ad8101d774026f55a3e8c777d14dcf7707a1318219386ab356234",
+      "bytes": 3791,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/local-music/wav.ts",
+      "canonical_sha256": "4fea7ed6321d30bed8b5427a1aaa5b716384886150a9f741d12e7ea3e09dc2ef",
+      "export_sha256": "4fea7ed6321d30bed8b5427a1aaa5b716384886150a9f741d12e7ea3e09dc2ef",
+      "bytes": 1859,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/oauth-diagnostic-journal.ts",
+      "canonical_sha256": "cb2701ced9d254fdad18341640680d801d4d1ec4d1239c023bf674e7013186b7",
+      "export_sha256": "cb2701ced9d254fdad18341640680d801d4d1ec4d1239c023bf674e7013186b7",
+      "bytes": 1939,
+      "previous_public_sha256": "5ddbcaeaf0565cfb58c16e2062dbb253ee4152cfe63cf027de7e0bb54817fd17",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/environment-action-timing-journal.ts",
+      "canonical_sha256": "d31d48edc47595eef73bfe3efe5688a33377d00e2fd4d72dfe15a76963ed7499",
+      "export_sha256": "d31d48edc47595eef73bfe3efe5688a33377d00e2fd4d72dfe15a76963ed7499",
+      "bytes": 4345,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/desktop-service-startup-journal.ts",
+      "canonical_sha256": "6b75afb28500c78778f26d53c2f48277af99df6916ac1a584828022abd83eb1c",
+      "export_sha256": "6b75afb28500c78778f26d53c2f48277af99df6916ac1a584828022abd83eb1c",
+      "bytes": 3160,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/minecraft-integrated-world.ts",
+      "canonical_sha256": "014ecddce289bc0ba3ea62531a2eb3666a78e3809fe7c1a6614c83e300741ed9",
+      "export_sha256": "014ecddce289bc0ba3ea62531a2eb3666a78e3809fe7c1a6614c83e300741ed9",
+      "bytes": 4421,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    }
+  ],
+  "review": {
+    "complete_file_reads": [
+      "apps/desktop/src/local-music/desktop.ts",
+      "apps/desktop/src/local-music/broker.ts",
+      "apps/desktop/src/local-music/service.ts",
+      "apps/desktop/src/local-music/runtime.ts",
+      "apps/desktop/src/local-music/process.ts",
+      "apps/desktop/src/local-music/wav.ts",
+      "apps/desktop/src/oauth-diagnostic-journal.ts",
+      "apps/desktop/src/environment-action-timing-journal.ts",
+      "apps/desktop/src/desktop-service-startup-journal.ts",
+      "apps/desktop/src/minecraft-integrated-world.ts"
+    ],
+    "findings": [
+      "Local music desktop IPC accepts only the trusted main frame and rechecks account/session around selections and responses. The native approval identifies selected inputs, finite budgets, lifetime and optional exact chat binding.",
+      "Service isolates projects by profile, binds grants to the account session, checks paired epoch for remote calls, limits concurrent work and attempts, validates asset hashes and paths, deduplicates request IDs and rejects changed replay payloads.",
+      "Stop invalidates work by epoch and stops the child process. Result publication checks current grant and epoch before synchronous manifest replacement; tests use synthetic outputs, not real model generation.",
+      "Music runtime and separator files are hash-pinned through separately scoped shared reference inventories. Process launch uses the selected local Python with offline flags and separate cache, never installs models. Runtime verification is mocked in the existing service tests.",
+      "Music broker uses a random loopback bearer token, rejects browser Origin and validates bounded requests. Broker and actual child-process lifecycle are source/compile reviewed only in this cohort.",
+      "WAV postconditions check stereo 48 kHz format, finite duration/sample values and requested clipping bounds. Remote artifact_read is deliberately unsupported; no remote listening capability inferred.",
+      "OAuth and action timing journals retain fixed events/numeric fields. Startup journal redacts the supplied desktop session secret and caps rotation; it is not a general arbitrary-secret scrubber.",
+      "Minecraft selection accepts an existing native-picked saves folder with required directories, level.dat and a sensor-named JAR, scoped by owner profile. Filename presence is not JAR integrity, server admission or game-action authority."
+    ],
+    "rights_scope": "First-party adapter and diagnostic source only. No audio, runtime inventory payloads, models, Python environments, FFmpeg binary, user log or Minecraft world exported."
+  },
+  "total_selected_files": 62,
+  "limits": [
+    "Private source proposal; no local model process, installed music generation or live Minecraft session executed.",
+    "Music reference manifests, worker code and shared/server dependencies remain separately scoped.",
+    "Native packaging, actual model compatibility, signed installation and attended game-to-GPT Live handoff remain unqualified by this source review."
+  ]
+}

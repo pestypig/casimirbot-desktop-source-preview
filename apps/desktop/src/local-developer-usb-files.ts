@@ -1,4 +1,7 @@
-import { closeSync, fstatSync, lstatSync, openSync, readSync, writeFileSync } from "node:fs";
+import { closeSync, fstatSync, lstatSync, openSync, readSync, readdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+
+const GRANT_FILE_PATTERN = /^casimir-dev-grant-[a-f0-9-]{36}\.json$/iu;
 
 export const readDeveloperUsbDocument = (filePath: string): unknown => {
   if (!filePath.toLowerCase().endsWith(".json") || lstatSync(filePath).isSymbolicLink()) throw Error("developer_document_invalid");
@@ -23,4 +26,26 @@ export const writeDeveloperUsbDocument = (filePath: string, document: object) =>
   if (Buffer.byteLength(bytes) > 128 * 1024) throw Error("developer_document_invalid");
   // Never overwrite an existing USB file; updated bundles receive fresh names.
   writeFileSync(filePath, bytes, { flag: "wx", mode: 0o600 });
+};
+
+export const readDeveloperUsbGrantCandidates = (root = "D:\\"): unknown[] => {
+  let entries;
+  try { entries = readdirSync(root, { withFileTypes: true }); }
+  catch { return []; }
+  const candidates = entries.filter(entry =>
+    entry.isFile() && GRANT_FILE_PATTERN.test(entry.name))
+    .map(entry => {
+      const filePath = path.join(root, entry.name);
+      try { return { filePath, modifiedAt: lstatSync(filePath).mtimeMs }; }
+      catch { return null; }
+    })
+    .filter((entry): entry is { filePath: string; modifiedAt: number } => entry !== null)
+    .sort((a, b) => b.modifiedAt - a.modifiedAt)
+    .slice(0, 32);
+  const documents: unknown[] = [];
+  for (const candidate of candidates) {
+    try { documents.push(readDeveloperUsbDocument(candidate.filePath)); }
+    catch { /* A damaged or replaced public file conveys no authority. */ }
+  }
+  return documents;
 };

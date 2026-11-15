@@ -40,9 +40,9 @@ if (
   throw "Disposable launch root failed containment validation."
 }
 
-function Get-ProcessTreeIds([uint32]$RootProcessId) {
+function Get-ProcessTreeIds([uint32]$RootProcessId, [datetime]$NotBeforeUtc) {
   $processes = @(Get-CimInstance Win32_Process |
-    Select-Object ProcessId, ParentProcessId)
+    Select-Object ProcessId, ParentProcessId, CreationDate)
   $ids = [System.Collections.Generic.HashSet[uint32]]::new()
   [void]$ids.Add($RootProcessId)
   $added = $true
@@ -50,6 +50,8 @@ function Get-ProcessTreeIds([uint32]$RootProcessId) {
     $added = $false
     foreach ($process in $processes) {
       if (
+        $process.CreationDate -and
+        $process.CreationDate.ToUniversalTime() -ge $NotBeforeUtc -and
         $ids.Contains([uint32]$process.ParentProcessId) -and
         -not $ids.Contains([uint32]$process.ProcessId)
       ) {
@@ -57,6 +59,9 @@ function Get-ProcessTreeIds([uint32]$RootProcessId) {
         $added = $true
       }
     }
+  }
+  if ($ids.Count -gt 32 -or $ids.Contains([uint32]$PID)) {
+    throw "Packaged process tree exceeded its cleanup boundary."
   }
   return $ids
 }
@@ -66,9 +71,7 @@ $rootProcess = $null
 $minFreePhysicalGiB = [double]::PositiveInfinity
 $maxCommitPercent = 0.0
 $listenerCount = 0
-$friendsCoordinationConfigured = -not [string]::IsNullOrWhiteSpace(
-  $env:HELIX_FRIENDS_PARTIES_COORDINATION_ORIGIN
-)
+$friendsCoordinationConfigured = $true # The packaged host now supplies the public default.
 # The packaged tree owns the service listener plus the provider-credential,
 # transition/presentation, and stable MCP scope-router listeners. Optional
 # friends coordination adds one more. Keep this exact so a missing broker or
@@ -78,6 +81,7 @@ $userDataFileCount = 0
 $processCount = 0
 $readyReceiptValid = $false
 $serviceListenerVerified = $false
+$smokeReceipt = $null
 $readyReceiptPath = Join-Path $testRoot "state\desktop-service-ready.json"
 $providerCredentialKeyVaultPath = Join-Path $testRoot (
   "brokerage\provider-credential-key.dpapi"
@@ -109,7 +113,7 @@ try {
   $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
   do {
     Start-Sleep -Milliseconds 500
-    $ids = @(Get-ProcessTreeIds ([uint32]$rootProcess.Id))
+    $ids = @(Get-ProcessTreeIds ([uint32]$rootProcess.Id) $launchStartedUtc)
     $processCount = $ids.Count
     $listeners = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
       Where-Object {
@@ -213,7 +217,7 @@ try {
     )
   }
 
-  [pscustomobject]@{
+  $smokeReceipt = [pscustomobject]@{
     Verdict = "PASS"
     Processes = $processCount
     LoopbackListeners = $listenerCount
@@ -229,11 +233,11 @@ try {
     ProtocolRegistrationPreserved = "PASS"
     MinFreePhysicalGiB = [math]::Round($minFreePhysicalGiB, 2)
     MaxCommitPercent = [math]::Round($maxCommitPercent, 1)
-  } | ConvertTo-Json -Compress
+  }
 }
 finally {
   if ($rootProcess) {
-    $ids = @(Get-ProcessTreeIds ([uint32]$rootProcess.Id))
+    $ids = @(Get-ProcessTreeIds ([uint32]$rootProcess.Id) $launchStartedUtc)
     foreach ($processId in @($ids)) {
       Stop-Process -Id $processId -Force -ErrorAction SilentlyContinue
     }
@@ -271,3 +275,5 @@ finally {
     } while (Test-Path -LiteralPath $validatedRoot)
   }
 }
+
+$smokeReceipt | ConvertTo-Json -Compress

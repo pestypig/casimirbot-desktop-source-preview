@@ -77,7 +77,8 @@ export async function createSiteReleaseMetadata({
   }
   const version = typeof manifest.version === "string" ? manifest.version : "";
   if (
-    manifest.schema !== "casimir_desktop_release_manifest/1" ||
+    !["casimir_desktop_release_manifest/1",
+      "casimir_desktop_release_manifest/2"].includes(manifest.schema) ||
     !SEMVER_PATTERN.test(version) ||
     manifest.binaryRepository !== repository ||
     !COMMIT_PATTERN.test(manifest.sourceCommit ?? "") ||
@@ -89,6 +90,18 @@ export async function createSiteReleaseMetadata({
     !manifest.publisherName.trim()
   ) {
     fail("release manifest identity or closure is invalid");
+  }
+  if (manifest.schema === "casimir_desktop_release_manifest/2" ||
+      manifest.installedPackage !== undefined) {
+    const installed = manifest.installedPackage;
+    if (!installed || ["executableSha256", "appAsarSha256",
+      "runtimeManifestSha256", "packageSha256"].some(key =>
+      !SHA256_PATTERN.test(installed[key] ?? "")) ||
+      installed.runtimeManifestSha256 !== manifest.runtimeManifestSha256 ||
+      installed.packageSha256 !== sha256(Buffer.from(JSON.stringify([
+        "casimir.setup_contract_package.v1", installed.executableSha256,
+        installed.appAsarSha256, installed.runtimeManifestSha256,
+      ])))) fail("release manifest installed package is invalid");
   }
 
   const expectedTag = `desktop-v${version}`;

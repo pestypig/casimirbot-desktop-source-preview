@@ -59,7 +59,9 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Private package retention preparation failed.' }
   # Vite's runner loads the in-workspace config without esbuild walking above
   # this deeply nested Desktop checkout during private package builds.
-  & npm.cmd run build:client -- --configLoader runner
+  # Both private and signed renderers now need the measured 3072 MB heap
+  # during chunk rendering.
+  & npm.cmd run build:client:private -- --configLoader runner
   if ($LASTEXITCODE -ne 0) { throw 'Client build failed; channel selection was not changed.' }
   & npm.cmd --prefix apps/desktop run pack:dir -- "--config.directories.output=$ReleaseName"
   if ($LASTEXITCODE -ne 0) { throw 'Desktop packaging failed; channel selection was not changed.' }

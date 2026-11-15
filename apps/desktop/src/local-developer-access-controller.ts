@@ -8,6 +8,7 @@ export const LOCAL_DEVELOPER_ACTIONS = ["inspect", "activate-self", "initialize-
 export type LocalDeveloperAction = typeof LOCAL_DEVELOPER_ACTIONS[number];
 const recoveryMessages: Record<string, string> = {
   developer_issuer_owner_required: "Create an issuer on this owner profile before issuing grants. A different profile cannot use its signing authority.",
+  developer_issuer_bootstrap_denied: "This profile cannot create a developer issuer. Import a signed grant for this installation instead.",
   developer_issuer_already_initialized: "This installation already has an issuer. Use its owning profile; do not replace it.",
   developer_grant_device_or_profile_mismatch: "This grant is for another profile or installation. Export this installation’s request and have the issuer issue a matching grant.",
   developer_signature_invalid: "The USB document signature is invalid. Obtain a fresh signed bundle from your developer issuer.",
@@ -21,6 +22,7 @@ const recoveryMessages: Record<string, string> = {
   developer_vault_schema_invalid: "The protected developer vault decrypted, but its saved format could not be validated. Keep it for recovery; do not delete or regenerate it automatically.",
   developer_vault_key_invalid: "The protected developer vault decrypted, but its installation key pair could not be validated. Keep it for recovery; do not delete or regenerate it automatically.",
   developer_account_changed: "The signed-in profile changed during approval. Review the current profile and start this operation again.",
+  developer_account_policy_changed: "The account's base access changed during approval. Review its current access and start this operation again.",
   developer_request_invalid: "The installation request is invalid or older than 24 hours. Ask the recipient to export a fresh request.",
   developer_lease_denied: "The local service rejected the native developer lease. Access is not confirmed; use the matching newly built native app and service.",
   developer_usb_unavailable: "Connect the developer USB drive before activation. No new grant was imported.",
@@ -51,6 +53,7 @@ export class LocalDeveloperAccessController {
     nativePrivateKey: string; readAccount: () => Promise<ActiveDesktopAccount>;
     confirm: (title: string, detail: string) => Promise<boolean>;
     readDocument: () => Promise<unknown | null>;
+    readTrustedUsbGrantCandidates?: () => Promise<unknown[]>;
     saveDocument: (kind: "request" | "grant", document: object) => Promise<boolean>;
     ensureOwnGrantDestination?: () => Promise<void>;
     saveOwnGrant?: (document: object) => Promise<boolean>;
@@ -93,11 +96,29 @@ export class LocalDeveloperAccessController {
       }
       if (!account) return;
       let grant = null;
-      try { grant = this.ports.vault.active(account.profileId); }
+      let mayReadUsb = false;
+      try {
+        grant = this.ports.vault.active(account.profileId);
+        mayReadUsb = !grant;
+      }
       catch (error) {
         if (!definitiveGrantLoss.has(error instanceof Error ? error.message : "")) {
           this.lastRefreshIssue = { at: this.now(), reason: "vault_unavailable" };
           return;
+        }
+        mayReadUsb = error instanceof Error &&
+          (error.message === "developer_grant_expired_or_invalid_time" ||
+           error.message === "developer_grant_revoked");
+      }
+      if (!grant && mayReadUsb && this.ports.readTrustedUsbGrantCandidates) {
+        const candidates = await this.ports.readTrustedUsbGrantCandidates().catch(() => []);
+        for (const candidate of candidates) {
+          try {
+            if (this.ports.vault.importRenewalFromTrustedIssuer(candidate, account.profileId)) {
+              grant = this.ports.vault.active(account.profileId);
+              break;
+            }
+          } catch { /* Another candidate may be the current signed renewal. */ }
         }
       }
       const previous = this.lastAccount;
@@ -130,6 +151,7 @@ export class LocalDeveloperAccessController {
       const sameAccount = async () => {
         const current = await this.ports.readAccount();
         if (current.sessionId !== account.sessionId || current.profileId !== profile) throw Error("developer_account_changed");
+        if (current.baseAccountType !== account.baseAccountType) throw Error("developer_account_policy_changed");
       };
       const approve = async (title: string, detail: string) => {
         const approved = await this.ports.confirm(title, detail); await sameAccount(); return approved;
@@ -139,6 +161,8 @@ export class LocalDeveloperAccessController {
         if (status.phase !== "active") {
           if (status.issuerInitialized && !status.ownsIssuer)
             throw Error("developer_issuer_owner_required");
+          if (!status.issuerInitialized && account.baseAccountType !== "developer")
+            throw Error("developer_issuer_bootstrap_denied");
           if (await approve("Activate private developer access", `Private development build only. Create or reuse this Windows account's protected issuer, issue a 24-hour signed grant for profile ${profile} on this installation, save the public bundle to USB, and activate it here? This does not verify email, pair an AI task, fund a model, or grant game actions.`)) {
             await this.ports.ensureOwnGrantDestination?.();
             await sameAccount();
@@ -154,6 +178,7 @@ export class LocalDeveloperAccessController {
           }
         }
       } else if (action === "initialize-issuer") {
+        if (account.baseAccountType !== "developer") throw Error("developer_issuer_bootstrap_denied");
         if (await approve("Create local developer issuer", `Private development build only. Create a protected issuer for profile ${profile}? You will be able to issue 24-hour local developer grants to enrolled installations. This does not verify email or grant game actions. Do not initialize an issuer on a shared or untrusted Windows account.`)) vault.initializeIssuer(profile);
       } else if (action === "export-request") {
         await this.ports.saveDocument("request", vault.request(profile)); await sameAccount();
@@ -192,8 +217,10 @@ export class LocalDeveloperAccessController {
         await this.ports.saveDocument("grant", vault.bundle(profile)); await sameAccount();
       }
       this.busy = false; await this.refresh();
+      await sameAccount();
       const view = vault.status(profile);
-      return { ...view, nativeLease: this.leaseDiagnostic(), detail: view.phase === "active" ? "Local developer access active on this installation. Account email status is unchanged."
+      return { ...view, profileRef: profile, deviceRef: this.ports.deviceId,
+        nativeLease: this.leaseDiagnostic(), detail: view.phase === "active" ? "Local developer access active on this installation. Account email status is unchanged."
         : view.expiredAt ? "The previously imported USB developer grant expired. Obtain and import a fresh signed grant; the old file cannot restore access."
         : "No active USB developer grant for this profile." };
     } catch (error) {

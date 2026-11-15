@@ -1,0 +1,73 @@
+{
+  "schema": "casimirbot.desktop_environment_source_addendum.v1",
+  "status": "private_working_copy_not_published",
+  "public_base_head": "2ecdce912999beabac0b294145a7d204bb3162b1",
+  "canonical_base_commit": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "canonical_frozen_source_commit": null,
+  "files": [
+    {
+      "path": "apps/desktop/src/environment-private-clock-permission.ts",
+      "canonical_sha256": "aa924444f598fdbbb85398fc77b3c9f658a8701fbf2f4ce0bba696fad830f05d",
+      "export_sha256": "aa924444f598fdbbb85398fc77b3c9f658a8701fbf2f4ce0bba696fad830f05d",
+      "bytes": 9455,
+      "previous_public_sha256": "7b79e722dacf60de371c8c9d1f98e7fdd86504ee8705e84fa6495b5682921fa9",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/environment-private-install.ts",
+      "canonical_sha256": "59b4e75d2539bbc6744e0e5a8760f1d13f9b9d62913acd3f764122397dd0cc14",
+      "export_sha256": "59b4e75d2539bbc6744e0e5a8760f1d13f9b9d62913acd3f764122397dd0cc14",
+      "bytes": 5480,
+      "previous_public_sha256": "900757f3345352cde684c64ec4e3b29013f4832f859455f5f5a358f87cc6e92c",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/environment-private-clock-host.ts",
+      "canonical_sha256": "c577dc439e8a3a49bc274a1587aea57d2a73d7a40e7207410ac11bea0579a125",
+      "export_sha256": "c577dc439e8a3a49bc274a1587aea57d2a73d7a40e7207410ac11bea0579a125",
+      "bytes": 17631,
+      "previous_public_sha256": "13197414473ab55a1a1aa0e7a96f89f67eb1066011f6cb0f8f3c319c872cb099",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/environment-private-runtime-artifacts.ts",
+      "canonical_sha256": "9d7a4ae0cf88426cc4fbd0be1b15849a61611aa238c0cb76cd61e1bc4615a156",
+      "export_sha256": "9d7a4ae0cf88426cc4fbd0be1b15849a61611aa238c0cb76cd61e1bc4615a156",
+      "bytes": 7631,
+      "previous_public_sha256": "abb4d4faa1d4ce477364ecea8edbad484b8db9fc2d4c870e39f0f803d10ded89",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/environment-package-installation.ts",
+      "canonical_sha256": "09a3c57c39dade65094eee7fa642019121fa91e5a1364928cb9a4dc06f584e69",
+      "export_sha256": "09a3c57c39dade65094eee7fa642019121fa91e5a1364928cb9a4dc06f584e69",
+      "bytes": 22818,
+      "previous_public_sha256": "666e8d50824b8f4938f529d785af2ac5dc407b65cf681d5508ed125db613ff2f",
+      "transformation": "identity"
+    }
+  ],
+  "review": {
+    "complete_file_reads": [
+      "apps/desktop/src/environment-private-clock-permission.ts",
+      "apps/desktop/src/environment-private-install.ts",
+      "apps/desktop/src/environment-private-clock-host.ts",
+      "apps/desktop/src/environment-private-runtime-artifacts.ts",
+      "apps/desktop/src/environment-package-installation.ts"
+    ],
+    "findings": [
+      "Old clock consent is recognized only for the exact predecessor schema and treated as denied. A new owner approval is still required; unknown or malformed records fence access.",
+      "Install inspection can renew selection metadata only for identical reviewed bytes, package identity, platform, publisher and runtime constraints. Current account/policy and file verification precede the atomic pointer change. No runtime or grant is created.",
+      "Renewal is idempotent for the exact current revision, rejects unknown predecessors and changed bytes, and rechecks authority after fencing. Removal remains independently authorized and preserves user/history data.",
+      "Preparation inspection previously preceded operation registration and its timer. Two existing tests reproduced hangs. The repaired host includes renewal in the active ten-second preparation and uses its same supervisor fence without self-Stop. Concurrent preparation, Stop, timeout and renewal-fence release pass fixtures.",
+      "Runtime loaders import fixed dated artifact reviews, check platform, review window, exact inventory, sizes, hashes and plain paths. Both October 20 reviews expired October 27; no expiry or grant is renewed by this review.",
+      "This closes the earlier connector-import source dependency hold on the installation store. The private external connector archive acceptance tests remain unexecuted."
+    ],
+    "rights_scope": "First-party code only; no runtime binaries, account data, grant records or private artifacts copied. Two dated runtime-review JSON imports remain explicit external fixtures, pending runtime-asset inventory."
+  },
+  "total_selected_files": 95,
+  "limits": [
+    "Private source proposal and synthetic tests only; no native helper or runtime execution, authenticated desktop acceptance or grant renewal.",
+    "Historical dated reviews remain expired and are external fixtures; runtime artifact rights and distribution must be reviewed separately.",
+    "Shared/server contracts remain outside this preview. Remaining main/tunnel review, source freeze, matching deployment and signed installed acceptance are pending."
+  ]
+}

@@ -84,7 +84,18 @@ export const isAllowedDesktopAuth0AuthorizationUrl = (
 export const isAllowedDesktopAuth0ProfileAuthorizationUrl = (
   candidate: unknown,
   input: { issuer: string | undefined; clientId: string | undefined; redirectUri: string },
-): candidate is string => isAllowedAuth0PkceUrl(candidate, input, input.redirectUri);
+): candidate is string => {
+  if (typeof candidate !== "string") return false;
+  try {
+    const url = new URL(candidate);
+    if (url.searchParams.getAll("prompt").length !== 1 ||
+        url.searchParams.get("prompt") !== "login") return false;
+    url.searchParams.delete("prompt");
+    return isAllowedAuth0PkceUrl(url.toString(), input, input.redirectUri);
+  } catch {
+    return false;
+  }
+};
 
 const isAllowedAuth0PkceUrl = (
   candidate: unknown,
@@ -121,7 +132,9 @@ const isAllowedAuth0PkceUrl = (
         redirectUri ||
       parsed.searchParams.get("code_challenge_method") !== "S256" ||
       required.some((name) => parsed.searchParams.getAll(name).length !== 1) ||
-      names.some((name) => !required.includes(name as (typeof required)[number])) ||
+      names.some((name) => name !== "prompt" && !required.includes(name as (typeof required)[number])) ||
+      (parsed.searchParams.has("prompt") && (parsed.searchParams.getAll("prompt").length !== 1 ||
+        parsed.searchParams.get("prompt") !== "login")) ||
       !/^[A-Za-z0-9_-]{32,512}$/u.test(
         parsed.searchParams.get("state") ?? "",
       ) ||

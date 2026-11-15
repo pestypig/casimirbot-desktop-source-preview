@@ -1,0 +1,129 @@
+{
+  "schema": "casimirbot.desktop_connection_approval_source_addendum.v1",
+  "status": "private_working_copy_not_published",
+  "public_base_head": "2ecdce912999beabac0b294145a7d204bb3162b1",
+  "canonical_base_commit": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "canonical_frozen_source_commit": null,
+  "files": [
+    {
+      "path": "apps/desktop/src/personal-mcp-codex-registration.ts",
+      "canonical_sha256": "ec4a8162ce9ff4c52f12fb8cec7e2feec66a5863f4f797e9106d288bc52a238f",
+      "export_sha256": "ec4a8162ce9ff4c52f12fb8cec7e2feec66a5863f4f797e9106d288bc52a238f",
+      "bytes": 15250,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/auth0-public-release-config.ts",
+      "canonical_sha256": "4a8a51d0fa878d6a18c0252ff007123426a837a860574ba59fdf480ce5ede6cd",
+      "export_sha256": "4a8a51d0fa878d6a18c0252ff007123426a837a860574ba59fdf480ce5ede6cd",
+      "bytes": 2860,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/program-oauth-key.ts",
+      "canonical_sha256": "dee553d7b7baee0932b793b2326a64c76b0b54021733b8d56be92fc95c2a02b6",
+      "export_sha256": "dee553d7b7baee0932b793b2326a64c76b0b54021733b8d56be92fc95c2a02b6",
+      "bytes": 1745,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/setup-contract-package-identity.ts",
+      "canonical_sha256": "4edac6ef42ff7aaf0bf684f0bbf905522fd42a5347fdedf49b4b31ec2aafc64d",
+      "export_sha256": "4edac6ef42ff7aaf0bf684f0bbf905522fd42a5347fdedf49b4b31ec2aafc64d",
+      "bytes": 2142,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/signed-installed-package.ts",
+      "canonical_sha256": "ba7f8c95992c77e7dc6edfe53236da801ac048b0113b9c53f9be98dfe1b55b53",
+      "export_sha256": "ba7f8c95992c77e7dc6edfe53236da801ac048b0113b9c53f9be98dfe1b55b53",
+      "bytes": 3763,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/signed-installed-package-loader.ts",
+      "canonical_sha256": "26ee38527a78f0b07bc277ed87f525d8823206c1644fd27ee92c1c689c96e986",
+      "export_sha256": "26ee38527a78f0b07bc277ed87f525d8823206c1644fd27ee92c1c689c96e986",
+      "bytes": 3494,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/setup-contract-responses-authorization.ts",
+      "canonical_sha256": "b5fd4235007864c35dd2c2c5cf4da8264b83e077b4b22fdfc16e92751410e0df",
+      "export_sha256": "b5fd4235007864c35dd2c2c5cf4da8264b83e077b4b22fdfc16e92751410e0df",
+      "bytes": 3701,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/setup-contract-discord-authorization.ts",
+      "canonical_sha256": "19f92e55867a69c48ed4552ab446501de0283e52539e8044afcf98ae998dc13d",
+      "export_sha256": "19f92e55867a69c48ed4552ab446501de0283e52539e8044afcf98ae998dc13d",
+      "bytes": 2730,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/setup-contract-responses-grant-ledger.ts",
+      "canonical_sha256": "4b8f2c80c96d902ffc003767d5c8636a282a1a54e072925628e807fbc92c1740",
+      "export_sha256": "4b8f2c80c96d902ffc003767d5c8636a282a1a54e072925628e807fbc92c1740",
+      "bytes": 1643,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/setup-contract-auto-resume.ts",
+      "canonical_sha256": "970368455e6c001ba9a68bb57417bd04dd5e5bad4712aa4beabbb46e61f0076d",
+      "export_sha256": "970368455e6c001ba9a68bb57417bd04dd5e5bad4712aa4beabbb46e61f0076d",
+      "bytes": 4247,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/setup-contract-approved-row.ts",
+      "canonical_sha256": "fc08bc0e9f8c477b1b4ad1e87d72f7a230323e939b5eb7664fd8240ed601b9a3",
+      "export_sha256": "216450a465ca8a2ceed8d3747db0c9cee9eadb18ba7e2e5cb693d6ca47fa42d3",
+      "bytes": 3547,
+      "previous_public_sha256": null,
+      "transformation": "CRLF to LF"
+    }
+  ],
+  "review": {
+    "complete_file_reads": [
+      "apps/desktop/src/personal-mcp-codex-registration.ts",
+      "apps/desktop/src/auth0-public-release-config.ts",
+      "apps/desktop/src/program-oauth-key.ts",
+      "apps/desktop/src/setup-contract-package-identity.ts",
+      "apps/desktop/src/signed-installed-package.ts",
+      "apps/desktop/src/signed-installed-package-loader.ts",
+      "apps/desktop/src/setup-contract-responses-authorization.ts",
+      "apps/desktop/src/setup-contract-discord-authorization.ts",
+      "apps/desktop/src/setup-contract-responses-grant-ledger.ts",
+      "apps/desktop/src/setup-contract-auto-resume.ts",
+      "apps/desktop/src/setup-contract-approved-row.ts"
+    ],
+    "findings": [
+      "Codex registration uses bounded execFile with argument arrays, verifies the exact installed script and environment, preserves renamed same-installation entries and rejects conflicting profile/device bindings or duplicates.",
+      "Registration confirms readback and cleans up only the exact newly written entry; prior enabled entries can be restored. Disabled-entry rollback explicitly reports unavailable after removal. Tests use an injected CLI, not the real Codex configuration.",
+      "Public Auth0 identifiers are Native-client configuration, not secrets. Release builds pin them; private custom tenant settings remain a unit. No live login or tenant verification performed.",
+      "Program OAuth key creation requires the injected native encryption port and uses an exclusive temporary file and rename. Unit fixtures do not qualify actual Windows encryption.",
+      "Package identity hashes raw executable, archive and runtime manifest. Signed proof separately verifies the release key, version, repository, publisher, commit and exact installed hashes. Cache/download contents are never trusted without the signature.",
+      "Approved setup rows require exact account/device/review/expiry/connection; cross-package continuation requires explicit selected-scope continuation and native verified update evidence. Discord requires the selected source; Responses has independent cost, lifetime and fresh-presence bounds.",
+      "Responses issuance marker excludes duplicate request UUIDs across repeated reads and permits only its exact unissued attempt to remove the marker. Auto-resume stop markers only deny continuation; absence does not grant it.",
+      "The bundled private rate card expires on 2026-11-18 and must be independently reverified before later packaging; this review makes no current provider-price claim."
+    ],
+    "rights_scope": "First-party source only; public Native-client identifiers intentionally included. No account tokens, private signing keys, runtime profiles, installer or external dependencies copied."
+  },
+  "total_selected_files": 45,
+  "limits": [
+    "Private source proposal only; no live CLI registration, sign-in, provider call, signing or publication.",
+    "Shared/server dependencies remain separately scoped; main-process integration and remaining files are held.",
+    "Synthetic signature and storage tests do not establish signed installed acceptance or Windows key protection."
+  ]
+}

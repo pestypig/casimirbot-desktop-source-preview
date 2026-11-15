@@ -4,6 +4,8 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { isPersonalMcpStdioBuildEnabled,
+  resolveP1PublicReleaseConfig } from "./p1-public-release-config.mjs";
 
 const desktopRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -67,6 +69,7 @@ const optionalRuntimePackages = [
   "pdfjs-dist/*",
   "playwright",
 ];
+const publicP1ReleaseConfig = resolveP1PublicReleaseConfig(process.env);
 
 await mkdir(distRoot, { recursive: true });
 
@@ -94,6 +97,14 @@ const privateLocalMvpBuild = process.env.CASIMIR_PRIVATE_LOCAL_MVP_BUILD === "1"
   process.env.CASIMIR_DESKTOP_RELEASE !== "1";
 const localDeveloperAccessBuild = process.env.CASIMIR_LOCAL_DEVELOPER_ACCESS_BUILD === "1" &&
   process.env.CASIMIR_DESKTOP_RELEASE !== "1";
+if (privateLocalMvpBuild) {
+  // The child runs outside the service process. Single-file QuickJS keeps its
+  // WASM payload inside this one verified runtime asset.
+  await build({ ...common,
+    entryPoints: [path.join(repoRoot, "scripts", "companion-child-step-sandbox.mjs")],
+    outfile: path.join(distRoot, "companion-child-step-sandbox.mjs"),
+    format: "esm" });
+}
 const desktopBinaryRepository = process.env.CASIMIR_DESKTOP_RELEASE === "1"
   ? process.env.CASIMIR_DESKTOP_BINARY_REPOSITORY?.trim() ?? ""
   : "";
@@ -103,20 +114,35 @@ const desktopReleaseManifestPublicKey = process.env.CASIMIR_DESKTOP_RELEASE === 
 
 await build({
   ...common,
-  entryPoints: [path.join(desktopRoot, "src", "main.ts")],
+  entryPoints: [path.join(desktopRoot, "src", "desktop-entry.ts")],
   define: { __CASIMIR_PRIVATE_LOCAL_MVP__: JSON.stringify(privateLocalMvpBuild),
     __CASIMIR_LOCAL_DEVELOPER_ACCESS__: JSON.stringify(localDeveloperAccessBuild),
     __CASIMIR_DESKTOP_BINARY_REPOSITORY__: JSON.stringify(desktopBinaryRepository),
-    __CASIMIR_DESKTOP_RELEASE_MANIFEST_PUBLIC_KEY__: JSON.stringify(desktopReleaseManifestPublicKey) },
+    __CASIMIR_DESKTOP_RELEASE_MANIFEST_PUBLIC_KEY__: JSON.stringify(desktopReleaseManifestPublicKey),
+    __CASIMIR_DESKTOP_RELEASE__: JSON.stringify(process.env.CASIMIR_DESKTOP_RELEASE === "1"),
+    __CASIMIR_PERSONAL_MCP_PUBLIC_RELEASE_CONFIG__: JSON.stringify(publicP1ReleaseConfig) },
   outfile: path.join(distRoot, "main.cjs"),
   format: "cjs",
-  external: ["electron", "electron-updater"],
+  external: ["electron", "electron-updater", "@napi-rs/keyring"],
+});
+
+await build({
+  ...common,
+  entryPoints: [path.join(desktopRoot, "src", "personal-mcp-stdio.ts")],
+  define: { __CASIMIR_PERSONAL_MCP_STDIO_ENABLED__: JSON.stringify(
+    isPersonalMcpStdioBuildEnabled(privateLocalMvpBuild, publicP1ReleaseConfig)) },
+  outfile: path.join(distRoot, "personal-mcp-stdio.cjs"),
+  format: "cjs",
+  external: ["@napi-rs/keyring"],
 });
 
 await build({
   ...common,
   entryPoints: [path.join(desktopRoot, "src", "preload.ts")],
-  define: { __CASIMIR_PRIVATE_LOCAL_MVP__: JSON.stringify(privateLocalMvpBuild) },
+  define: { __CASIMIR_PRIVATE_LOCAL_MVP__: JSON.stringify(privateLocalMvpBuild),
+    __CASIMIR_CODEX_MIRROR_ENABLED__: JSON.stringify(
+      isPersonalMcpStdioBuildEnabled(privateLocalMvpBuild, publicP1ReleaseConfig)),
+    __CASIMIR_LOCAL_DEVELOPER_ACCESS__: JSON.stringify(localDeveloperAccessBuild) },
   outfile: path.join(distRoot, "preload.cjs"),
   format: "cjs",
   external: ["electron"],
@@ -154,7 +180,7 @@ await build({
   outfile: serviceEntry,
   format: "esm",
   plugins: [productionViteStub],
-  external: ["sharp", ...optionalRuntimePackages],
+  external: ["sharp", "@napi-rs/keyring", ...optionalRuntimePackages],
   banner: {
     js: `import { createRequire as __casimirCreateRequire } from "node:module";const require=__casimirCreateRequire(import.meta.url);globalThis.__CASIMIR_SERVER_BUILD_COMMIT__=${JSON.stringify(sourceCommit)};`,
   },
@@ -169,6 +195,7 @@ const serviceDependencies = {
   sourceCommit,
   serviceSha256: createHash("sha256").update(serviceBytes).digest("hex"),
   requiredRuntimePackages: {
+    "@napi-rs/keyring": desktopPackage.dependencies?.["@napi-rs/keyring"],
     "astronomy-engine": desktopPackage.dependencies?.["astronomy-engine"],
     sharp: desktopPackage.dependencies?.sharp,
   },

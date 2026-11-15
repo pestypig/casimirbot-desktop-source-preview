@@ -1,0 +1,120 @@
+{
+  "schema": "casimirbot.desktop_personal_setup_source_addendum.v1",
+  "status": "private_working_copy_not_published",
+  "public_base_head": "2ecdce912999beabac0b294145a7d204bb3162b1",
+  "canonical_base_commit": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "canonical_frozen_source_commit": null,
+  "files": [
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-enrollment.ts",
+      "canonical_sha256": "957ef8fc0f8a3c0f8e8c9d2b31e0584b414fa8be55e155222c5cf74905ce7c3c",
+      "export_sha256": "957ef8fc0f8a3c0f8e8c9d2b31e0584b414fa8be55e155222c5cf74905ce7c3c",
+      "bytes": 7643,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-native-context.ts",
+      "canonical_sha256": "2915e0e0f26fe9f94fa16b89bf37d7719c95da555a10511e6b42aa5206b6591e",
+      "export_sha256": "2915e0e0f26fe9f94fa16b89bf37d7719c95da555a10511e6b42aa5206b6591e",
+      "bytes": 5996,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-approval-loopback.ts",
+      "canonical_sha256": "fe3bc7662e0a80d156f326d5f6c9288816f86e17b238041a6791ea05e16c6e11",
+      "export_sha256": "fe3bc7662e0a80d156f326d5f6c9288816f86e17b238041a6791ea05e16c6e11",
+      "bytes": 5911,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-device-registration-loopback.ts",
+      "canonical_sha256": "9e726908d2c68686c867cfd4492ead157c16e4914c89fc6c31a3a5cfa8ab0b64",
+      "export_sha256": "9e726908d2c68686c867cfd4492ead157c16e4914c89fc6c31a3a5cfa8ab0b64",
+      "bytes": 6226,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-loopback-fetch.ts",
+      "canonical_sha256": "35c6be4c050dc43c3779010a56bfd9a00611e77c601b3bd989f47316c25a7a6a",
+      "export_sha256": "35c6be4c050dc43c3779010a56bfd9a00611e77c601b3bd989f47316c25a7a6a",
+      "bytes": 2695,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-website-configuration.ts",
+      "canonical_sha256": "c9b583c2562809d1a76b7ddc47054ea62b6927b3a6a0a6b49523dad54de1f25b",
+      "export_sha256": "c9b583c2562809d1a76b7ddc47054ea62b6927b3a6a0a6b49523dad54de1f25b",
+      "bytes": 1053,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-availability.ts",
+      "canonical_sha256": "24d69c8a4bed8e39318f5e129e6663ebc3b99254ca7ff0ff07fcf78647222c42",
+      "export_sha256": "24d69c8a4bed8e39318f5e129e6663ebc3b99254ca7ff0ff07fcf78647222c42",
+      "bytes": 679,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-completion.ts",
+      "canonical_sha256": "b186e8e3038892969e7913a710e0b308cb6d9b6b85a1f5c26dd15f386c4f7318",
+      "export_sha256": "b186e8e3038892969e7913a710e0b308cb6d9b6b85a1f5c26dd15f386c4f7318",
+      "bytes": 730,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-handoff-http.ts",
+      "canonical_sha256": "39ef47d0e2be00114a7001dc2fe70581a95927af325f3d8d6e82f92ccccff641",
+      "export_sha256": "39ef47d0e2be00114a7001dc2fe70581a95927af325f3d8d6e82f92ccccff641",
+      "bytes": 5011,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-issue-http.ts",
+      "canonical_sha256": "6dbf326a481e440d6d21d132cf690c1e2226ca2e85b40f2a79ecc42be0e2a7bb",
+      "export_sha256": "6dbf326a481e440d6d21d132cf690c1e2226ca2e85b40f2a79ecc42be0e2a7bb",
+      "bytes": 20363,
+      "previous_public_sha256": null,
+      "transformation": "identity"
+    }
+  ],
+  "review": {
+    "complete_file_reads": [
+      "apps/desktop/src/personal-mcp-p1-enrollment.ts",
+      "apps/desktop/src/personal-mcp-p1-native-context.ts",
+      "apps/desktop/src/personal-mcp-p1-approval-loopback.ts",
+      "apps/desktop/src/personal-mcp-device-registration-loopback.ts",
+      "apps/desktop/src/personal-mcp-p1-loopback-fetch.ts",
+      "apps/desktop/src/personal-mcp-p1-website-configuration.ts",
+      "apps/desktop/src/personal-mcp-p1-availability.ts",
+      "apps/desktop/src/personal-mcp-p1-completion.ts",
+      "apps/desktop/src/personal-mcp-p1-handoff-http.ts",
+      "apps/desktop/src/personal-mcp-p1-issue-http.ts"
+    ],
+    "findings": [
+      "Enrollment requires an existing installation key and current native binding, prepares an exact full-harness approval target and accepts only the matching receipt/grant. Final approval is not performed by this review.",
+      "Client and service credentials are stored before onGranted; failure clears both and rolls back the issued grant. Cleanup failures are explicit.",
+      "Approval and registration listeners bind only loopback, expire after ten minutes and consume one callback; they check exact website origin, host, random state and bounded request shape.",
+      "Registration sends public identity in the URL fragment and signs the exact domain request. Handoff uses the installation key and rechecks binding and key after the bounded HTTPS response.",
+      "Native HTTP clients reject off-loopback URLs and redirects, cap responses, and send the selected account/session header only to the installed service. Issue retries transport loss once after rechecking binding.",
+      "Start/resume/lookup require matching account, target and returned discovery path; server admission remains authoritative. Website readiness compares the expected public key digest; readiness and completion display are not grants.",
+      "Loopback Response construction regression reproduced and fixed with four new local transport cases. No changes to approval, scope or consent admission."
+    ],
+    "rights_scope": "First-party source only; no saved credentials, native binaries or live identity records copied."
+  },
+  "total_selected_files": 34,
+  "limits": [
+    "Private source proposal only; no live approval, installed acceptance, or public publication.",
+    "Shared/server contracts remain separately scoped and omitted from this desktop snapshot.",
+    "Codex registration, main-process integration and remaining dependencies still need review.",
+    "New transport fix needs the next source freeze and package; it does not alter running R378."
+  ]
+}

@@ -2,6 +2,29 @@ import { open } from "node:fs/promises";
 import path from "node:path";
 import { serializeObservationSnapshot, SOLAR_OBSERVATION_SNAPSHOT_MAX_BYTES } from "../../../shared/solar-observation-replay";
 import type { SolarObservationSaveResult } from "../../../shared/solar-observation-save";
+import { parseActiveDesktopAccount, type ActiveDesktopAccount } from "./active-account-session";
+
+export function parseSolarObservationSaveAccount(payload: unknown): ActiveDesktopAccount | null {
+  const account = parseActiveDesktopAccount(payload);
+  const session = payload && typeof payload === "object" && !Array.isArray(payload)
+    ? (payload as { session?: { profile?: { auth_mode?: unknown } } }).session : null;
+  const authMode = session?.profile?.auth_mode;
+  return account && ["web_auth", "local_dev_profile", "local_password_profile", "password_account"]
+    .includes(String(authMode)) ? account : null;
+}
+
+export function createSolarObservationOwnerGuard(
+  readAccount: () => Promise<ActiveDesktopAccount | null>,
+): () => Promise<void> {
+  let owner: ActiveDesktopAccount | null = null;
+  return async () => {
+    const current = await readAccount();
+    if (!current || (owner && (current.sessionId !== owner.sessionId ||
+        current.profileId !== owner.profileId || current.accountType !== owner.accountType)))
+      throw new Error("solar_observation_owner_session_required");
+    owner = current;
+  };
+}
 
 /** Only an explicit native cancellation is a cancellation; incomplete results fail. */
 export function solarObservationDialogDestination(selected: { canceled: boolean; filePath?: string }): string | null {

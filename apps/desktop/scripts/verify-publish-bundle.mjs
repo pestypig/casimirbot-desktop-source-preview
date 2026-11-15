@@ -50,6 +50,20 @@ export async function verifyPublishBundle({
   if (manifest.sourceCommit !== sourceSha || manifest.binaryRepository !== repository) {
     fail("signed manifest source or binary repository does not match owner attestation");
   }
+  const installed = manifest.installedPackage;
+  const validInstalled = installed &&
+    ["executableSha256", "appAsarSha256", "runtimeManifestSha256",
+      "packageSha256"].every(key => /^[a-f0-9]{64}$/.test(installed[key] ?? "")) &&
+    installed.runtimeManifestSha256 === manifest.runtimeManifestSha256 &&
+    installed.packageSha256 === sha256(JSON.stringify([
+      "casimir.setup_contract_package.v1", installed.executableSha256,
+      installed.appAsarSha256, installed.runtimeManifestSha256,
+    ]));
+  if (!["casimir_desktop_release_manifest/1",
+    "casimir_desktop_release_manifest/2"].includes(manifest.schema) ||
+    !validInstalled) {
+    fail("signed manifest installed-package evidence is invalid");
+  }
   const latestBytes = await read("latest.yml");
   if (sha256(latestBytes) !== manifest.updaterMetadataSha256) {
     fail("updater metadata does not match signed manifest");

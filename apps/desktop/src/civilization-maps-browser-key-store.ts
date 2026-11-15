@@ -1,53 +1,68 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { ProviderCredentialKeyStoragePort } from "./provider-credential-key";
 
-type Stored = { version: 1; key: string | null };
+type Stored = { version: 2; profileId: string; key: string | null };
+type LegacyStored = { version: 1; key: string | null };
 
 export const validCivilizationMapsBrowserKey = (value: unknown): value is string =>
   typeof value === "string" && /^AIza[0-9A-Za-z_-]{20,}$/u.test(value);
 
 /** A browser-restricted key is returned only to the trusted map renderer, never to the app server. */
 export class CivilizationMapsBrowserKeyStore {
-  private readonly file: string;
+  private readonly legacyFile: string;
 
   constructor(private readonly input: {
     userDataPath: string;
     storage: ProviderCredentialKeyStoragePort;
   }) {
-    this.file = path.join(input.userDataPath, "provider-connections", "civilization-maps-browser.dpapi");
+    this.legacyFile = path.join(input.userDataPath, "provider-connections", "civilization-maps-browser.dpapi");
   }
 
-  read(): { key: string | null; hasRecord: boolean } {
-    if (!existsSync(this.file)) return { key: null, hasRecord: false };
+  private fileFor(profileId: string): string {
+    if (!profileId || profileId.length > 320) throw new Error("account_required");
+    const digest = createHash("sha256").update(profileId).digest("hex");
+    return path.join(this.input.userDataPath, "provider-connections", `civilization-maps-browser-${digest}.dpapi`);
+  }
+
+  read(profileId: string, accountType: "developer" | "user"): { key: string | null; hasRecord: boolean } {
+    const file = this.fileFor(profileId);
+    if (!existsSync(file) && !(accountType === "developer" && existsSync(this.legacyFile))) {
+      return { key: null, hasRecord: false };
+    }
     if (!this.input.storage.isEncryptionAvailable()) throw new Error("storage_unavailable");
-    const bytes = readFileSync(this.file);
+    const legacy = !existsSync(file);
+    const bytes = readFileSync(legacy ? this.legacyFile : file);
     if (bytes.byteLength > 4096) throw new Error("storage_unavailable");
-    const record = JSON.parse(this.input.storage.decryptString(bytes)) as Stored;
-    if (record.version !== 1 || (record.key !== null && !validCivilizationMapsBrowserKey(record.key))) {
+    const record = JSON.parse(this.input.storage.decryptString(bytes)) as Stored | LegacyStored;
+    if ((legacy
+      ? record.version !== 1
+      : record.version !== 2 || record.profileId !== profileId) ||
+        (record.key !== null && !validCivilizationMapsBrowserKey(record.key))) {
       throw new Error("storage_unavailable");
     }
     return { key: record.key, hasRecord: true };
   }
 
-  save(value: unknown): void {
+  save(profileId: string, value: unknown): void {
     const key = typeof value === "string" ? value.trim() : value;
     if (!validCivilizationMapsBrowserKey(key)) throw new Error("invalid_key_format");
-    this.write(key);
+    this.write(profileId, key);
   }
 
-  clear(): void { this.write(null); }
+  clear(profileId: string): void { this.write(profileId, null); }
 
-  private write(key: string | null): void {
+  private write(profileId: string, key: string | null): void {
     if (!this.input.storage.isEncryptionAvailable()) throw new Error("storage_unavailable");
+    const file = this.fileFor(profileId);
     let temporary: string | null = null;
     try {
-      const encrypted = this.input.storage.encryptString(JSON.stringify({ version: 1, key } satisfies Stored));
-      mkdirSync(path.dirname(this.file), { recursive: true });
-      temporary = `${this.file}.${randomBytes(8).toString("hex")}.tmp`;
+      const encrypted = this.input.storage.encryptString(JSON.stringify({ version: 2, profileId, key } satisfies Stored));
+      mkdirSync(path.dirname(file), { recursive: true });
+      temporary = `${file}.${randomBytes(8).toString("hex")}.tmp`;
       writeFileSync(temporary, encrypted, { flag: "wx", mode: 0o600 });
-      renameSync(temporary, this.file);
+      renameSync(temporary, file);
       temporary = null;
     } catch {
       throw new Error("storage_unavailable");

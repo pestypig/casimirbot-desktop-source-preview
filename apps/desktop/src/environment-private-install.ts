@@ -1,4 +1,5 @@
 import { PRIVATE_CLOCK_INSTALL_REVIEW } from "../../../shared/environment-private-install";
+import predecessorReview from "../environment-packages/system-clock/reviewed-private.json";
 import { EnvironmentPackageInstallationStore, type EnvironmentPackageOwner } from "./environment-package-installation";
 import { EnvironmentClockSupervisor } from "./environment-clock-supervisor";
 import { EnvironmentPackageInstallError, type ReviewedEnvironmentPackage } from "./environment-package-archive";
@@ -11,6 +12,9 @@ const deny = (code: string): never => { throw new NativePrivateInstallError(code
 
 /** Native-main only. No renderer values enter identity, review or file selection. */
 export class NativePrivateEnvironmentInstaller {
+  private readonly predecessor: ReviewedEnvironmentPackage = {
+    ...structuredClone(predecessorReview), schema: "casimirbot.environment_package_review.v1", privateOnly: true,
+  };
   private readonly review: ReviewedEnvironmentPackage = {
     ...PRIVATE_CLOCK_INSTALL_REVIEW, schema: "casimirbot.environment_package_review.v1", privateOnly: true,
   };
@@ -65,7 +69,12 @@ export class NativePrivateEnvironmentInstaller {
   async inspect(): Promise<PrivateEnvironmentState> {
     try {
       const context = await this.context();
-      const record = await this.store(context).inspect({ profileId: context.account.profileId, deviceId: context.deviceId }, this.review);
+      const store = this.store(context);
+      const owner = { profileId: context.account.profileId, deviceId: context.deviceId };
+      // A review succession changes only the selected metadata for identical
+      // verified bytes. It does not renew the old MCP grant or start the clock.
+      await store.renewReviewedSelection(owner, this.predecessor, this.review);
+      const record = await store.inspect(owner, this.review);
       return this.state(record ? "installed_stopped" : "not_installed", record ? { installationRef: record.installationRef } : {});
     } catch (error) { return this.failure(error); }
   }

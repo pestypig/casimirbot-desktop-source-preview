@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { PRIVATE_CLOCK_INSTALL_REVIEW } from "../../../shared/environment-private-install";
+import predecessorReview from "../environment-packages/system-clock/reviewed-private.json";
 import { NativePrivateEnvironmentInstaller } from "./environment-private-install";
 import { capturePrivateInstallContext } from "./environment-private-access";
 import { capturePrivateClockRuntimeContext, type PrivateClockRuntimeContext } from "./environment-private-runtime-access";
@@ -170,8 +171,19 @@ export class NativePrivateClockHost {
       operation.context = context; this.check(operation); const owner = this.remember(context);
       const store = new EnvironmentPackageInstallationStore({ userDataPath: this.input.userDataPath,
         now: () => this.input.now?.() ?? new Date(), authorize: async () => {
-          await capturePrivateInstallContext(this.access(), context); this.check(operation);
-        }, stopAndFence: (who, packageId) => this.acquireMutationFence(who, packageId) });
+          this.check(operation);
+          await admissionWait(capturePrivateInstallContext(this.access(), context), operation.abort.signal);
+          this.check(operation);
+        }, stopAndFence: (who, packageId) => {
+          this.check(operation);
+          // This preparation owns host exclusion and has discarded its old
+          // session. Fence the SAME supervisor without calling host Stop,
+          // which would cancel and await this preparation itself.
+          return this.supervisor.acquireMutationFence(who, packageId);
+        } });
+      await admissionWait(store.renewReviewedSelection(owner, {
+        ...structuredClone(predecessorReview), schema: "casimirbot.environment_package_review.v1", privateOnly: true,
+      }, this.review), operation.abort.signal); this.check(operation);
       const entry = await admissionWait(store.resolveNativeEntry(owner, this.review), operation.abort.signal); this.check(operation);
       const staging = new EnvironmentClockNativeStaging({ userDataPath: this.input.userDataPath, owner, review: this.review,
         runtimePath: this.input.runtime.executable, runtimeSha256: this.input.runtime.sha256, now: () => this.input.now?.() ?? new Date() });

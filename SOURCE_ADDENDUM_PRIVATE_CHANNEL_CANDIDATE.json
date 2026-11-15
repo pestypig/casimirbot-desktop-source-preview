@@ -1,0 +1,46 @@
+{
+  "schema": "casimirbot.desktop_private_channel_source_addendum.v1",
+  "status": "private_working_copy_not_published",
+  "public_base_head": "2ecdce912999beabac0b294145a7d204bb3162b1",
+  "canonical_base_commit": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "canonical_frozen_source_commit": null,
+  "files": [
+    {
+      "path": "apps/desktop/scripts/private-dev-channel.mjs",
+      "canonical_sha256": "13a0c8f1e8a179837de5eb5824b7e29e74eb5c6f5610ea8bb4a00466812cf0d4",
+      "export_sha256": "13a0c8f1e8a179837de5eb5824b7e29e74eb5c6f5610ea8bb4a00466812cf0d4",
+      "bytes": 24359,
+      "previous_public_sha256": "f38aa24812a5910c8d3f6bc95e994c05bfa3a97bebfdf06378d25c0031584fd2",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/scripts/private-dev-channel.test.mjs",
+      "canonical_sha256": "4ba69d9d317f76d084445e6a9578b3aa8809f3b7bf53735932ee7332291dba02",
+      "export_sha256": "4ba69d9d317f76d084445e6a9578b3aa8809f3b7bf53735932ee7332291dba02",
+      "bytes": 19167,
+      "previous_public_sha256": "bf1a58c31629bd11227abcda6bacf50887503b31e480a7f27852f18e904d547d",
+      "transformation": "identity"
+    }
+  ],
+  "review": {
+    "complete_file_reads": [
+      "apps/desktop/scripts/private-dev-channel.mjs",
+      "apps/desktop/scripts/private-dev-channel.test.mjs"
+    ],
+    "findings": [
+      "Private selection checks build names, real paths under canonical or explicitly trusted external roots, executable PE/size, app archive and runtime manifest hashes. A profile must be an existing non-root directory.",
+      "Staging and withdrawing preserve current/rollback and recheck exact package hashes. Committing a pending selection requires exact expected current and pending names. CLI cold launch requires no running CasimirBot and restores the previous manifest if spawning fails.",
+      "Stale recovery requires an invalid old location, exact old selection, no pending candidate, a verified rollback and the independently supplied replacement EXE hash. The discovered external-root case now rejects a still-valid selection; the regression verifies manifest bytes stay unchanged.",
+      "Retention fixture tests preserve current, rollback, pending and declared running executables. Test mutations are confined to disposable directories; no actual EXE, profile, manifest or archive was changed.",
+      "The trusted J: path is a private workstation configuration, not a portable public installer assumption. Node tests skip that one platform-specific case if the trusted Windows root is absent; this qualification ran it without skipping.",
+      "This updates the helper imported by verify-runtime-tree. The package verifier itself was not executed against a new package."
+    ],
+    "rights_scope": "First-party source and synthetic fixture tests only. No actual binaries, profiles or channel manifests included."
+  },
+  "total_selected_files": 85,
+  "limits": [
+    "Private source proposal only; real launch/handoff/rollback, package closure and installed ordinary-account update remain untested at this checkpoint.",
+    "CLI launch code is reviewed but not invoked by fixture tests. Public signed release and website promotion retain their separate gates.",
+    "Source freeze and coordinated publication remain pending; Casimir repo-convergence PASS is not a signed-release or physical-viability certificate."
+  ]
+}

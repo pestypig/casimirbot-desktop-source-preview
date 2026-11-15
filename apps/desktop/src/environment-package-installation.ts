@@ -151,6 +151,76 @@ export class EnvironmentPackageInstallationStore {
     return Object.freeze(selected);
   }
 
+  /** Native-only review succession for identical installed bytes. The old
+   * selection is never execution authority; a current owner/policy check,
+   * runtime fence and exact installed-file verification precede the pointer
+   * update. A changed package or unknown predecessor fails closed. */
+  async renewReviewedSelection(
+    owner: EnvironmentPackageOwner,
+    predecessor: ReviewedEnvironmentPackage,
+    successor: ReviewedEnvironmentPackage,
+  ): Promise<EnvironmentPackageInstallation | null> {
+    owner = Object.freeze({ ...owner });
+    predecessor = structuredClone(predecessor);
+    successor = structuredClone(successor);
+    validateReviewedPackageIdentity(predecessor);
+    validateReviewedPackage(successor, this.input.now?.() ?? new Date());
+    if (predecessor.policyRevision === successor.policyRevision ||
+        predecessor.packageId !== successor.packageId ||
+        predecessor.version !== successor.version ||
+        predecessor.publisher !== successor.publisher ||
+        predecessor.archiveSha256 !== successor.archiveSha256 ||
+        predecessor.entryPoint !== successor.entryPoint ||
+        predecessor.minNodeMajor !== successor.minNodeMajor ||
+        predecessor.privateOnly !== successor.privateOnly ||
+        JSON.stringify(predecessor.platforms) !== JSON.stringify(successor.platforms) ||
+        JSON.stringify(predecessor.files) !== JSON.stringify(successor.files))
+      return packageInstallFail("package_review_successor_mismatch");
+    await this.input.authorize(owner, successor);
+    const root = this.root(owner, successor.packageId);
+    if (writers.has(root)) packageInstallFail("package_install_busy");
+    writers.add(root);
+    let releaseFence: (() => void) | undefined;
+    let pending: string | null = null;
+    try {
+      const selected = this.readSelection(root, owner, successor.packageId);
+      if (!selected) return null;
+      if (selected.artifactSha256 !== successor.archiveSha256 ||
+          selected.version !== successor.version)
+        return packageInstallFail("package_selected_version_mismatch");
+      const content = path.join(directory(root, "versions"), successor.archiveSha256);
+      this.verifyFiles(content, successor);
+      if (selected.policyRevision === successor.policyRevision) return Object.freeze(selected);
+      if (selected.policyRevision !== predecessor.policyRevision)
+        return packageInstallFail("package_review_predecessor_mismatch");
+      releaseFence = await this.input.stopAndFence(owner, successor.packageId);
+      if (typeof releaseFence !== "function") packageInstallFail("package_mutation_fence_required");
+      await this.input.authorize(owner, successor);
+      validateReviewedPackage(successor, this.input.now?.() ?? new Date());
+      if (this.root(owner, successor.packageId) !== root ||
+          JSON.stringify(this.readSelection(root, owner, successor.packageId)) !== JSON.stringify(selected))
+        packageInstallFail("package_selection_changed");
+      this.verifyFiles(content, successor);
+      const renewed: EnvironmentPackageInstallation = Object.freeze({
+        ...selected, policyRevision: successor.policyRevision,
+        connected: false, granted: false, runtimeLaunchable: false,
+      });
+      pending = path.join(root, `.selection-${randomUUID()}.json`);
+      fs.writeFileSync(pending, JSON.stringify(renewed) + "\n", { flag: "wx", mode: 0o600 });
+      const pointer = path.join(root, "selected.json");
+      assertPlain(pointer, false);
+      fs.renameSync(pending, pointer);
+      pending = null;
+      return renewed;
+    } finally {
+      if (pending) {
+        try { assertPlain(pending, false); fs.unlinkSync(pending); } catch { /* An unselected pending file grants nothing. */ }
+      }
+      writers.delete(root);
+      releaseFence?.();
+    }
+  }
+
   /** Native cleanup discovery, deliberately independent of install expiry and
    * content integrity. Changed code may be deselected but must be retained. */
   async inspectForRemoval(owner: EnvironmentPackageOwner, review: ReviewedEnvironmentPackage): Promise<EnvironmentPackageInstallation | null> {

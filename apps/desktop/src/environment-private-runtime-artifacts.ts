@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import reviewedNative from "../environment-packages/system-clock/reviewed-native-runtime.json";
-import reviewedPrepared from "../environment-packages/system-clock/reviewed-prepared-runtime.json";
+import reviewedNative from "../environment-packages/system-clock/reviewed-native-runtime-2026-10-20.json";
+import reviewedPrepared from "../environment-packages/system-clock/reviewed-prepared-runtime-2026-10-20.json";
 import { PRIVATE_CLOCK_INSTALL_REVIEW } from "../../../shared/environment-private-install";
 import { PRIVATE_CLOCK_RUNTIME_PROFILE } from "../../../shared/environment-private-runtime";
 

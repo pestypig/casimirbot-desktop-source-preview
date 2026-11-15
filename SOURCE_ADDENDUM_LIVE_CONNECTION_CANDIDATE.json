@@ -1,0 +1,46 @@
+{
+  "schema": "casimirbot.desktop_live_connection_source_addendum.v1",
+  "status": "private_working_copy_not_published",
+  "public_base_head": "2ecdce912999beabac0b294145a7d204bb3162b1",
+  "canonical_base_commit": "2113d0e7547b018220da38d6adc4f36b5718fcd4",
+  "canonical_frozen_source_commit": null,
+  "files": [
+    {
+      "path": "apps/desktop/src/live-connection-store.ts",
+      "canonical_sha256": "ecaf0f15de0cb02f6eb0c50ccdd84ed8a817a24f83f4b73eaace6c5dabdade37",
+      "export_sha256": "ecaf0f15de0cb02f6eb0c50ccdd84ed8a817a24f83f4b73eaace6c5dabdade37",
+      "bytes": 24375,
+      "previous_public_sha256": "a6e75a64526a2969d39924a325a723a50f6605e2ef006a38bb2d839dfc91a755",
+      "transformation": "identity"
+    },
+    {
+      "path": "apps/desktop/src/live-connection-ipc.ts",
+      "canonical_sha256": "af2ba89cb5efa6f8c08bbfce3aef74a3a4c7a5767add718a6a82350012ba80d9",
+      "export_sha256": "af2ba89cb5efa6f8c08bbfce3aef74a3a4c7a5767add718a6a82350012ba80d9",
+      "bytes": 14978,
+      "previous_public_sha256": "ea55d7a803616e477a107eb7764cc4b23fd3cfc404f722af94195b50c6d0c3e6",
+      "transformation": "identity"
+    }
+  ],
+  "review": {
+    "complete_file_reads": [
+      "apps/desktop/src/live-connection-store.ts",
+      "apps/desktop/src/live-connection-ipc.ts"
+    ],
+    "findings": [
+      "Store uses profile-hashed protected records with separate OpenAI/Gemini slots. Disconnect writes a tombstone rather than silently falling back to a launcher credential; launcher access is explicitly developer-scoped.",
+      "Credential rotation changes revision, aborts probes/inflight work and removes retained local conversations. Late results check revision and stopped state. Conversation state binds owner session, exact turn and per-profile in-flight exclusion.",
+      "Normal quit attempts bounded remote cleanup without claiming success for an abrupt exit or unconfirmed deletion. Stop before Send suppresses the exact pending turn.",
+      "IPC accepts only the current trusted main frame, exact action fields, server-read identity and allowed models. Hosted interpreter/evaluation remains explicitly gated and developer-only; this review does not promote it to ordinary availability.",
+      "Hosted turn cancellation and key rotation are profile-scoped. Account/window changes suppress returned results; provider response bodies and keys are not projected as status.",
+      "These two files replace the older preview versions used by the preceding room-registration test. The new integration run must load room registration and both updated dependencies from the export."
+    ],
+    "rights_scope": "First-party source only. No saved keys, provider sessions, conversations or remote service content copied."
+  },
+  "total_selected_files": 69,
+  "limits": [
+    "Private source proposal only; injected provider fixtures do not prove current provider availability, funding or installed protection.",
+    "Main-process integration, remaining source review, source freeze and signed installed acceptance remain open.",
+    "Shared contracts remain separately scoped; room pilot gates are retained."
+  ]
+}

@@ -2,7 +2,14 @@ export type ActiveDesktopAccount = Readonly<{
   sessionId: string;
   profileId: string;
   accountType: "developer" | "user";
+  baseAccountType?: "developer" | "user";
 }>;
+
+export const sameActiveDesktopAccountSession = (
+  expected: ActiveDesktopAccount,
+  current: ActiveDesktopAccount,
+): boolean => expected.sessionId === current.sessionId &&
+  expected.profileId === current.profileId;
 
 export type DesktopAccountSessionCookie = Readonly<{
   url: string;
@@ -17,6 +24,28 @@ export type DesktopAccountSessionCookie = Readonly<{
 
 const ACCOUNT_SESSION_PATTERN = /^account_session:[A-Za-z0-9-]{8,128}$/u;
 
+/** Resolve only the active renderer cookie through the installed service.
+ * The caller supplies the authenticated loopback transport; no prior account
+ * identity or cached approval can select a session for this read. */
+export const resolveActiveDesktopAccountFromCookie = async (input: {
+  readSessionCookies: () => Promise<readonly { value: string }[]>;
+  readNativeIdentity: (sessionId: string) => Promise<Response>;
+}): Promise<ActiveDesktopAccount> => {
+  const cookies = await input.readSessionCookies();
+  const cookie = cookies.length === 1 ? cookies[0] : null;
+  if (!cookie || !ACCOUNT_SESSION_PATTERN.test(cookie.value)) {
+    throw new Error("mcp_tunnel_active_account_session_required");
+  }
+  const response = await input.readNativeIdentity(cookie.value);
+  if (response.status === 401) {
+    throw new Error("mcp_tunnel_active_account_session_required");
+  }
+  if (!response.ok) throw new Error("native_account_identity_unavailable");
+  const account = parseActiveDesktopAccount(await response.json().catch(() => null));
+  if (!account) throw new Error("native_account_identity_invalid_response");
+  return account;
+};
+
 export const parseActiveDesktopAccount = (
   payload: unknown,
 ): ActiveDesktopAccount | null => {
@@ -29,7 +58,7 @@ export const parseActiveDesktopAccount = (
   }
   const candidate = session as {
     session_id?: unknown;
-    profile?: { profile_id?: unknown } | null;
+    profile?: { profile_id?: unknown; account_type?: unknown } | null;
     status?: unknown;
     account_policy?: { account_type?: unknown } | null;
   };
@@ -47,7 +76,23 @@ export const parseActiveDesktopAccount = (
   ) {
     return null;
   }
-  return Object.freeze({ sessionId, profileId, accountType });
+  return Object.freeze({ sessionId, profileId, accountType,
+    baseAccountType: candidate.profile?.account_type === "developer" ? "developer" : "user" });
+};
+
+/** A status read may treat a confirmed missing session as signed out. A failed
+ * identity lookup is unknown and must not be passed to tunnel revalidation as
+ * a confirmed null account. */
+export const resolveTunnelStatusAccount = async (
+  readAccount: () => Promise<ActiveDesktopAccount>,
+): Promise<ActiveDesktopAccount | null> => {
+  try {
+    return await readAccount();
+  } catch (error) {
+    if (error instanceof Error &&
+        error.message === "mcp_tunnel_active_account_session_required") return null;
+    throw error;
+  }
 };
 
 /**

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,6 +23,11 @@ const fail = (message) => {
 };
 const digest = (algorithm, bytes, encoding) =>
   createHash(algorithm).update(bytes).digest(encoding);
+const fileSha256 = async (file) => {
+  const hash = createHash("sha256");
+  for await (const bytes of createReadStream(file)) hash.update(bytes);
+  return hash.digest("hex");
+};
 
 const packageJson = JSON.parse(
   await readFile(path.join(desktopRoot, "package.json"), "utf8"),
@@ -108,7 +114,25 @@ for (const file of verifiedFiles.filter((entry) => entry.file.endsWith(".exe")))
   }
 }
 
+const installedRoot = path.join(releaseRoot, "win-unpacked");
+const installedExecutableSha256 = await fileSha256(
+  path.join(installedRoot, "CasimirBot.exe"));
+const installedAppAsarSha256 = await fileSha256(
+  path.join(installedRoot, "resources", "app.asar"));
+const installedRuntimeManifestSha256 = await fileSha256(
+  path.join(installedRoot, "resources", "runtime", "runtime-manifest.json"));
+if (installedRuntimeManifestSha256 !== digest("sha256", runtimeManifestBytes, "hex")) {
+  fail("installed runtime manifest does not match the staged release slice");
+}
+const installedPackageSha256 = digest("sha256", JSON.stringify([
+  "casimir.setup_contract_package.v1", installedExecutableSha256,
+  installedAppAsarSha256, installedRuntimeManifestSha256,
+]), "hex");
+
 const releaseManifest = {
+  // Older signed desktop updaters accept only schema v1. The signed
+  // installedPackage extension is still verified by current clients and the
+  // publication gate, so they can update without losing package identity.
   schema: "casimir_desktop_release_manifest/1",
   version: packageJson.version,
   binaryRepository: updateChannel.binaryRepository,
@@ -118,6 +142,12 @@ const releaseManifest = {
   releaseSliceManifestSha256,
   dependencyClosureStatus: runtimeManifest.dependencyClosureStatus,
   publisherName,
+  installedPackage: {
+    executableSha256: installedExecutableSha256,
+    appAsarSha256: installedAppAsarSha256,
+    runtimeManifestSha256: installedRuntimeManifestSha256,
+    packageSha256: installedPackageSha256,
+  },
   files: verifiedFiles,
 };
 const manifestBytes = Buffer.from(`${JSON.stringify(releaseManifest, null, 2)}\n`, "utf8");

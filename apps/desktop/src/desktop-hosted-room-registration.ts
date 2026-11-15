@@ -54,7 +54,7 @@ export function createDesktopHostedRoomConnection(input: {
       if (!ownerWindow) return { ok: false, code: "request_rejected" };
       return configureNativeRoomInterpreter({ origin: input.origin, desktopSecret: input.desktopSecret,
         account, roomId, preparationSessionId, generation,
-        hasCurrentProfileKey: () => Boolean(input.store.keyForProfile(account.profileId)),
+        hasCurrentProfileKey: () => Boolean(input.store.keyForProfile(account.profileId, true)),
         readAccount: readCapturedAccount(ownerWindow),
       });
     },
@@ -63,7 +63,7 @@ export function createDesktopHostedRoomConnection(input: {
       if (!ownerWindow) return { ok: false, code: "request_rejected" };
       return selectNativeHostedRoomInterpreterKey({ origin: input.origin, desktopSecret: input.desktopSecret,
         account, roomId, preparationSessionId, generation,
-        hasCurrentProfileKey: () => Boolean(input.store.keyForProfile(account.profileId)),
+        hasCurrentProfileKey: () => Boolean(input.store.keyForProfile(account.profileId, true)),
         readAccount: readCapturedAccount(ownerWindow),
       });
     },
@@ -75,7 +75,7 @@ export function createDesktopHostedRoomConnection(input: {
       const turn = await runHostedRoomInterpreterCanary({ origin: input.origin,
         desktopSecret: input.desktopSecret, account, roomId, interpreterSessionId, generation,
         requestId, signal,
-        keyForProfile: () => input.store.keyForProfile(account.profileId),
+        keyForProfile: () => input.store.keyForProfile(account.profileId, true),
         readAccount: readCapturedAccount(ownerWindow),
       });
       return projectHostedRoomInterpreterCanaryResult(turn);
@@ -89,7 +89,7 @@ export function createDesktopHostedRoomConnection(input: {
       const turn = await input.runner.run({ origin: input.origin,
         desktopSecret: input.desktopSecret, account, roomId, interpreterSessionId,
         generation, requestId, turnOrdinal, signal,
-        keyForProfile: () => input.store.keyForProfile(account.profileId),
+        keyForProfile: () => input.store.keyForProfile(account.profileId, true),
         readAccount: readCapturedAccount(ownerWindow),
       });
       return projectHostedRoomEvaluationResult(turn);

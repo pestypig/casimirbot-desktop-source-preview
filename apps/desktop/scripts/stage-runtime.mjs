@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { validateReleaseSliceManifest } from "./release-slice-audit-lib.mjs";
 import { resolveCurrentP8qDocumentChain } from "./nhm2-research-document-chain.mjs";
 import { verifySolarRuntimeCandidate, stageSolarRuntimeCandidate } from "./solar-runtime-staging-lib.mjs";
+import { peExecutableContentSha256 } from "./pe-signature-content.mjs";
+import { assertRendererBuildComplete } from "./renderer-build-receipt.mjs";
 import {
   assertNoRequiredCodexRuntimePackage,
   assertProviderNeutralRuntimeTree,
@@ -27,6 +29,10 @@ const minecraftFabricServerLifecycleScript = "scripts/helix-minecraft-start-fabr
 const minecraftHudForegroundScript = "scripts/helix-minecraft-hud-foreground.ps1";
 
 const copies = [
+  ["tools/local-music/worker.py", "tools/local-music/worker.py"],
+  ["tools/local-music/audio.py", "tools/local-music/audio.py"],
+  ["tools/local-music/laptop.py", "tools/local-music/laptop.py"],
+  ["tools/local-music/parent.py", "tools/local-music/parent.py"],
   [minecraftFabricServerLifecycleScript, minecraftFabricServerLifecycleScript],
   [minecraftHudForegroundScript, minecraftHudForegroundScript],
   ["dist/public", "dist/public"],
@@ -76,10 +82,20 @@ for (const relative of [
 // in private previews. Keep its exact script alongside the service's cwd;
 // public releases do not acquire this unbundled-runtime dependency.
 if (process.env.CASIMIR_DESKTOP_RELEASE !== "1") {
+  if (process.env.CASIMIR_PRIVATE_LOCAL_MVP_BUILD === "1") {
+    copies.push(["apps/desktop/dist/companion-child-step-sandbox.mjs",
+      "scripts/companion-child-step-sandbox.mjs"]);
+  }
   copies.push([
     "tools/solar_magnetic_los_diagnostic.py",
     "tools/solar_magnetic_los_diagnostic.py",
   ]);
+  // The private Star Watcher observation route may use the owner's installed
+  // Python/SunPy stack when no frozen solar runtime candidate was supplied.
+  // Keep the scripts required by its capability probe and export together.
+  for (const script of ["hek_movie_export.py", "solar_runtime_check.py"]) {
+    copies.push([`tools/${script}`, `tools/${script}`]);
+  }
 }
 
 const tunnelArtifactManifest = JSON.parse(
@@ -146,7 +162,7 @@ validateReleaseSliceManifest(JSON.parse(
 const desktopLock = JSON.parse(desktopLockBytes.toString("utf8"));
 const lockedRoot = desktopLock.packages?.[""];
 
-for (const dependency of ["astronomy-engine", "electron-updater", "sharp"]) {
+for (const dependency of ["@napi-rs/keyring", "astronomy-engine", "electron-updater", "sharp"]) {
   const declared = desktopPackage.dependencies?.[dependency];
   const locked = lockedRoot?.dependencies?.[dependency];
   const resolved = desktopLock.packages?.[`node_modules/${dependency}`]?.version;
@@ -208,6 +224,10 @@ if (configuredCommit && configuredCommit !== serviceDependencies.sourceCommit) {
   );
 }
 
+if (process.env.CASIMIR_PRIVATE_LOCAL_MVP_BUILD === "1") {
+  await assertRendererBuildComplete(path.join(repoRoot, "dist", "public"));
+}
+
 await mkdir(desktopRoot, { recursive: true });
 assertInsideDesktopRuntime(path.join(runtimeRoot, "sentinel"));
 await rm(runtimeRoot, { recursive: true, force: true });
@@ -223,6 +243,9 @@ for (const [sourceRelative, targetRelative] of copies) {
   await cp(source, target, {
     recursive: true,
     force: true,
+    // Private renderer output may be a verified J: cache junction. Package
+    // its files, not a link back to the build machine's cache path.
+    dereference: sourceRelative === "dist/public",
     filter: (entry) => path.resolve(entry) !== omittedGalaxyMap,
   });
 }
@@ -271,10 +294,19 @@ const runtimeManifest = {
     path: minecraftHudForegroundScript,
     sha256: sha256(await readFile(path.join(repoRoot, minecraftHudForegroundScript))),
   },
+  companionChildSandbox: process.env.CASIMIR_PRIVATE_LOCAL_MVP_BUILD === "1" ? {
+    path: "scripts/companion-child-step-sandbox.mjs",
+    sha256: sha256(await readFile(path.join(desktopRoot, "dist",
+      "companion-child-step-sandbox.mjs"))),
+  } : null,
   allowlist: copies.map(([source]) => source),
   tunnelClient: {
     version: tunnelArtifactManifest.version,
     executableSha256: tunnelArtifactManifest.executableSha256,
+    executableLength: (await stat(path.join(runtimeRoot, "bin", "tunnel-client.exe"))).size,
+    executableContentSha256: peExecutableContentSha256(
+      await readFile(path.join(runtimeRoot, "bin", "tunnel-client.exe")),
+    ),
     license: tunnelArtifactManifest.license,
   },
   servicePackaging: "app_asar_bundled_service",

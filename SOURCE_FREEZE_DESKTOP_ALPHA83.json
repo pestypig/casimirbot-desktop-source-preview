@@ -1,0 +1,1701 @@
+{
+  "schema": "casimirbot.selected_source_freeze.v1",
+  "observed_at": "2026-11-15T09:13:46.093611+00:00",
+  "canonical_source_commit": "7e5414c4b2eaac794f8cb0a46bfa53570631c68a",
+  "release_tag": "desktop-v0.1.0-alpha.83",
+  "public_base_head": "2ecdce912999beabac0b294145a7d204bb3162b1",
+  "selected_files": 187,
+  "files": [
+    {
+      "path": "apps/desktop/electron-builder.config.cjs",
+      "canonical_sha256": "a314a1b97c23c21d24a2e8704c003d11243891f94f4a0e3e66e7e7a4d3ef6d57",
+      "export_sha256": "635c91feaaa967954d8bd4f32bc9b92e9ba6dff7fa3d7f262c68cf2008d13cbe",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PACKAGING_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/environment-packages/system-clock/entry.ts",
+      "canonical_sha256": "3490b05876c3abb2450bf3a25e166ccb6e2857dfe7eac75fb7f2587ab14782f1",
+      "export_sha256": "1fb55602644f57a5c51d73e763d7dbfe81a0d6e15034789fa1d81c56d3dfd049",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/native/EnvironmentClockBridge.cs",
+      "canonical_sha256": "5ee9239437ab96e444fc860801eae9e0e4bb2253c9d7d30191c358d978c80592",
+      "export_sha256": "fbc7ac4fe50eda08316bd66fbfd602b93f417ab3268cbbbd945cd7931678f05b",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/native/EnvironmentClockIsolationLease.cs",
+      "canonical_sha256": "0f5570ea81e2e05dc242ce5ca8a816c066a76877d0e574ba974dead16207273e",
+      "export_sha256": "c58d9151c028b9a503038ed739e2b43afbc794acdff712cdf68d75d36cf1b1f4",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/native/EnvironmentClockJob.cs",
+      "canonical_sha256": "2441d98b26ed7ddac150103107d5f21066629a37657225826752e7e78c22d937",
+      "export_sha256": "256d0ff7f97fdcad57c7b359c482908fa0f9261a48fe8a74217c50ebe1ea8488",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/native/EnvironmentClockPreparedBridge.cs",
+      "canonical_sha256": "5c97627b78295a55c43a1e32ba4abc449053ff4b95b111a33e734dbfc17b862a",
+      "export_sha256": "cfba416a822fe393dedfb3ec5c078a4fdbf64680d60c1996898b5dfee1c01f2a",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/audit-release-slice.mjs",
+      "canonical_sha256": "545133d91fe5bfdfd8b4fdfad5a0929ab54515328e00e87881f859b0bad32129",
+      "export_sha256": "545133d91fe5bfdfd8b4fdfad5a0929ab54515328e00e87881f859b0bad32129",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/build-host.mjs",
+      "canonical_sha256": "65b8e3bb294c2a6ade8e58918c2dfd3be54317daff4cda71ee042e8f3f09f7c2",
+      "export_sha256": "daabd078c9e94a3fb51f9cfb00d25b5554f130b52edb2330b5fbe48a2d5029a7",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PACKAGING_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/casimir-gate-receipt-lib.mjs",
+      "canonical_sha256": "51bc109d63ff2940d993053c250ddbbfe7620711de21c296a740856747b248c6",
+      "export_sha256": "51bc109d63ff2940d993053c250ddbbfe7620711de21c296a740856747b248c6",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/check-build-retention.mjs",
+      "canonical_sha256": "107f9fcfd208e21cdb31547b218a4d8023c1ca73f8e2002d3eb9fce0556c9423",
+      "export_sha256": "107f9fcfd208e21cdb31547b218a4d8023c1ca73f8e2002d3eb9fce0556c9423",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_R383_RELEASE_HELPERS.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/create-site-release-metadata.mjs",
+      "canonical_sha256": "c362a13d5982a44f57a0d47a8f4fbdfa69bc7a13e7b081aca3be471b81a47cb2",
+      "export_sha256": "096bcad20b78fa8d9a537f99e8922e237fdb52f5df5f7801b407bc60710f0eb9",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/desktop-release-manifest.mjs",
+      "canonical_sha256": "1de59557f5ac370df65d05f21ba13c96716f9abf20ab2b9bc2dce84216911ba1",
+      "export_sha256": "1de59557f5ac370df65d05f21ba13c96716f9abf20ab2b9bc2dce84216911ba1",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/desktop-update-channel.cjs",
+      "canonical_sha256": "c60bbaeaaf8d10daf718f6c296ea14a31ef1d848786304e52d004ada38e0b65d",
+      "export_sha256": "c60bbaeaaf8d10daf718f6c296ea14a31ef1d848786304e52d004ada38e0b65d",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/nhm2-research-document-chain.mjs",
+      "canonical_sha256": "3ffa27e9c9e4c9e465773973121d12794bb597e2321ee73dcaab6ffed57cb0c1",
+      "export_sha256": "3ffa27e9c9e4c9e465773973121d12794bb597e2321ee73dcaab6ffed57cb0c1",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/p1-public-release-config.mjs",
+      "canonical_sha256": "76146b15f46c57cc4682f36070c00b48fd9f258e559400aa79e4c1ddddf5731d",
+      "export_sha256": "76146b15f46c57cc4682f36070c00b48fd9f258e559400aa79e4c1ddddf5731d",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_AUXILIARY_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/pe-signature-content.mjs",
+      "canonical_sha256": "e6e136fc8cefeba77cbd8b4eeae86659852c4b9abb453ac2bea8a15b4405ad06",
+      "export_sha256": "e6e136fc8cefeba77cbd8b4eeae86659852c4b9abb453ac2bea8a15b4405ad06",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PACKAGING_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/prepare-brand-assets.mjs",
+      "canonical_sha256": "ef56ff8a094a9dc4ca34b6e2f8f8b83abdd8e84ece1a3cfc1e0af0540f1ebb4c",
+      "export_sha256": "ba4631e22b0aa7a75b0ccea7e8b0200a6ec00dea48c296afa6db6c69eca86acc",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/prepare-brand-assets.test.mjs",
+      "canonical_sha256": "cc9451b4f6aa0a88aac98a97da1a18b951e1dad1421a2581264745ad9d0363d5",
+      "export_sha256": "cc9451b4f6aa0a88aac98a97da1a18b951e1dad1421a2581264745ad9d0363d5",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/prepare-tunnel-client.ps1",
+      "canonical_sha256": "7e1d54d9af59c0a9c7bbc0eb6f403504b4c0cae3542e20647c8a23627812ae1a",
+      "export_sha256": "7e1d54d9af59c0a9c7bbc0eb6f403504b4c0cae3542e20647c8a23627812ae1a",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/private-dev-channel.mjs",
+      "canonical_sha256": "13a0c8f1e8a179837de5eb5824b7e29e74eb5c6f5610ea8bb4a00466812cf0d4",
+      "export_sha256": "13a0c8f1e8a179837de5eb5824b7e29e74eb5c6f5610ea8bb4a00466812cf0d4",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PRIVATE_CHANNEL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/private-dev-channel.test.mjs",
+      "canonical_sha256": "4ba69d9d317f76d084445e6a9578b3aa8809f3b7bf53735932ee7332291dba02",
+      "export_sha256": "4ba69d9d317f76d084445e6a9578b3aa8809f3b7bf53735932ee7332291dba02",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PRIVATE_CHANNEL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/private-dev-package.ps1",
+      "canonical_sha256": "3ed0005cb4b5f2c81371272aa3107a2da18fd912e9fb3a54aead812099e199d8",
+      "export_sha256": "3ed0005cb4b5f2c81371272aa3107a2da18fd912e9fb3a54aead812099e199d8",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_R383_RELEASE_HELPERS.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/provider-neutral-runtime-guard-lib.mjs",
+      "canonical_sha256": "2543a824149c931288a76a8c2c4eb69383e8ee05f1a7f921e0c67ca23acf7794",
+      "export_sha256": "2543a824149c931288a76a8c2c4eb69383e8ee05f1a7f921e0c67ca23acf7794",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/release-preflight.mjs",
+      "canonical_sha256": "e66968049fd0da103008fa2f585d42c34d1eaa002276c4760e2341b7ffe31012",
+      "export_sha256": "dc70aa0507335572cce81c3d0691d6dbde23263ece88ce986652eb96f5323ad2",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_R383_RELEASE_HELPERS.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/release-signing-config.cjs",
+      "canonical_sha256": "76f528ddee89d8bd4b43eeb7db574f6f7cc164f9deb229f1da89528aef1d22c4",
+      "export_sha256": "76f528ddee89d8bd4b43eeb7db574f6f7cc164f9deb229f1da89528aef1d22c4",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/release-slice-audit-lib.mjs",
+      "canonical_sha256": "afa32cc5312e0ba7a9d005b56775c9b7ba647e35937af91366ba00ddc57fdd8f",
+      "export_sha256": "afa32cc5312e0ba7a9d005b56775c9b7ba647e35937af91366ba00ddc57fdd8f",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/renderer-build-receipt.mjs",
+      "canonical_sha256": "ef167dfe8fd857a5abe5bab1cf6311f4686a86a9aaa3698274c460ea164f1de2",
+      "export_sha256": "ef167dfe8fd857a5abe5bab1cf6311f4686a86a9aaa3698274c460ea164f1de2",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_AUXILIARY_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/site-release-metadata-lib.mjs",
+      "canonical_sha256": "e6570ad2d07437823ba597a8edf8f33dae217afeafc07f67a8bb8546a8263451",
+      "export_sha256": "737fb0c04a0e4c6ec0057fab79f5d00e1027279c3114e8026d7a681c00b22cff",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_R383_RELEASE_HELPERS.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/smoke-agent-onboarding.mjs",
+      "canonical_sha256": "959ab47ade1762dd53595d2710c774a7d6a58e1df9fdface3fafd433a28f4147",
+      "export_sha256": "959ab47ade1762dd53595d2710c774a7d6a58e1df9fdface3fafd433a28f4147",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/smoke-packaged-launch.ps1",
+      "canonical_sha256": "c122a725d821a8be5c1d8972ce45a4462ecc64649098099d48feeb373e04c187",
+      "export_sha256": "c122a725d821a8be5c1d8972ce45a4462ecc64649098099d48feeb373e04c187",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PACKAGING_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/smoke-service-boundary.mjs",
+      "canonical_sha256": "40bc71e26bb66f544cb89e78beac17ff936e4271b945bfd430fe0d88c52e7688",
+      "export_sha256": "40bc71e26bb66f544cb89e78beac17ff936e4271b945bfd430fe0d88c52e7688",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/solar-runtime-release-guard.cjs",
+      "canonical_sha256": "5c567c29c05897309fe025a26a481ce6b037ae69beba6d01b80c3226fefa331d",
+      "export_sha256": "5c567c29c05897309fe025a26a481ce6b037ae69beba6d01b80c3226fefa331d",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/solar-runtime-staging-lib.mjs",
+      "canonical_sha256": "7fe587c971fd7784251db37c6f45b2590e1e388c70a0d6d6a16b102758ac9a52",
+      "export_sha256": "7fe587c971fd7784251db37c6f45b2590e1e388c70a0d6d6a16b102758ac9a52",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/stage-runtime.mjs",
+      "canonical_sha256": "61968571bc220afa3c5d3a38a1d7da4167a6b9885409b7a631dfa803bcc0db79",
+      "export_sha256": "fdf5c9d62152c06640d154a1c81fb55b543d341872068669dacc3379564e3342",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PACKAGING_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/verify-authenticode.ps1",
+      "canonical_sha256": "a272ee68b7c2285cc2fda5715dc02e5993c070c966d7ce3acb869a75402d9856",
+      "export_sha256": "a272ee68b7c2285cc2fda5715dc02e5993c070c966d7ce3acb869a75402d9856",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/verify-binary-release-target.mjs",
+      "canonical_sha256": "4332d982ad5dc44b8ee3e0e080f25e3b4792eceae7332d1228cb472c2d29f53b",
+      "export_sha256": "4332d982ad5dc44b8ee3e0e080f25e3b4792eceae7332d1228cb472c2d29f53b",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/verify-casimir-gate.mjs",
+      "canonical_sha256": "0d3efb76e7db6e224d9ffb2086eac19e3921a4d22716030d64620a16496a9d23",
+      "export_sha256": "0d3efb76e7db6e224d9ffb2086eac19e3921a4d22716030d64620a16496a9d23",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/verify-publish-bundle.mjs",
+      "canonical_sha256": "d12d067513516d5193bd69a8a0b588f35a05483cc4efa4d4df9bb3ca6ca934f8",
+      "export_sha256": "d12d067513516d5193bd69a8a0b588f35a05483cc4efa4d4df9bb3ca6ca934f8",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_R383_RELEASE_HELPERS.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/verify-release-artifacts.mjs",
+      "canonical_sha256": "1635b8a2a0eb5c704dbc103cc794c90e9a4f891e5295a92512860e1045c5dcfa",
+      "export_sha256": "5b6ebec2265892e3d4e85270b6c1da334592015bfa98cf50e4b7d563937df691",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_R383_RELEASE_HELPERS.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/scripts/verify-runtime-tree.mjs",
+      "canonical_sha256": "853828f88fbbf44b51e742eacbe0316353718584463432ce49cc49f9d40f6287",
+      "export_sha256": "4b2e2cbea9412c8e690b6e5f2a5ff4475921058ade7f32cb095ccab096d65f9e",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PACKAGING_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/active-account-session.ts",
+      "canonical_sha256": "74d52c5076efd043d0a5a85dbd227d856954a66d1a4f32e7c4fdbc3e1f0d5e3c",
+      "export_sha256": "74d52c5076efd043d0a5a85dbd227d856954a66d1a4f32e7c4fdbc3e1f0d5e3c",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_STORAGE_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/auth0-account-link.ts",
+      "canonical_sha256": "efdac94f0bb67517d2fccf728a4f2721e1ad8eec0f3ad8b5d0dc714e3ca27e48",
+      "export_sha256": "5aa6f25d451b210a27ccf2aad0c8d701ec68cae5a1e9062fad6a9279333c8832",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ACCOUNT_FRIENDS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/auth0-authorization-purpose.ts",
+      "canonical_sha256": "8298c9a3b46df74d91c114f93b010974b247d236875956a9113fba0ac3c0d680",
+      "export_sha256": "8298c9a3b46df74d91c114f93b010974b247d236875956a9113fba0ac3c0d680",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_BROKER_FRIENDS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/auth0-loopback-callback.ts",
+      "canonical_sha256": "138cf66d436e50b005a70fecdc103878d67936e0418fbaad83df68c1835ca9ba",
+      "export_sha256": "138cf66d436e50b005a70fecdc103878d67936e0418fbaad83df68c1835ca9ba",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/auth0-public-release-config.ts",
+      "canonical_sha256": "4a8a51d0fa878d6a18c0252ff007123426a837a860574ba59fdf480ce5ede6cd",
+      "export_sha256": "4a8a51d0fa878d6a18c0252ff007123426a837a860574ba59fdf480ce5ede6cd",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_CONNECTION_APPROVAL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/capped-membership-live-owner-watch.ts",
+      "canonical_sha256": "afa59979207854f70614f4cbbd858f5e0725264ced4ac8b6431ea1c4c63d3036",
+      "export_sha256": "afa59979207854f70614f4cbbd858f5e0725264ced4ac8b6431ea1c4c63d3036",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_VOICE_STREAM_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/channels.ts",
+      "canonical_sha256": "ee0930bed110656ad0cd3a9941218b3f7594c4766c972eeab7267eea91e3e225",
+      "export_sha256": "3aee3805813522d5db9006a6fe461e69bb37bf45de705e20b0b83097d3286d99",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ACCOUNT_FRIENDS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/civilization-maps-browser-key-store.ts",
+      "canonical_sha256": "d1131aed13fac140289a8288bad5157bc3e88361733f3376246c0f8385f6bbc2",
+      "export_sha256": "d1131aed13fac140289a8288bad5157bc3e88361733f3376246c0f8385f6bbc2",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ACCESS_STORAGE_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/civilization-routes-key-store.ts",
+      "canonical_sha256": "0e57fae3e5b977f91f6a5e905a5d96c45e0103660d79385e19780207c56eb7ef",
+      "export_sha256": "75b95022b955ece4023d42c2c0d592ae33628ab14d9014d5dd3eed515db1f163",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/codex-conversation-reader.ts",
+      "canonical_sha256": "c94ef3729c74e4e32badc7013548387bbe77bd087b2dc50a1ae86df3b5a26d29",
+      "export_sha256": "17e5a8401e31be0d4b1d7278ea2f2748cf7fd615dfdfc5c8e03adea179e968fc",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_CHAT_ACCESS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/codex-mirror-diagnostic-journal.ts",
+      "canonical_sha256": "a5f5dacc9967dc7b5ab45d8ecd3d90c50fc09697a2a08ab8bc5a442b4d9e9c62",
+      "export_sha256": "8790af690bee02a0ce02ed0e7d491f25f2fc8cab77ccf952160b0ce5b3bb9c4e",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/codex-plugin.ts",
+      "canonical_sha256": "3727fcf9d25f8952ced52a287f8d44bdf860bbb81a5a103d242c894468616aa3",
+      "export_sha256": "cf04ef57a1143f503516d21c105fe5f2909c3e03509715445b11ec81b7f2e01b",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/codex-stream-read-grants.ts",
+      "canonical_sha256": "cbaf8503441aae3f60513fbc7600765048613dae7f51ac4471b00f03ea1b5c4f",
+      "export_sha256": "cbaf8503441aae3f60513fbc7600765048613dae7f51ac4471b00f03ea1b5c4f",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_CHAT_ACCESS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/desktop-hosted-room-registration.ts",
+      "canonical_sha256": "9c3674bca8540b3d7d33f0b84b08564efa2792ffcee38eafaf14fee2b5999f02",
+      "export_sha256": "9c3674bca8540b3d7d33f0b84b08564efa2792ffcee38eafaf14fee2b5999f02",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_CHAT_ACCESS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/desktop-profile.ts",
+      "canonical_sha256": "a8faa614ad4995f26de33b7e9cc1f5c0836e3196955cfde6639ed6af187a9c8f",
+      "export_sha256": "cf1ccc1ff3e3e3c7337f626bba1f7d0daa884b320a35d757ab319b44710868a6",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/desktop-quit-coordinator.ts",
+      "canonical_sha256": "9eada288e7090040aa463f2886dd8be5879b9e4dee026a07e6b76c35841b84db",
+      "export_sha256": "d732157f1419dd825b3e415be22d173d2469b97501e76383b5c960dcf6a35f56",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/desktop-service-startup-journal.ts",
+      "canonical_sha256": "6b75afb28500c78778f26d53c2f48277af99df6916ac1a584828022abd83eb1c",
+      "export_sha256": "6b75afb28500c78778f26d53c2f48277af99df6916ac1a584828022abd83eb1c",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_LOCAL_FEATURES_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/desktop-update-manifest.ts",
+      "canonical_sha256": "9ebe60ada99373df7d6dd9bbff370b4218cb9f5d0b6011f2e6f1811b4b947572",
+      "export_sha256": "0094a08b5d39c7d2081103e89e592443cb3d864e31899be4bc7a9d9c9e28fe35",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PACKAGING_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/desktop-update-profile-handoff.ts",
+      "canonical_sha256": "c79dde749507a9961e4f30e1daefe3ed4c4448ae30e93140c31eea2afb778551",
+      "export_sha256": "0d5f7ae1bbaa2e45271b1d196386e99141833e0fef512d94ff18b4b46e32b4d0",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_CHAT_ACCESS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/device-identity.ts",
+      "canonical_sha256": "a3a25eac63a34612e9bbe08991c4b05158d92f75d6ee312ec8fcb0a970bf831a",
+      "export_sha256": "a3a25eac63a34612e9bbe08991c4b05158d92f75d6ee312ec8fcb0a970bf831a",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_CHAT_ACCESS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/discord-isolated-transcription-admission.ts",
+      "canonical_sha256": "f252d310959759e62486f5887d175dfd978546755467b61ee4f28bdc9433f011",
+      "export_sha256": "f252d310959759e62486f5887d175dfd978546755467b61ee4f28bdc9433f011",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_VOICE_STREAM_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/discord-isolated-transcription-native-handler.ts",
+      "canonical_sha256": "d4a2072dd905b6eca1f5d3a1c8f72e02295eb1328b8e9e0e0b2debabc0021bd1",
+      "export_sha256": "d4a2072dd905b6eca1f5d3a1c8f72e02295eb1328b8e9e0e0b2debabc0021bd1",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_VOICE_STREAM_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/discord-isolated-transcription-provider.ts",
+      "canonical_sha256": "91fc668d034095b62fc833ec0ea4ac05db1a4fb21bc21fc0daa3e3db224c6d45",
+      "export_sha256": "91fc668d034095b62fc833ec0ea4ac05db1a4fb21bc21fc0daa3e3db224c6d45",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_VOICE_STREAM_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/discord-personal-stream-client.ts",
+      "canonical_sha256": "6e2f3beac01c805bfc5bcab974c62792241fefa52cf9b1db6ed8d79b2035792c",
+      "export_sha256": "6e2f3beac01c805bfc5bcab974c62792241fefa52cf9b1db6ed8d79b2035792c",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_VOICE_STREAM_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-action-timing-journal.ts",
+      "canonical_sha256": "d31d48edc47595eef73bfe3efe5688a33377d00e2fd4d72dfe15a76963ed7499",
+      "export_sha256": "d31d48edc47595eef73bfe3efe5688a33377d00e2fd4d72dfe15a76963ed7499",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_LOCAL_FEATURES_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-clock-native-runner.ts",
+      "canonical_sha256": "a10b2a4143b48523a5e2bc94bea543f76a22670edbf733b1ce4a3cdc4fad6054",
+      "export_sha256": "865ff9d772afd940091acd441e006b03ac09e230056bd68fa657a943c324ebeb",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-clock-native-staging.ts",
+      "canonical_sha256": "350cef5b1c7cd08d27028688a58085e5d5f7039a60fbe7c7ef4fdae54c6909b0",
+      "export_sha256": "f343ecfbdf4230bfc641091e9183a187bc39540fe3617ba4bdad5a56685d951b",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-clock-observation-journal.ts",
+      "canonical_sha256": "3ac598bd562704cc1751712b74248647eb3fff87d6366ef74c3507e3cad4a5a5",
+      "export_sha256": "00a472ff11a4a2573c6d923c826340463533ac8a495a2af34cd5f29f0a95c0c7",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-clock-prepared-runner.ts",
+      "canonical_sha256": "ad8e084188b1ae262461184cc7bfa6288b97881d53ef25c5f5cd60380609aec2",
+      "export_sha256": "8d5da4610d3e370e37ea1cc7f7877a54221d870b1ff9b4da51c455134d09136f",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-clock-supervisor.ts",
+      "canonical_sha256": "235433dd09b0aca9df3d1ca786f93722d992ad13537fbc8092eb2fed91102e8a",
+      "export_sha256": "9fc98ed1adb735395b4602d3fa1c27a7bffc4d0c042929bd9264eeb0d2f9b00c",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-mission-foreground.ts",
+      "canonical_sha256": "ea8ad57dcb2b7d2f7c1abfdc8a1cfa106ff925cfeea2c22952516b5873ecc5e9",
+      "export_sha256": "e734f49b07517ff3e324b663dbb3129decacb62314d0de0cffde1b7572ae9bec",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-mission-hud-preload.ts",
+      "canonical_sha256": "e3996931eaf6de652e72b9c858e1313cebee8d7b869b1f5758e3d5b2dbf88fd8",
+      "export_sha256": "042b6236162ad697be465eef90a15b74a8332bf79356a964f8cb26128cb91ff8",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-mission-hud-renderer.ts",
+      "canonical_sha256": "42b4abccfb81077a781328d570c79b514197102988fc0c6ac94e6a7ba7aeb55c",
+      "export_sha256": "501c5afc9fdfcab221e11a87b8fd54481f0f45475b8cc4eae79773e76061591a",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-mission-hud.ts",
+      "canonical_sha256": "26d7c439631cdedde113080761da7ea1babc46c6f47d6f1c4cc2280995ea9960",
+      "export_sha256": "17509e8922c5d69f5289bd53628a33a43594fd96dbc7e016a33209c99350951e",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-mission-owner-feed.ts",
+      "canonical_sha256": "bf48b38259071a4c2aa55bb533536ca4b0020b172a44f284a8eaf1db093ece18",
+      "export_sha256": "41a7c6f2dab0de32f6afdcbaac14c06a6fe3ad82124014b97113d38d452986bb",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-mission-player-status.ts",
+      "canonical_sha256": "fe4968c579d83f9f9a1604e2a34aa54207893914431b4d5a329f58099de33db1",
+      "export_sha256": "cd7d7eee5b86e6318dcd84da6ee0912620a79527bc82f51ebfac48d95e03796b",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-package-archive.ts",
+      "canonical_sha256": "c70a5812ec0fd1bbac7c175e5eade5e2597100f3478c2a5cfaabf758b7171319",
+      "export_sha256": "1d49ef6df38eaaca5e61cd6c9370618d3ff95134623ec55af628a7d4ae015fa7",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-package-installation.ts",
+      "canonical_sha256": "09a3c57c39dade65094eee7fa642019121fa91e5a1364928cb9a4dc06f584e69",
+      "export_sha256": "09a3c57c39dade65094eee7fa642019121fa91e5a1364928cb9a4dc06f584e69",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ENVIRONMENT_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-private-access.ts",
+      "canonical_sha256": "050bae78cfa4e10d54adb6b1e699b5bf9e9a004f7e92ec19d3a6d7c78c67c72a",
+      "export_sha256": "d1aa5511786be5d01f71f21781b89630b97593b5e292f0eea09ff1e1582d8b3c",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-private-app.ts",
+      "canonical_sha256": "17092799ee7fe29e670612ab38acd8d4ce1c766ce69bcc7896f0514b06685045",
+      "export_sha256": "53e62c29e2160b33fe061fe29168423fd62c506e81a20db26ebef2d3880442a8",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-private-clock-broker.ts",
+      "canonical_sha256": "95f5ec022e82a52a41644f12828659bc01319728c92dfa6acddb6ca04836d817",
+      "export_sha256": "427d50ef3bde3382e7952fed7600dde776c3fa65826665944ba45dabb895683d",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-private-clock-host.ts",
+      "canonical_sha256": "c577dc439e8a3a49bc274a1587aea57d2a73d7a40e7207410ac11bea0579a125",
+      "export_sha256": "c577dc439e8a3a49bc274a1587aea57d2a73d7a40e7207410ac11bea0579a125",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ENVIRONMENT_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-private-clock-ipc.ts",
+      "canonical_sha256": "2fb1e6592c98d5a4497496ab044441a1ee08a37fb798f6b07208d36d524df7e9",
+      "export_sha256": "75d057405ced38245f901b8adc659d921ea1bc7efd0ef070cd30bc07c178b771",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-private-clock-permission.ts",
+      "canonical_sha256": "aa924444f598fdbbb85398fc77b3c9f658a8701fbf2f4ce0bba696fad830f05d",
+      "export_sha256": "aa924444f598fdbbb85398fc77b3c9f658a8701fbf2f4ce0bba696fad830f05d",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ENVIRONMENT_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-private-desktop-owner.ts",
+      "canonical_sha256": "cb72afd932841ef1715dcdcd8faf5c51b3f01505348aedc22347a63e804bcfcb",
+      "export_sha256": "29b31fd752fbdd5f51e13463718344dd37fcddfdd43b76c6eea4c3a41d881815",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-private-install.ts",
+      "canonical_sha256": "59b4e75d2539bbc6744e0e5a8760f1d13f9b9d62913acd3f764122397dd0cc14",
+      "export_sha256": "59b4e75d2539bbc6744e0e5a8760f1d13f9b9d62913acd3f764122397dd0cc14",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ENVIRONMENT_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-private-lifecycle.ts",
+      "canonical_sha256": "ae83063c6905a621dbb3f5378375c12cb187c016d04c073339001df74be7b28a",
+      "export_sha256": "4d9c174ae75e3246c066b0ffe25c25ceb5b19eefca3999a6562ad495a4fdd1af",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-private-removal-ipc.ts",
+      "canonical_sha256": "f8d4f3283afc50fc9d4fa9d72d21b395fb1e84769c99fd86b4785db89e33027d",
+      "export_sha256": "aeadca017e4597789f1bac9f5946aa7f5c8f4ff4d6233fecf9ff2551e17807fe",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-private-removal.ts",
+      "canonical_sha256": "498f029b19a1cc6becbf0f96f00c957878a283f1bda3395ef2e92a392b3b2576",
+      "export_sha256": "4bc0c2fdc4062d12bdebd82d05f91efb8d6799d7c64a5196ab987cdbff2aa43b",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-private-revocation.ts",
+      "canonical_sha256": "53c0129408408111b463015cd43d55fd785e5c682cc8e302de3ef4e1e3f7c9c2",
+      "export_sha256": "e4e39a9fac8302c2478879aa12e5c4b325254ce3fd6af89789e3dfd7888f7f5e",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-private-runtime-access.ts",
+      "canonical_sha256": "c017dcee0ae82f8c458128254b6c052faeced0bf472a5d99e51331b81971877d",
+      "export_sha256": "918278d50f6677c16a8da79259dc5b1cf95dcdca63bfcf49695f9561e67c4850",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/environment-private-runtime-artifacts.ts",
+      "canonical_sha256": "9d7a4ae0cf88426cc4fbd0be1b15849a61611aa238c0cb76cd61e1bc4615a156",
+      "export_sha256": "9d7a4ae0cf88426cc4fbd0be1b15849a61611aa238c0cb76cd61e1bc4615a156",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ENVIRONMENT_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/friend-publisher-timing.ts",
+      "canonical_sha256": "b6416a7dd6dec912da9cac78a717043cc3859c7f16babaff38026c96941111da",
+      "export_sha256": "b6416a7dd6dec912da9cac78a717043cc3859c7f16babaff38026c96941111da",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_BROKER_FRIENDS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/friends-parties-coordination-broker.ts",
+      "canonical_sha256": "0a57205cd0e72e832271e7e6db15f2917ec085b33216409a92a441a1d3fcab36",
+      "export_sha256": "0a57205cd0e72e832271e7e6db15f2917ec085b33216409a92a441a1d3fcab36",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ACCOUNT_FRIENDS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/friends-parties-session-storage.ts",
+      "canonical_sha256": "27ee59d28bccdbd5cf708a939f789729070ea238a5041adb8602918a243431d9",
+      "export_sha256": "27ee59d28bccdbd5cf708a939f789729070ea238a5041adb8602918a243431d9",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_BROKER_FRIENDS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/gemini-public-context-probe.ts",
+      "canonical_sha256": "796cfa12289c7119b7ced1de3a58492e855030c631034e15f672303e9561683f",
+      "export_sha256": "4df309857f4c119972a8d77027908d575eba44a91246101ff3c11d9bf480e2ce",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/helix-ask-diagnostic-journal.ts",
+      "canonical_sha256": "eaf0e4c27a6539df4c6818b4d538abbb3fddff8815fd2b5aa0d922edd5e7f7ae",
+      "export_sha256": "09170b438cbe78d1dbbba7e5bdd5f0436321a6d70307b9b97b6a1b7676e0e458",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/hosted-room-interpreter-canary.ts",
+      "canonical_sha256": "42112c4bda8b9041e7f0e8035435e6c071c30bdd30b6619d83e5fee81c6053bd",
+      "export_sha256": "768916e550c75e690b484332b1facfe1e5d45776169ebc81c6bc32f0ca11ce39",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/hosted-room-interpreter-evaluation-runner.ts",
+      "canonical_sha256": "df9ae1f925c9abb1a362fde820ff72d88850291378d7a51852ac7fd99c416980",
+      "export_sha256": "a6e5d879101dfc543d89c4810e7c8340af03fec7a1073ca122fdde4a5f6d128a",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/live-connection-ipc.ts",
+      "canonical_sha256": "af2ba89cb5efa6f8c08bbfce3aef74a3a4c7a5767add718a6a82350012ba80d9",
+      "export_sha256": "af2ba89cb5efa6f8c08bbfce3aef74a3a4c7a5767add718a6a82350012ba80d9",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_LIVE_CONNECTION_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/live-connection-store.ts",
+      "canonical_sha256": "ecaf0f15de0cb02f6eb0c50ccdd84ed8a817a24f83f4b73eaace6c5dabdade37",
+      "export_sha256": "ecaf0f15de0cb02f6eb0c50ccdd84ed8a817a24f83f4b73eaace6c5dabdade37",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_LIVE_CONNECTION_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/local-developer-access-controller.ts",
+      "canonical_sha256": "51328b41576e419a305d661fc4777709da6f6eab9d7919e095d5b9227fdea261",
+      "export_sha256": "51328b41576e419a305d661fc4777709da6f6eab9d7919e095d5b9227fdea261",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ACCESS_STORAGE_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/local-developer-access.ts",
+      "canonical_sha256": "04a6db68d318fad78ba34e7888812db5e5f6f4492c95e7eae140db995f37b1c6",
+      "export_sha256": "04a6db68d318fad78ba34e7888812db5e5f6f4492c95e7eae140db995f37b1c6",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ACCESS_STORAGE_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/local-developer-usb-files.ts",
+      "canonical_sha256": "87756aeb54575267b28de9e868b21078a13d83acf904829b9dd901c426028492",
+      "export_sha256": "87756aeb54575267b28de9e868b21078a13d83acf904829b9dd901c426028492",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ACCESS_STORAGE_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/local-music/broker.ts",
+      "canonical_sha256": "ec24d0482b5cb09f2c2242b1c4dc2fb084428c65d88ef21cd436861d5c50c79e",
+      "export_sha256": "ec24d0482b5cb09f2c2242b1c4dc2fb084428c65d88ef21cd436861d5c50c79e",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_LOCAL_FEATURES_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/local-music/desktop.ts",
+      "canonical_sha256": "dc644cde5e14f189c392da46427f5c2f4ad1b96566c868d131c71d1fb9642fd4",
+      "export_sha256": "dc644cde5e14f189c392da46427f5c2f4ad1b96566c868d131c71d1fb9642fd4",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_LOCAL_FEATURES_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/local-music/process.ts",
+      "canonical_sha256": "d99e882fa72ad8101d774026f55a3e8c777d14dcf7707a1318219386ab356234",
+      "export_sha256": "d99e882fa72ad8101d774026f55a3e8c777d14dcf7707a1318219386ab356234",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_LOCAL_FEATURES_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/local-music/runtime.ts",
+      "canonical_sha256": "01d07af8498a88617501cb5215ff5adb5dfb5548a9638de5c7351c1ca65d30aa",
+      "export_sha256": "01d07af8498a88617501cb5215ff5adb5dfb5548a9638de5c7351c1ca65d30aa",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_LOCAL_FEATURES_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/local-music/service.ts",
+      "canonical_sha256": "54110b689b7371aed7d7d79122a20372f468e86084f540d21ed9e8d108ab94c0",
+      "export_sha256": "54110b689b7371aed7d7d79122a20372f468e86084f540d21ed9e8d108ab94c0",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_LOCAL_FEATURES_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/local-music/wav.ts",
+      "canonical_sha256": "4fea7ed6321d30bed8b5427a1aaa5b716384886150a9f741d12e7ea3e09dc2ef",
+      "export_sha256": "4fea7ed6321d30bed8b5427a1aaa5b716384886150a9f741d12e7ea3e09dc2ef",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_LOCAL_FEATURES_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/loopback-origin.ts",
+      "canonical_sha256": "6f9c1546060a4553c4a3fd37ca35801b07572720607f42fc44e3dfddffec641c",
+      "export_sha256": "4d6faccf9aa7bdccd57fdde5e728bfe431648107f647667e0a4779b14fe701f6",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/main.ts",
+      "canonical_sha256": "9da3f5632d0802f65f97698ccf944d4805584ac9f4871fc0681c0acfc3bf6bc0",
+      "export_sha256": "925d3ca37779f15d417f9ac2226203099a2da08e311754a11a576f394ab4aa50",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_MAIN_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/managed-agent-client.ts",
+      "canonical_sha256": "aba66bf2d021d71d6f0c2418d7d9a739c3e1cea5973fc6b828a5ac2d0059416d",
+      "export_sha256": "b25163f459d4e607e18f5b5db8d22796d5efb1f4bbf359f567e27a043469247f",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/managed-agent-conversation.ts",
+      "canonical_sha256": "a5da61d3a336df0e4f793dc04c6bd444e1278a954ddef42efebc876fc1552c90",
+      "export_sha256": "a5da61d3a336df0e4f793dc04c6bd444e1278a954ddef42efebc876fc1552c90",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/managed-agent-public-context.ts",
+      "canonical_sha256": "8618ec2db85503617686c03b82753b93325ef1bda49c37d8245060b1179548eb",
+      "export_sha256": "ab31fe47c9b4aac67785d11d7a55f28c7f78531b5b6ed4f5273d5d5f062d44a6",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/managed-ai-device-link.ts",
+      "canonical_sha256": "76d60e8687819c3d1f6fd1a9932631bc8b03712c9bf57baf191af81ddc2c7caa",
+      "export_sha256": "d0c65fe1e63d26564c106fe64939fb83d52eeadbd73f8a18cf5da03779585d33",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ACCOUNT_FRIENDS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/mcp-tunnel-recovery-supervisor.ts",
+      "canonical_sha256": "6addb240b4ed037968568ec6702797f67fe998f4e5e72b01950126b060fc6c8c",
+      "export_sha256": "6addb240b4ed037968568ec6702797f67fe998f4e5e72b01950126b060fc6c8c",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_TUNNEL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/mcp-tunnel-scope-router.ts",
+      "canonical_sha256": "7217a548e8b6300a7b12a28fcc429f7bed8e9fa7c012bc4b603d19adf7fc90c3",
+      "export_sha256": "debe9e21cb1b3b677413e957bf2f2fe23de61fa745b47324103844c40ea5bd7a",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/mcp-tunnel-transition-broker.ts",
+      "canonical_sha256": "e2417798630a05a2e4c24400c8ff2d2c6c6eec162a85d44f25f2cbeb86ca4ed2",
+      "export_sha256": "f0c6cbb104cb8e956fe61467cf07a96239acf0011f8c9da5420e52038968469b",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_TUNNEL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/mcp-tunnel-transition-executor.ts",
+      "canonical_sha256": "bf1656355b09cd28752adca70b696d3d2699104b4789d82c30c9b5fa0e212398",
+      "export_sha256": "bf1656355b09cd28752adca70b696d3d2699104b4789d82c30c9b5fa0e212398",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_TUNNEL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/mcp-tunnel.ts",
+      "canonical_sha256": "48f7e942bbbc53c21a49c4be3adf948f8187cb1fc182a438bd8474fe41718aee",
+      "export_sha256": "fd7ce1ce38b4992642680c17fcb39515f98c8ee404280e88c79d6fb6eed16831",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_TUNNEL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/message-cloud-navigation.ts",
+      "canonical_sha256": "fb579af4cab316230f075c1bdf71f023d190858bf87f051ab61453aff994b543",
+      "export_sha256": "4a133289698e639fb359ee65940954e446d5edc87eb880bf205098474b7ca937",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/message-cloud-preload.ts",
+      "canonical_sha256": "7d06733bbfd9070453dfcb4419606d514b9df5a2b62f99b42f62a994eb35a46c",
+      "export_sha256": "5cc3c70b05ee66d22c032c6841a6455fc32b6438f4c19561c2101563de7d1f24",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/message-cloud-renderer.ts",
+      "canonical_sha256": "51b3a58b43d66930a635e528d066fd3bb50111c231eeb76e6ac955e825731f66",
+      "export_sha256": "c89e6d9b466da51a93fa8aa4de0adaa4e3c9f1f8c966657c661c82fae2ee2c3d",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/message-cloud.ts",
+      "canonical_sha256": "b6ef511cebe3242515d8392fc2f911cdb9534625837e8517dd52eaa48e63103c",
+      "export_sha256": "5b10e0891e44ff4453f6eb388c931a615ab7fdc98a1773b4400dc9910251921d",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/minecraft-integrated-world.ts",
+      "canonical_sha256": "014ecddce289bc0ba3ea62531a2eb3666a78e3809fe7c1a6614c83e300741ed9",
+      "export_sha256": "014ecddce289bc0ba3ea62531a2eb3666a78e3809fe7c1a6614c83e300741ed9",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_LOCAL_FEATURES_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/minecraft-run-profile.ts",
+      "canonical_sha256": "679bb9d98cb9c89ad166d42df094392e52531f042b7f9738b4a4bf09faf046be",
+      "export_sha256": "679bb9d98cb9c89ad166d42df094392e52531f042b7f9738b4a4bf09faf046be",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/oauth-diagnostic-journal.ts",
+      "canonical_sha256": "7fad82c833bba978d2b92b401d45495ea9cc3e4c89375d836f3033b12c4e5aaa",
+      "export_sha256": "7fad82c833bba978d2b92b401d45495ea9cc3e4c89375d836f3033b12c4e5aaa",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ROOM_CALLBACK_DETAIL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-codex-registration.ts",
+      "canonical_sha256": "ec4a8162ce9ff4c52f12fb8cec7e2feec66a5863f4f797e9106d288bc52a238f",
+      "export_sha256": "ec4a8162ce9ff4c52f12fb8cec7e2feec66a5863f4f797e9106d288bc52a238f",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_CONNECTION_APPROVAL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-credential-store.ts",
+      "canonical_sha256": "5d9158a54c321f8ff76be459b1dd53747e0a8cb341acc2c8fc155d30a0b8d921",
+      "export_sha256": "5d9158a54c321f8ff76be459b1dd53747e0a8cb341acc2c8fc155d30a0b8d921",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_STORAGE_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-device-registration-account.ts",
+      "canonical_sha256": "912ef19b732a5bbcd70d6711b1310f56af1f34fac75d243d506e87a895af14cf",
+      "export_sha256": "912ef19b732a5bbcd70d6711b1310f56af1f34fac75d243d506e87a895af14cf",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_STORAGE_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-device-registration-loopback.ts",
+      "canonical_sha256": "9e726908d2c68686c867cfd4492ead157c16e4914c89fc6c31a3a5cfa8ab0b64",
+      "export_sha256": "9e726908d2c68686c867cfd4492ead157c16e4914c89fc6c31a3a5cfa8ab0b64",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_SETUP_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-device-registration-proof.ts",
+      "canonical_sha256": "d021a48c9a1f4bbe96bb4b2371bb48bf4c449ef440a281abea2751690cd42029",
+      "export_sha256": "d021a48c9a1f4bbe96bb4b2371bb48bf4c449ef440a281abea2751690cd42029",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_STORAGE_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-device-registration-status.ts",
+      "canonical_sha256": "2f6e4aae1457dd1b2855f8e60fb53612cacbdd0c2af7a174e008e85d1cf778d1",
+      "export_sha256": "2f6e4aae1457dd1b2855f8e60fb53612cacbdd0c2af7a174e008e85d1cf778d1",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ACCOUNT_FRIENDS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-installation-key-store.ts",
+      "canonical_sha256": "47fb1e5b7a59fe0389b96b6696ff4fb2bcfe1fccb146c37a21205d12143acb93",
+      "export_sha256": "47fb1e5b7a59fe0389b96b6696ff4fb2bcfe1fccb146c37a21205d12143acb93",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_STORAGE_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-approval-loopback.ts",
+      "canonical_sha256": "fe3bc7662e0a80d156f326d5f6c9288816f86e17b238041a6791ea05e16c6e11",
+      "export_sha256": "fe3bc7662e0a80d156f326d5f6c9288816f86e17b238041a6791ea05e16c6e11",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_SETUP_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-availability.ts",
+      "canonical_sha256": "24d69c8a4bed8e39318f5e129e6663ebc3b99254ca7ff0ff07fcf78647222c42",
+      "export_sha256": "24d69c8a4bed8e39318f5e129e6663ebc3b99254ca7ff0ff07fcf78647222c42",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_SETUP_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-completion.ts",
+      "canonical_sha256": "b186e8e3038892969e7913a710e0b308cb6d9b6b85a1f5c26dd15f386c4f7318",
+      "export_sha256": "b186e8e3038892969e7913a710e0b308cb6d9b6b85a1f5c26dd15f386c4f7318",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_SETUP_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-deadline.ts",
+      "canonical_sha256": "3c5ca57a2f1cf548124762ad44db5ca0060331714317c63b90d7c2955f9dbfc8",
+      "export_sha256": "3c5ca57a2f1cf548124762ad44db5ca0060331714317c63b90d7c2955f9dbfc8",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_STORAGE_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-enrollment.ts",
+      "canonical_sha256": "957ef8fc0f8a3c0f8e8c9d2b31e0584b414fa8be55e155222c5cf74905ce7c3c",
+      "export_sha256": "957ef8fc0f8a3c0f8e8c9d2b31e0584b414fa8be55e155222c5cf74905ce7c3c",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_SETUP_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-handoff-http.ts",
+      "canonical_sha256": "39ef47d0e2be00114a7001dc2fe70581a95927af325f3d8d6e82f92ccccff641",
+      "export_sha256": "39ef47d0e2be00114a7001dc2fe70581a95927af325f3d8d6e82f92ccccff641",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_SETUP_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-issue-http.ts",
+      "canonical_sha256": "6dbf326a481e440d6d21d132cf690c1e2226ca2e85b40f2a79ecc42be0e2a7bb",
+      "export_sha256": "6dbf326a481e440d6d21d132cf690c1e2226ca2e85b40f2a79ecc42be0e2a7bb",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_SETUP_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-loopback-fetch.ts",
+      "canonical_sha256": "35c6be4c050dc43c3779010a56bfd9a00611e77c601b3bd989f47316c25a7a6a",
+      "export_sha256": "35c6be4c050dc43c3779010a56bfd9a00611e77c601b3bd989f47316c25a7a6a",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_SETUP_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-native-context.ts",
+      "canonical_sha256": "2915e0e0f26fe9f94fa16b89bf37d7719c95da555a10511e6b42aa5206b6591e",
+      "export_sha256": "2915e0e0f26fe9f94fa16b89bf37d7719c95da555a10511e6b42aa5206b6591e",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_SETUP_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-pending-recovery.ts",
+      "canonical_sha256": "3bb6c1c1f073edc137bb375f7549259d216ee1310ebf852be1aaa421e25cf405",
+      "export_sha256": "3bb6c1c1f073edc137bb375f7549259d216ee1310ebf852be1aaa421e25cf405",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_STORAGE_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-pending-store.ts",
+      "canonical_sha256": "49c60bc7b9a87eee164049091b45eac7bb439259a28057ff599e1af35db4db53",
+      "export_sha256": "49c60bc7b9a87eee164049091b45eac7bb439259a28057ff599e1af35db4db53",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_STORAGE_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-release-config.ts",
+      "canonical_sha256": "5e155c442208e8c13bc12669b42819013b21097051c28c42c6884ed66597ea2c",
+      "export_sha256": "5e155c442208e8c13bc12669b42819013b21097051c28c42c6884ed66597ea2c",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ACCOUNT_FRIENDS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-selected-owner.ts",
+      "canonical_sha256": "2e3fcae3af3f30e068259bebd51ce1c1a0ad06daf2a5cdd144b3cbe100c2ccf0",
+      "export_sha256": "2e3fcae3af3f30e068259bebd51ce1c1a0ad06daf2a5cdd144b3cbe100c2ccf0",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_STORAGE_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-p1-website-configuration.ts",
+      "canonical_sha256": "c9b583c2562809d1a76b7ddc47054ea62b6927b3a6a0a6b49523dad54de1f25b",
+      "export_sha256": "c9b583c2562809d1a76b7ddc47054ea62b6927b3a6a0a6b49523dad54de1f25b",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_SETUP_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-service-identity-store.ts",
+      "canonical_sha256": "6f5d645e78290a3b4c5b6fca1bf53657ffcfbe7a42e5c24d9d1a377f9c91768c",
+      "export_sha256": "6f5d645e78290a3b4c5b6fca1bf53657ffcfbe7a42e5c24d9d1a377f9c91768c",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PERSONAL_MCP_STORAGE_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-voice-client.ts",
+      "canonical_sha256": "cfb2788e9e42be88ca2b5ddd5b3358b01fc704d3798b6179cd4df302000e4d38",
+      "export_sha256": "cfb2788e9e42be88ca2b5ddd5b3358b01fc704d3798b6179cd4df302000e4d38",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_VOICE_STREAM_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/personal-mcp-voice-contract-authorization.ts",
+      "canonical_sha256": "d4c68ec5de884df64e23cbc5ab716855543387d57fee37298722cc18dadbcd16",
+      "export_sha256": "d4c68ec5de884df64e23cbc5ab716855543387d57fee37298722cc18dadbcd16",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_VOICE_STREAM_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/preload.ts",
+      "canonical_sha256": "5c00cfefb4b73062f1c69048ea494c754e1745ad656ae8b68cc34ab0320617d6",
+      "export_sha256": "3141105bd794d48d840cb4f31de14f0bd55375925034f97266730b7bc29e9f2d",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ACCOUNT_FRIENDS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/private-dev-update.ts",
+      "canonical_sha256": "667dee2f9505a77811b72663c0dcd4a61750ba2690d881aa7c7b8c2cff342dc1",
+      "export_sha256": "f0b785358fac96646f5c4fdd9509e115c11324e07d398b0a8fc44ac8b9a4b8bb",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/process-output.ts",
+      "canonical_sha256": "c6e4b60b7ae352d66f63441c6062b005de8d9cf159e8573a2c04d883cd48ebf6",
+      "export_sha256": "8cb2a9f7356134bd5d8eecbefe93d513a6f301ff95757dcfe0d6a09a950fd006",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/program-oauth-key.ts",
+      "canonical_sha256": "dee553d7b7baee0932b793b2326a64c76b0b54021733b8d56be92fc95c2a02b6",
+      "export_sha256": "dee553d7b7baee0932b793b2326a64c76b0b54021733b8d56be92fc95c2a02b6",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_CONNECTION_APPROVAL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/provider-credential-broker.ts",
+      "canonical_sha256": "53b4b48e65307801e404ba2755ffd0fba51b51b59550ad4e66b57d954dd8f4ef",
+      "export_sha256": "46f17215fac762c1531593c35e1614b0e662274dc9fca8c83605115a6f479ff2",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_BROKER_FRIENDS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/provider-credential-key.ts",
+      "canonical_sha256": "c1f6e4b4bd698ecc148a18d040a5cadd32b75b775536bd8adf1aa1d6e505262f",
+      "export_sha256": "8386edcb8e11acc4b87382d7cd9ff6de2649f814ba851032e2bd710334f0dc64",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/realtime-texture-pack-overlay-preload.ts",
+      "canonical_sha256": "0137698df28d9f25bdb2f580f830229909de491f7735ffeb26909deaaa8e6c53",
+      "export_sha256": "3036de3ac8b8b716303b6d00d22befb9f322212daaf64bf109ac26ca1f397afa",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/realtime-texture-pack-overlay.ts",
+      "canonical_sha256": "751fa0fabe95c7f4676d06f16bf6e26cb182855e4823a945096e52be4ce60481",
+      "export_sha256": "01c1b3a9516a0b6941897c3ed817b078050b0dc98c51bbfd9dccb91bcf47cc93",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/renderer-load-diagnostic.ts",
+      "canonical_sha256": "03ce7565db538298a0770272e2b06aada9408005849b8fc9c6177e61e71a6caa",
+      "export_sha256": "87a58b3718b26cbbd932a9bd9eb4447327bddedb0c6fcc8901a91e98e56e4c45",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/responses-action-cost-budget.ts",
+      "canonical_sha256": "e2175cb706fdf79a89fca3f0baa82e99f7e0e4a03bb8fdc873fa6c59e817838d",
+      "export_sha256": "e2175cb706fdf79a89fca3f0baa82e99f7e0e4a03bb8fdc873fa6c59e817838d",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_BROKER_FRIENDS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/reviewed-connector-import-ipc.ts",
+      "canonical_sha256": "e1c354d8cb37def259441e0bd3f91a195dab7b205d950993410ef118fd67e295",
+      "export_sha256": "e1c354d8cb37def259441e0bd3f91a195dab7b205d950993410ef118fd67e295",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_AUXILIARY_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/reviewed-connector-import.ts",
+      "canonical_sha256": "0cf30420a4098be81a366eb4779875d2903a8dc4ccf56dea1b5fbfeb5d751376",
+      "export_sha256": "0cf30420a4098be81a366eb4779875d2903a8dc4ccf56dea1b5fbfeb5d751376",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_AUXILIARY_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/robinhood-oauth.ts",
+      "canonical_sha256": "3b9f2eb8608c2e3c2551e36bacaa397c90d282437bf6322c9ee90b8614916da0",
+      "export_sha256": "911321bd5667739cdd7f13ac8bb1ce2f54362a464e53ebeec46ef818a8d319bd",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/room-interpreter-canary.ts",
+      "canonical_sha256": "288054ac9daaf899842d433a19d89f5dd421beb244e9b6f682902955c6293086",
+      "export_sha256": "f0383cb034d186c75f539a3ee18d728ab29e7c1b4ac641db0a1afe0346168c9c",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/room-interpreter-claim.ts",
+      "canonical_sha256": "fa838f06d1c5017c39110abd3bc0566a5a7e9e44f161f2f09f67676ef64a83d1",
+      "export_sha256": "ba85691b0f893af40a98dec06775bd5d3976e03c6ba6e29c62125bb89039ef9c",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/room-interpreter-configuration.ts",
+      "canonical_sha256": "6ec3806b88d3c24b26d1bb9ad177c854167fb861c5d36fbbf8bc8f9b54f8f8b1",
+      "export_sha256": "069578cf9383661c93732a661520866c80936ed895cc7b8ff963678061258885",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/room-interpreter-lease.ts",
+      "canonical_sha256": "3a14a38de04444e8483133176dcff6057ae5f3d0d77cf3beced284b0c45ddda4",
+      "export_sha256": "7e6f3c80b7560d7a5ad51ac0f57b36d9031394271c009346a08548a506cfe0ee",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/room-interpreter-outcome.ts",
+      "canonical_sha256": "b539474e86c6735a670763701903545e7276620a0ce56f071b4c9ed7ceb18aad",
+      "export_sha256": "8872424b5887a6239593b336ed2c43fc19e8ec3ab6a14daa852947bc74b18d5d",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/room-interpreter-preflight.ts",
+      "canonical_sha256": "6b0ffe3d11f2c369bc2483c64eaaf5c32dcba12df8ad3eb7199c73939b9d729a",
+      "export_sha256": "cc0ae54e4bab91c7c402f95c1baaa124acc85f43b674675fd55084efdc41c721",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/security.ts",
+      "canonical_sha256": "11e68d8287f31576fe4f2912d8fc7ad98c8619457928e67f466222a3b599a706",
+      "export_sha256": "23ca3dca8b13aa598ab4b20cfaa70fe225a9e687ab221e27e1e646bd17ce5934",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/service-environment.ts",
+      "canonical_sha256": "2ddd5d127874d60cdf6eb7d37dc8c48edab157d5858b31b0966ceff066be508d",
+      "export_sha256": "ff5bb35dd058afc965f762db96ba322f2c850b85f59ba050a2ac59fcc558d1d8",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ACCOUNT_FRIENDS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/setup-contract-approved-row.ts",
+      "canonical_sha256": "fc08bc0e9f8c477b1b4ad1e87d72f7a230323e939b5eb7664fd8240ed601b9a3",
+      "export_sha256": "216450a465ca8a2ceed8d3747db0c9cee9eadb18ba7e2e5cb693d6ca47fa42d3",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_CONNECTION_APPROVAL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/setup-contract-auto-resume.ts",
+      "canonical_sha256": "970368455e6c001ba9a68bb57417bd04dd5e5bad4712aa4beabbb46e61f0076d",
+      "export_sha256": "970368455e6c001ba9a68bb57417bd04dd5e5bad4712aa4beabbb46e61f0076d",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_CONNECTION_APPROVAL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/setup-contract-discord-authorization.ts",
+      "canonical_sha256": "19f92e55867a69c48ed4552ab446501de0283e52539e8044afcf98ae998dc13d",
+      "export_sha256": "19f92e55867a69c48ed4552ab446501de0283e52539e8044afcf98ae998dc13d",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_CONNECTION_APPROVAL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/setup-contract-package-identity.ts",
+      "canonical_sha256": "4edac6ef42ff7aaf0bf684f0bbf905522fd42a5347fdedf49b4b31ec2aafc64d",
+      "export_sha256": "4edac6ef42ff7aaf0bf684f0bbf905522fd42a5347fdedf49b4b31ec2aafc64d",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_CONNECTION_APPROVAL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/setup-contract-responses-authorization.ts",
+      "canonical_sha256": "b5fd4235007864c35dd2c2c5cf4da8264b83e077b4b22fdfc16e92751410e0df",
+      "export_sha256": "b5fd4235007864c35dd2c2c5cf4da8264b83e077b4b22fdfc16e92751410e0df",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_CONNECTION_APPROVAL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/setup-contract-responses-continuation-ledger.ts",
+      "canonical_sha256": "b3d2f08573b851c85654fb19bc04d2225f9711c809cb58fe7770ac7a010ff9da",
+      "export_sha256": "b3d2f08573b851c85654fb19bc04d2225f9711c809cb58fe7770ac7a010ff9da",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_BROKER_FRIENDS_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/setup-contract-responses-grant-ledger.ts",
+      "canonical_sha256": "4b8f2c80c96d902ffc003767d5c8636a282a1a54e072925628e807fbc92c1740",
+      "export_sha256": "4b8f2c80c96d902ffc003767d5c8636a282a1a54e072925628e807fbc92c1740",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_CONNECTION_APPROVAL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/signed-installed-package-loader.ts",
+      "canonical_sha256": "26ee38527a78f0b07bc277ed87f525d8823206c1644fd27ee92c1c689c96e986",
+      "export_sha256": "26ee38527a78f0b07bc277ed87f525d8823206c1644fd27ee92c1c689c96e986",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_CONNECTION_APPROVAL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/signed-installed-package.ts",
+      "canonical_sha256": "ba7f8c95992c77e7dc6edfe53236da801ac048b0113b9c53f9be98dfe1b55b53",
+      "export_sha256": "ba7f8c95992c77e7dc6edfe53236da801ac048b0113b9c53f9be98dfe1b55b53",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_CONNECTION_APPROVAL_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/solar-editorial-worker.ts",
+      "canonical_sha256": "a9e8aecdc06b5a3b73625615ee7278160656d9ae3e05b9fa3d35443a9bca345c",
+      "export_sha256": "a9e8aecdc06b5a3b73625615ee7278160656d9ae3e05b9fa3d35443a9bca345c",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_AUXILIARY_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/solar-observation-save.ts",
+      "canonical_sha256": "05eae77713bc14f08bcc78ba606d38b639307fba71f182a8445814422c84f36e",
+      "export_sha256": "05eae77713bc14f08bcc78ba606d38b639307fba71f182a8445814422c84f36e",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_ACCESS_STORAGE_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/solar-rob-pfss-view-save.ts",
+      "canonical_sha256": "1abd9c7c7d2e56c622884b5d05902823516bb3640d9938103885711d2ef20b84",
+      "export_sha256": "1abd9c7c7d2e56c622884b5d05902823516bb3640d9938103885711d2ef20b84",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_AUXILIARY_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/updater.ts",
+      "canonical_sha256": "69a6a19afb5558df8feaafc37b0aaff0501bee8c700cd9bf907883aed86a4f31",
+      "export_sha256": "69a6a19afb5558df8feaafc37b0aaff0501bee8c700cd9bf907883aed86a4f31",
+      "status": "identity",
+      "review_inventories": [
+        "SOURCE_ADDENDUM_PACKAGING_CANDIDATE.json"
+      ]
+    },
+    {
+      "path": "apps/desktop/src/web-cache-lifecycle.ts",
+      "canonical_sha256": "5c938dfd941b7f07d6fa0bb9163528fd0e9547d478a7af9bcc38d863d3f85096",
+      "export_sha256": "85c96d60ae6333057baf023509b9e21026f7fd468fb25ec031887475847f778a",
+      "status": "line_endings_only",
+      "review_inventories": [
+        "SOURCE_SELECTION.json"
+      ]
+    }
+  ],
+  "exceptions": [],
+  "limits": [
+    "Selected first-party source preview only; not a standalone CasimirBot build or complete dependency closure.",
+    "Existing synthetic fixture transformations, dependency disclosures and rights notices remain applicable.",
+    "Held older files are explicit exceptions to the commit pin.",
+    "Historical candidate notes retain their original dates; this inventory supplies the final source identity.",
+    "Source publication does not establish signed-installer, deployed website, scientific certification or live-game acceptance."
+  ]
+}
