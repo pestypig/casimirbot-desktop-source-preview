@@ -73,10 +73,10 @@ $maxCommitPercent = 0.0
 $listenerCount = 0
 $friendsCoordinationConfigured = $true # The packaged host now supplies the public default.
 # The packaged tree owns the service listener plus the provider-credential,
-# transition/presentation, and stable MCP scope-router listeners. Optional
+# transition/presentation, local-music, and stable MCP scope-router listeners. Optional
 # friends coordination adds one more. Keep this exact so a missing broker or
 # an unexpected listener still fails closed.
-$expectedLoopbackListeners = if ($friendsCoordinationConfigured) { 5 } else { 4 }
+$expectedLoopbackListeners = if ($friendsCoordinationConfigured) { 6 } else { 5 }
 $userDataFileCount = 0
 $processCount = 0
 $readyReceiptValid = $false
