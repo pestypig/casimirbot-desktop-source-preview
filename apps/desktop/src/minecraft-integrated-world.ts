@@ -53,16 +53,21 @@ export const inspectDesktopMinecraftIntegratedWorld = (input: {
   entry => entry.owner_profile_id === input.ownerProfileId,
 ));
 
-/** Only a native folder-picker result may enter this owner-profile selection. */
-export const saveDesktopMinecraftIntegratedWorld = (input: {
-  userDataPath: string; ownerProfileId: string; worldDirectory: string;
-}): DesktopMinecraftIntegratedWorldState => {
-  const selected = path.win32.resolve(input.worldDirectory);
+export const isCurrentDesktopMinecraftWorld = (userDataPath: string, ownerProfileId: string, worldDirectory: string) => {
+  const selected = inspectDesktopMinecraftIntegratedWorld({ userDataPath, ownerProfileId });
+  return Boolean(selected.gameDirectory && selected.worldFolder &&
+    path.win32.relative(path.win32.join(selected.gameDirectory, "saves", selected.worldFolder), worldDirectory) === "");
+};
+
+// Companion pairing uses the matched live mod handshake. The general
+// integrated sensor keeps its own installation check and saved selection.
+export const inspectSpikeSaveDirectory = (worldDirectory: string) => {
+  const selected = path.win32.resolve(worldDirectory);
   const worldFolder = path.win32.basename(selected);
   const savesDirectory = path.win32.dirname(selected);
   const gameDirectory = path.win32.dirname(savesDirectory);
-  if (!/^[A-Za-z]:[\\/]/u.test(input.worldDirectory) ||
-      input.worldDirectory.startsWith("\\\\") ||
+  if (!/^[A-Za-z]:[\\/]/u.test(worldDirectory) ||
+      worldDirectory.startsWith("\\\\") ||
       path.win32.basename(savesDirectory).toLowerCase() !== "saves" ||
       !worldFolder || worldFolder === "." || worldFolder === ".." ||
       ![gameDirectory, savesDirectory, selected,
@@ -70,11 +75,25 @@ export const saveDesktopMinecraftIntegratedWorld = (input: {
         path.win32.join(gameDirectory, "mods")].every(dir =>
         existsSync(dir) && lstatSync(dir).isDirectory() && !lstatSync(dir).isSymbolicLink()) ||
       !existsSync(path.win32.join(selected, "level.dat")) ||
-      !lstatSync(path.win32.join(selected, "level.dat")).isFile() ||
-      !readdirSync(path.win32.join(gameDirectory, "mods")).some(name =>
-        /^HelixFabricSensor-[\w.+-]+\.jar$/iu.test(name))) {
+      !lstatSync(path.win32.join(selected, "level.dat")).isFile()) {
     throw new Error("minecraft_integrated_world_invalid");
   }
+  return { gameDirectory, worldFolder };
+};
+
+export const inspectSelectedMinecraftWorldDirectory = (worldDirectory: string) => {
+  const selected=inspectSpikeSaveDirectory(worldDirectory);
+  if(!readdirSync(path.win32.join(selected.gameDirectory, "mods")).some(name =>
+      /^HelixFabricSensor-[\w.+-]+\.jar$/iu.test(name)))
+    throw new Error("minecraft_integrated_world_invalid");
+  return selected;
+};
+
+/** Only a native folder-picker result may enter this owner-profile selection. */
+export const saveDesktopMinecraftIntegratedWorld = (input: {
+  userDataPath: string; ownerProfileId: string; worldDirectory: string;
+}): DesktopMinecraftIntegratedWorldState => {
+  const { gameDirectory, worldFolder } = inspectSelectedMinecraftWorldDirectory(input.worldDirectory);
   const entry: Entry = {
     owner_profile_id: input.ownerProfileId,
     game_directory: gameDirectory,

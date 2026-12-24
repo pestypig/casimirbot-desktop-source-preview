@@ -1,12 +1,15 @@
 import { createHash } from "node:crypto";
-import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateReleaseSliceManifest } from "./release-slice-audit-lib.mjs";
+import { duckSourceReceipt, verifyDuckRuntime } from "./openduck-runtime-staging.mjs";
 import { resolveCurrentP8qDocumentChain } from "./nhm2-research-document-chain.mjs";
 import { verifySolarRuntimeCandidate, stageSolarRuntimeCandidate } from "./solar-runtime-staging-lib.mjs";
 import { peExecutableContentSha256 } from "./pe-signature-content.mjs";
-import { assertRendererBuildComplete } from "./renderer-build-receipt.mjs";
+import { assertRendererBuildComplete, hashDesktopArtifactTree } from "./renderer-build-receipt.mjs";
+import { assertPrivateBuildSourceMatches, capturePrivateBuildSource,
+  isPrivateDeveloperBuild } from "./private-build-source.mjs";
 import {
   assertNoRequiredCodexRuntimePackage,
   assertProviderNeutralRuntimeTree,
@@ -71,6 +74,9 @@ for (const relative of [
     "nhm2-source-component-authority-ledger.json",
     "nhm2-regional-full-tensor-residual.json",
     "nhm2-observer-robust-energy-conditions.json",
+    // Frozen inputs for the finite observer grid. No campaign replays or intermediates.
+    "nhm2-candidate-tile-effective-full-tensor-source.json",
+    "nhm2-regional-support-function-atlas.json",
     "nhm2-qei-worldline-dossier.json",
     "nhm2-lean-campaign-certificate.json",
   ].map((name) => `${nhm2RunRoot}/${name}`),
@@ -123,26 +129,6 @@ const assertInsideDesktopRuntime = (candidate) => {
     throw new Error(`Refusing to stage outside ${runtimeRoot}`);
   }
   return resolved;
-};
-
-const hashTree = async (root) => {
-  const entries = [];
-  const visit = async (directory) => {
-    const children = await readdir(directory);
-    children.sort((a, b) => a.localeCompare(b));
-    for (const child of children) {
-      const absolute = path.join(directory, child);
-      const details = await stat(absolute);
-      if (details.isDirectory()) {
-        await visit(absolute);
-      } else if (details.isFile()) {
-        const relative = path.relative(root, absolute).replaceAll(path.sep, "/");
-        entries.push(`${relative}\0${sha256(await readFile(absolute))}`);
-      }
-    }
-  };
-  await visit(root);
-  return sha256(entries.join("\n"));
 };
 
 const serviceDependencies = JSON.parse(
@@ -224,8 +210,15 @@ if (configuredCommit && configuredCommit !== serviceDependencies.sourceCommit) {
   );
 }
 
-if (process.env.CASIMIR_PRIVATE_LOCAL_MVP_BUILD === "1") {
-  await assertRendererBuildComplete(path.join(repoRoot, "dist", "public"));
+const rendererReceipt = process.env.CASIMIR_PRIVATE_LOCAL_MVP_BUILD === "1"
+  ? await assertRendererBuildComplete(path.join(repoRoot, "dist", "public")) : null;
+const privateSource = isPrivateDeveloperBuild() ? await capturePrivateBuildSource(repoRoot) : null;
+const duckScripts = await duckSourceReceipt(repoRoot, !!privateSource);
+for (const script of duckScripts ?? []) copies.push([script.path, script.path]);
+if (privateSource) {
+  assertPrivateBuildSourceMatches(rendererReceipt?.privateBuildSource, privateSource, "Renderer");
+  assertPrivateBuildSourceMatches(serviceDependencies.privateBuildSource, privateSource,
+    "Desktop host and service");
 }
 
 await mkdir(desktopRoot, { recursive: true });
@@ -264,6 +257,8 @@ for (const [source, targetRelative] of tunnelPayloads) {
 }
 
 if (solarCandidate) await stageSolarRuntimeCandidate(solarCandidate, runtimeRoot);
+await verifyDuckRuntime({repoRoot, runtimeRoots:[runtimeRoot],
+  privateDeveloper:!!privateSource, receipt:duckScripts});
 
 const providerNeutralRuntimeAudit = await assertProviderNeutralRuntimeTree(
   runtimeRoot,
@@ -275,9 +270,11 @@ const runtimeManifest = {
   schemaVersion: "casimir_desktop_runtime_manifest/2",
   generatedAt: new Date().toISOString(),
   sourceCommit: serviceDependencies.sourceCommit,
+  ...(privateSource ? { privateBuildSource: privateSource } : {}),
+  ...(duckScripts ? { openDuckSimulatorScripts: duckScripts } : {}),
   serverSha256: serviceSha256,
-  clientTreeSha256: await hashTree(clientRoot),
-  codexMarketplaceTreeSha256: await hashTree(codexMarketplaceRoot),
+  clientTreeSha256: (await hashDesktopArtifactTree(clientRoot)).sha256,
+  codexMarketplaceTreeSha256: (await hashDesktopArtifactTree(codexMarketplaceRoot)).sha256,
   desktopLockfileSha256: sha256(desktopLockBytes),
   releaseSliceManifestSha256: sha256(releaseSliceManifestBytes),
   minecraftFabricLoopbackLifecycle: {

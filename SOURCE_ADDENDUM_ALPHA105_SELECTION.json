@@ -1,0 +1,14 @@
+{
+  "canonical_commit": "af2d3b3ecfd0f5b79875bb7618bde585885d0c2a",
+  "scope": "Runtime staging and Minecraft world selection",
+  "files": [
+    {
+      "path": "apps/desktop/scripts/stage-runtime.mjs",
+      "sha256": "5facb6cface2a472628831bc8264a1713dad3390578984b1ad4de445d8bf257a"
+    },
+    {
+      "path": "apps/desktop/src/minecraft-integrated-world.ts",
+      "sha256": "5509d7a32ecdde058b88ebd1780df8a135bc08916a4bd2c5dc8a998f2ad95e6b"
+    }
+  ]
+}
