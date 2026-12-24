@@ -42,6 +42,9 @@ const timingRecord = (line: string): Record<string, string | number | boolean | 
       active_sync_verify_ms: values[6],
       recovery_copy_sync_verify_ms: values[7],
       rename_ms: values[8],
+      max_timer_gap_ms: integerField(line, "max_timer_gap_ms"),
+      longest_page_ms: integerField(line, "longest_page_ms"),
+      fallback_ms: integerField(line, "fallback_ms"),
       strict: strict[1] === "true",
     };
   }

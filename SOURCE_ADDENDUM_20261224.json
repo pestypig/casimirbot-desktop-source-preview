@@ -1,0 +1,10 @@
+{
+  "canonical_commit": "5ed5386c7df2afde78fed6774aa6d07bdb6b5094",
+  "scope": "Desktop action timing measurements",
+  "files": [
+    {
+      "path": "apps/desktop/src/environment-action-timing-journal.ts",
+      "sha256": "c177a52720d9f741bb63cfdc21dbbf3c653b933ce0ae1b874e67fa08ba3d5255"
+    }
+  ]
+}
