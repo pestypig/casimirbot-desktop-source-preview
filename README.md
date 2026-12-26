@@ -1,3 +1,9 @@
+## Desktop startup, room access and Minecraft selection · December 26, 2026
+
+These four files cover host startup, preload calls, the desktop service environment and selection of an open Minecraft world. The host file includes earlier changes to device checks, private review handlers, account setup, stream controls and session handling. Import declarations refer to additional components, including private admission and planning services, that this preview omits.
+
+The [selected files](SOURCE_ADDENDUM_ALPHA111_SELECTION.json) match canonical commit `82707279a27d0799457b2fe00437257eb2a2e40d`. Other files keep their earlier revisions. This is a partial source preview. It cannot build the full product or establish which installer or service is live.
+
 ## Runtime staging and Minecraft world selection · December 24, 2026
 
 These [selected revisions](SOURCE_ADDENDUM_ALPHA105_SELECTION.json) match canonical commit `af2d3b3ecfd0f5b79875bb7618bde585885d0c2a`. The inventories below still apply to all other paths. This excerpt omits dependencies including private host services, additional shared modules and runtime assets. It cannot build the product on its own. Source availability does not grant access to a device or prove release acceptance.

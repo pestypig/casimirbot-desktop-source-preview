@@ -1,4 +1,49 @@
+import {openSelectedBrowser,spikeSetupEvidence,suggestSpikeWorld,worldLocked} from "./spike-setup";
+import { currentInstallationCatalog, installationCatalogPath, sameCurrentInstallationCatalog } from "../../../shared/subscriber-installation-catalog";
+import { catalogChatRequest, initialObjectiveRequest, planCommand, plannedChatRequest, retainPlanReply, surveyComparison } from "../../../shared/subscriber-objective-plan";
+import { planResearchRequest } from "../../../shared/subscriber-plan-research";
+import { reviewPrompt } from "./subscriber-milestone-suggestion";
+import {chatIndexRequest,chatIndexResult,summarizeChat} from "../../../shared/subscriber-chat-index";
+import { compareObjectives, subscriberActivityRequest, subscriberActivityResult } from "../../../shared/subscriber-agent-activity";
+import { roomAttemptsHeader, roomChangeHeader, roomPlanCommand, roomProgressHeader, roomStrategyHeader, roomSubjectRevisionHeader, roomSubjectWorkHeader, roomUnsettledHeader } from "../../../shared/subscriber-room-goals";
+import { canFundGuardPlanning } from "./subscriber-spike-allowance";
+import { subscriberAgentStepMicrosUsd, subscriberChatRequest, subscriberOwnerReply, subscriberGuardCommand, subscriberAfterGuard, subscriberGuardStatus, subscriberQueuedRecheck, subscriberDirectionAnswer, subscriberStorageReviewFailures, requestsPickupRecovery, requestsGuardContinuation,
+  requestsStoppedSpike, isPickupReview, retryPlayDraft, type SubscriberCapabilityReadiness, type SubscriberStorageEvidence,
+  agentFollowup, spikeSurveyAgain, type SubscriberPostcardLayout } from "../../../shared/subscriber-agent-chat";
+import { incompleteClarificationScope, readOnlyReplyScope, subscriberStatusOnly } from "../../../shared/subscriber-chat-intent";
+import { z } from "zod";
+import { createPrivateSpikeBountyRecorder } from "../../../shared/spike-bounty-native-store";
+import { jobDesktopRequest, jobOwnerAction, spikeJobsPath, type SpikeJobsView } from "../../../shared/spike-execution-job";
+import { openSpikeJob } from "./spike-job-review";
+import { externalSpikeReview } from "./external-spike-review";
+import { desktopRecoveryCommand, recoveryQuery } from "../../../shared/external-spike-review";
+import { subscriberMicrophoneRequest, subscriberMicrophoneSeconds } from "../../../shared/subscriber-microphone";
+import { discoveryEndings, SubscriberAgentTranscript } from "./subscriber-agent-transcript";
+import type { ReviewedOtherWork } from "./subscriber-plan-comparison";
+import {setupAction,setupChecks} from "./setup-preview";
+import { projectSubscriberProgramReadiness } from "./subscriber-program-readiness";
+import { REMOTE_WORK_API } from "../../../shared/remote-work";
+import { createResidentHuskRehearsalCue } from "./spike-husk-rehearsal-cue";
+import { finishGuardSummary, inspectSpikeAccess, rethrowGuardDeadline, SubscriberSpikeTransfer } from "./subscriber-spike-transfer";
+import {spikeChatStart,type ObjectiveStart} from "../../../shared/spike-game-chat";
+import {SpikeGameChat,checkLinkedOrder,pairForSpikeChat,spikeChatEntry,type GameTurn} from "./spike-game-chat";
+import {plannerCheckRequest} from "../../../shared/spike-planner-check";
+import {PrivateSpikePlannerCheck} from "./private-spike-planner-check";
+import {SubscriberCompanionField,fieldDialog,fieldFailure,fieldSelection,type FieldHost} from "./subscriber-companion-field";
+import { subscriberActorStartupErrors } from "../../../shared/subscriber-spike-storage";
+import { SubscriberSpikeStorage } from "./subscriber-spike-storage";
+import { readGuardSummary, storageReadbackOffer, type StorageReadback } from "./subscriber-storage-readback";
+import { askStoragePlanner, requestStorageChoice, privateDiscoverySurvey, storagePlanDetail, readStorageDiscovery, readStorageDiscoveryReadiness,
+  requestChatStorageReview, StorageShortfall, validateDiscoveryChoice, displaySurvey, surveyStorageAgain, surveyFingerprint } from "./spike-storage-discovery";
+import {passageKey} from "../../../shared/spike-passage-local";
+import {startRecovery,recoveryVaultReady} from "./spike-recovery";
+import {companionReview,planningReasoningLabel} from "./spike-companion-permissions";
+import {previewExploration,type Exploration} from "./spike-exploration";
+import { readSpikeWorldPlan } from "./spike-world-plan";
+import { DESKTOP_READ_SPIKE_WORLD_PLAN_CHANNEL } from "./channels";
 import { appendOAuthDiagnostic, oauthRejectionDiagnosticEvent } from "./oauth-diagnostic-journal";
+import { readSpikePlanningInput, type SpikeSlot } from "../../../shared/private-spike-planning";
+import { comparePrivateSpikeTransfer, describeSpikeProposal, loadSpikeContext, refreshMarkedSpikeChests, recheckSpikeInventories, readSubscriberMoveApproval, reserveSpikeMove, residentPlanForObservations, saveSpikeContext, spikeIntegratedWorldId } from "./private-spike-chest-observation";
 import { appendCodexMirrorDiagnostic } from "./codex-mirror-diagnostic-journal";
 import { createHelixAskDiagnosticJournal } from "./helix-ask-diagnostic-journal";
 import { createEnvironmentActionTimingJournal } from "./environment-action-timing-journal";
@@ -14,13 +59,19 @@ declare const __CASIMIR_DESKTOP_RELEASE_MANIFEST_PUBLIC_KEY__: string;
 import { resolveDesktopProfile } from "./desktop-profile";
 import { selectDesktopUpdateProfile } from "./desktop-update-profile-handoff";
 import { shouldKeepMessageCloudOnNavigation } from "./message-cloud-navigation";
+import { remoteWorkDesktopWorkspacePath, remoteWorkNativeApprovalUrl }
+  from "../../../shared/remote-work-native";
+import { deliverRemoteWorkLaunch, readSingleRemoteWorkLaunch } from "./remote-work-launch";
 import { LiveConnectionStore } from "./live-connection-store";
 import { createMusicDesktop } from "./local-music/desktop";
 import { startMusicBroker } from "./local-music/broker";
 import { DESKTOP_LOCAL_MUSIC_CHANNEL } from "./channels";
 import { CappedMembershipNativeVoiceError, ManagedAiDeviceLinkClient,
-  ManagedAiNativeTextError } from "./managed-ai-device-link";
+  ManagedAiNativeTextError, subscriberAgentRoute } from "./managed-ai-device-link";
 import { watchCappedLiveOwnerReview } from "./capped-membership-live-owner-watch";
+import { CAPPED_MEMBERSHIP_PAID_VOICE_MAX_SECONDS, readCappedMembershipVoiceContext,
+  readCappedMembershipVoiceDestination } from
+  "../../../shared/capped-membership-voice-context";
 import { PersonalMcpInstallationKeyStore } from "./personal-mcp-installation-key-store";
 import { PersonalMcpCredentialStore } from "./personal-mcp-credential-store";
 import { PersonalMcpServiceIdentityStore } from
@@ -69,10 +120,11 @@ import { isPersonalMcpP1WebsiteConfigured } from
 import { isCodexMirrorBuildEnabled, isSignedP1SetupContractEnabled,
   resolvePersonalMcpP1RuntimeEnvironment } from
   "./personal-mcp-p1-release-config";
-import { resolveDesktopAuth0RuntimeEnvironment, resolveDesktopFriendsCoordinationOrigin } from
+import { resolveDesktopAuth0RuntimeEnvironment, resolveDesktopFriendsCoordinationOrigin,
+  type DesktopG8QualificationProfile } from
   "./auth0-public-release-config";
 import { createFriendsPartiesSessionStorage } from "./friends-parties-session-storage";
-import { resolvePersonalMcpP1LocalAvailability } from
+import { inspectPersonalMcpP1Build } from
   "./personal-mcp-p1-availability";
 import { CivilizationRoutesKeyStore, validCivilizationRoutesKey } from "./civilization-routes-key-store";
 import { CivilizationMapsBrowserKeyStore, validCivilizationMapsBrowserKey } from "./civilization-maps-browser-key-store";
@@ -84,12 +136,29 @@ import { DESKTOP_LIVE_CONNECTION_CHANNEL, DESKTOP_SOLAR_EDITORIAL_CHANNEL } from
 import { createSolarEditorialWorker } from "./solar-editorial-worker";
 import { MessageCloudController, shouldThrottleRendererForMessageCloud } from "./message-cloud";
 import { FriendPublisherTiming } from "./friend-publisher-timing";
-import { CodexConversationReader, codexMirrorTaskFromOwnerGrant, findInstalledCodexDesktopBinary,
+import { failDelegatedFriendStart, unverifiedDelegatedFriendStart } from
+  "./friend-stream-agent-rollback";
+import { dispatchFriendStreamStartAfterPreflight } from
+  "./friend-stream-agent-preflight";
+import { CodexConversationReader, codexMirrorTaskFromOwnerGrant, codexPlayChatFromResidentStatus, findInstalledCodexDesktopBinary,
   isRetryableCodexMirrorReadFailure } from "./codex-conversation-reader";
-import { CodexStreamReadGrants, isCodexStreamRoomId } from "./codex-stream-read-grants";
+import { connectCodexRecoveryProxy, quitInstalledCodexDesktop,
+  recoverCodexGoal, selectCodexRecoveryTarget } from "./codex-goal-recovery";
+import { CodexStreamReadGrants, grantMatchesBoundRequest, isCodexStreamRoomId,
+  preferCurrentContractGrants, type CodexStreamGrantPurpose } from
+  "./codex-stream-read-grants";
 import { discordStreamSourceRef } from "../../../shared/discord-stream-selection";
+import { codexThreadIdFromLink, codexThreadIdSchema } from "../../../shared/discord-stream-selection";
+import { friendStreamSourceSchema, friendStreamSelectedAudienceSchema } from
+  "../../../shared/helix-friend-stream";
+import { friendStreamAgentAckSchema, type FriendStreamAgentAck,
+  type FriendStreamAgentCommand } from "../../../shared/desktop-friend-stream-agent-control";
+import { runAgentTurn, wireSimulatorOwner } from "./installed-simulator-bridge";
 declare const __CASIMIR_PRIVATE_LOCAL_MVP__: boolean;
+declare const __CASIMIR_SUBSCRIBER_REHEARSAL__: boolean;
+declare const __CASIMIR_WINDOW_PREVIEW_CAPTURE__: boolean;
 declare const __CASIMIR_DESKTOP_RELEASE__: boolean;
+declare const __CASIMIR_DESKTOP_G8_QUALIFICATION__: DesktopG8QualificationProfile | null;
 declare const __CASIMIR_PERSONAL_MCP_PUBLIC_RELEASE_CONFIG__: unknown;
 import { rendererLoadDiagnosticLabel, type RendererLoadDiagnostic } from "./renderer-load-diagnostic";
 import { createSolarObservationOwnerGuard, createSolarObservationSaver, isSolarObservationSaveSenderTrusted,
@@ -119,6 +188,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   renameSync,
   rmSync,
   writeFileSync,
@@ -131,6 +201,9 @@ import { loadSignedInstalledPackageProof } from
 import { approvedContractResponsesSession } from "./setup-contract-responses-authorization";
 import { approvedContractDiscordSource, filterCurrentContractDiscordGrants } from
   "./setup-contract-discord-authorization";
+import { approvedContractFriendSource, projectCurrentContractFriendGrants } from
+  "./setup-contract-friend-authorization";
+import { currentSetupContractCodexGrants } from "./setup-contract-codex-grants";
 import { claimSetupContractResponsesGrant } from "./setup-contract-responses-grant-ledger";
 import { openResponsesContinuationLedger, stopResponsesContinuationLedgers } from
   "./setup-contract-responses-continuation-ledger";
@@ -154,6 +227,7 @@ import { parseDesktopMcpTunnelStartRequest } from
 import {
   DESKTOP_AUTH0_ACCOUNT_LINK_CALLBACK_PATH,
   DESKTOP_AUTH0_ACCOUNT_LINK_COMPLETION_SCHEMA,
+  DESKTOP_AUTH0_ROOM_CONNECTION_STATUS_PATH,
 } from "../../../shared/desktop-auth0-account-link";
 import {
   DESKTOP_AUTH0_STEP_UP_CALLBACK_PATH,
@@ -202,15 +276,22 @@ import {
   DESKTOP_PRIVATE_CLOCK_REVOKE_CHANNEL,
   DESKTOP_ROOM_SERVICE_OPEN_CHANNEL,
   DESKTOP_PUBLISHER_ACCOUNT_OPEN_CHANNEL,
+  DESKTOP_REMOTE_WORK_APPROVAL_OPEN_CHANNEL,
+  DESKTOP_REMOTE_WORK_JOBS_OPEN_CHANNEL,
+  DESKTOP_CODEX_PLAY_CHAT_READ_CHANNEL,
   DESKTOP_MANAGED_AI_DEVICE_LINK_CHANNEL,
   DESKTOP_PERSONAL_MCP_DEVICE_REGISTRATION_CHANNEL,
   DESKTOP_PERSONAL_MCP_P1_CONNECTION_CHANNEL,
   DESKTOP_PERSONAL_MCP_P1_COMPLETION_CHANNEL,
+  DESKTOP_SUBSCRIBER_AGENT_CHAT_CHANNEL,
+  DESKTOP_SUBSCRIBER_CHAT_CHANGED_CHANNEL,
   DESKTOP_MANAGED_AI_TEXT_TURN_CHANNEL,
   DESKTOP_CAPPED_MEMBERSHIP_STATUS_CHANNEL,
   DESKTOP_CAPPED_MEMBERSHIP_TEXT_TURN_CHANNEL,
   DESKTOP_CAPPED_MEMBERSHIP_AGENT_PROBE_CHANNEL,
+  DESKTOP_CAPPED_MEMBERSHIP_AGENT_BRIEF_CHANNEL, DESKTOP_PRIVATE_SPIKE_PLAN_CHANNEL,
   DESKTOP_CAPPED_MEMBERSHIP_VOICE_START_CHANNEL,
+  DESKTOP_CAPPED_MEMBERSHIP_VOICE_STOP_CHANNEL,
   DESKTOP_RESPONSES_ACTION_ONCE_CHANNEL,
   DESKTOP_RESPONSES_ACTION_SESSION_CHANNEL,
   DESKTOP_DISCORD_ISOLATED_TRANSCRIPTION_CHANNEL,
@@ -249,6 +330,8 @@ import {
   DESKTOP_CODEX_MIRROR_READ_CHANNEL,
   DESKTOP_CODEX_STREAM_GRANTS_CHANNEL,
   DESKTOP_FRIEND_PUBLISHER_TIMING_CHANNEL,
+  DESKTOP_FRIEND_STREAM_AGENT_COMMAND_CHANNEL,
+  DESKTOP_FRIEND_STREAM_AGENT_ACK_CHANNEL,
   DESKTOP_DISCORD_PERSONAL_STREAM_CHANNEL,
   DESKTOP_MESSAGE_CLOUD_STOP_CHANNEL,
   DESKTOP_MESSAGE_CLOUD_STATUS_CHANNEL,
@@ -270,6 +353,7 @@ import { DesktopUpdateController, getDesktopUpdatePublisher } from "./updater";
 import { inspectMinecraftProcessForPrivateRestart, readPrivateDevUpdateState,
   resolvePrivateDevUpdateContext, startPrivateDevHandoff } from "./private-dev-update";
 import { installDesktopSessionSecurity } from "./security";
+import { installWindowPreviewCapture, registerWindowPreviewScheme } from "./window-preview-capture";
 import { clearDesktopEphemeralWebCaches } from "./web-cache-lifecycle";
 import { readPreferredDesktopPort, rememberHealthyDesktopPort, reserveDesktopLoopbackPort } from "./loopback-origin";
 import { DesktopMcpTunnelController } from "./mcp-tunnel";
@@ -292,8 +376,13 @@ import {
   type Auth0LoopbackCallbackLease,
 } from "./auth0-loopback-callback";
 import {
+  DESKTOP_AUTH0_PROFILE_REQUEST_TIMEOUT_MS,
+  waitForDesktopAuth0ProfileClaim,
+} from "./auth0-desktop-profile-claim";
+import {
   buildDesktopServiceEnvironment,
   resolveDesktopRoomAuthority,
+  resolveDesktopServiceHeapLimitMb,
   resolveDesktopUserDataOverride,
 } from "./service-environment";
 import {
@@ -320,10 +409,15 @@ import {
   isDesktopSetupContractDiscordStreamReadAllowed,
   isDesktopPersonalWorkstationPresentationAllowed,
   isDesktopWorkstationPresentationAllowed,
+  DesktopFriendStreamDiagnosticError,
   startDesktopMcpTunnelTransitionBroker,
   type DesktopMcpTunnelTransitionBroker,
   type DesktopMcpTunnelTransitionBrokerRequest,
   type DesktopWorkstationPresentRequest,
+  type DesktopPersonalMcpFriendStreamControlRequest,
+  type DesktopPersonalMcpFriendStreamControlResult,
+  type DesktopFriendStreamDiagnosticStage,
+  type DesktopFriendStreamDiagnosticCode,
 } from "./mcp-tunnel-transition-broker";
 import {
   autoStartReadOnlyAfterAccountRestore,
@@ -335,7 +429,8 @@ import {
 import {
   ensureDelegatedActiveDesktopAccount,
   parseActiveDesktopAccount,
-  resolveActiveDesktopAccountFromCookie,
+  readActiveDesktopSessionCookie, resolveActiveDesktopAccountFromCookie, readSubscriberDesktopIdentity, readSubscriberRoomReadiness,
+  checkSubscriberSpikeRooms,
   resolveTunnelStatusAccount,
   sameActiveDesktopAccountSession,
   type ActiveDesktopAccount,
@@ -354,6 +449,9 @@ import {
 import {
   clearDesktopMinecraftIntegratedWorld,
   inspectDesktopMinecraftIntegratedWorld,
+  inspectSpikeSaveDirectory,
+  inspectSelectedMinecraftWorldDirectory,
+  isCurrentDesktopMinecraftWorld,
   saveDesktopMinecraftIntegratedWorld,
 } from "./minecraft-integrated-world";
 import {
@@ -374,22 +472,29 @@ import type { HelixEnvironmentMissionNativeHudIdentity } from
 
 installProcessOutputGuards();
 
+const windowPreviewCaptureEnabled = process.platform === "win32" &&
+  typeof __CASIMIR_WINDOW_PREVIEW_CAPTURE__ !== "undefined" && __CASIMIR_WINDOW_PREVIEW_CAPTURE__;
+if (windowPreviewCaptureEnabled) registerWindowPreviewScheme();
+
 const desktopReleaseBuild = typeof __CASIMIR_DESKTOP_RELEASE__ !== "undefined" &&
   __CASIMIR_DESKTOP_RELEASE__ === true;
+const g8Qualification = typeof __CASIMIR_DESKTOP_G8_QUALIFICATION__ !== "undefined"
+  ? __CASIMIR_DESKTOP_G8_QUALIFICATION__ : null;
 const desktopAuth0Environment = resolveDesktopAuth0RuntimeEnvironment({
   releaseBuild: desktopReleaseBuild,
   processEnv: process.env,
+  qualificationProfile: g8Qualification,
 });
 const personalP1Environment = resolvePersonalMcpP1RuntimeEnvironment({
-  releaseBuild: desktopReleaseBuild,
+  releaseBuild: desktopReleaseBuild || g8Qualification !== null,
   compiledConfig:
     typeof __CASIMIR_PERSONAL_MCP_PUBLIC_RELEASE_CONFIG__ !== "undefined"
       ? __CASIMIR_PERSONAL_MCP_PUBLIC_RELEASE_CONFIG__ : null,
   processEnv: desktopAuth0Environment,
 });
+if (g8Qualification) personalP1Environment.CASIMIR_PRIVATE_SETUP_CONTRACT = "1";
 
 const DESKTOP_SESSION_HEADER = "X-Casimir-Desktop-Session";
-const SERVICE_HEAP_LIMIT_MB = 1_024;
 const SERVICE_READY_TIMEOUT_MS = 90_000;
 const SERVICE_READY_POLL_MS = 250;
 const SERVICE_READY_REQUEST_TIMEOUT_MS = 1_500;
@@ -401,6 +506,8 @@ type DesktopRuntime = {
   origin: string;
   secret: string;
   routesConfigSecret: string;
+  spikeStartupSecret: string;
+  spikeBountyRecorder: ReturnType<typeof createPrivateSpikeBountyRecorder>;
   startupJournal: StartupJournal;
   port: number;
   providerCredentialBroker: DesktopProviderCredentialBroker;
@@ -419,6 +526,8 @@ type DesktopRuntime = {
 };
 
 let desktopRuntime: DesktopRuntime | null = null;
+const subscriberSpikeTransfer = new SubscriberSpikeTransfer();
+const subscriberSpikeStorage = new SubscriberSpikeStorage();
 let localMusicDesktop: ReturnType<typeof createMusicDesktop> | null = null;
 let streamGrantsForSetupRead: CodexStreamReadGrants | null = null;
 let mcpTunnelController: DesktopMcpTunnelController | null = null;
@@ -431,6 +540,16 @@ let stopEnvironmentMissionHud: (() => void) | null = null;
 let messageCloudController: MessageCloudController | null = null;
 let stopMessageCloud: ((reason?: string) => void) | null = null;
 let stopFriendPublisherTiming: (() => void) | null = null;
+let delegatedFriendCommandInFlight = false;
+const delegatedFriendIdempotency = new Map<string, {
+  binding: string; audience: string; expiresAtMs: number;
+  result: DesktopPersonalMcpFriendStreamControlResult;
+}>();
+const pendingFriendAgentAcks = new Map<string, {
+  window: BrowserWindow; requestId: string; action: "start" | "stop";
+  resolve: (ack: FriendStreamAgentAck) => void;
+  reject: (error: Error) => void;
+}>();
 let mcpFullLeaseTimer: NodeJS.Timeout | null = null;
 let mcpTransitionGeneration = 0;
 let mcpBootstrapGeneration = 0;
@@ -467,6 +586,10 @@ const desktopQuitCoordinator = new DesktopQuitCoordinator({
   },
 });
 let pendingAuth0Callback: string | null = null;
+let pendingRemoteWorkLaunch = readSingleRemoteWorkLaunch(process.argv);
+const flushRemoteWorkLaunch = (window: BrowserWindow, origin: string) => {
+  if (pendingRemoteWorkLaunch && deliverRemoteWorkLaunch(window, origin, pendingRemoteWorkLaunch)) pendingRemoteWorkLaunch = null;
+};
 let activeAuth0LoopbackCallback: Auth0LoopbackCallbackLease | null = null;
 let activeAuth0ProfileCallback: Auth0LoopbackCallbackLease | null = null;
 let activePersonalMcpDeviceRegistration:
@@ -502,6 +625,7 @@ pendingAuth0Callback = extractDesktopAuth0Callback(process.argv);
 const explicitUserDataPath = resolveDesktopUserDataOverride(
   app.commandLine.getSwitchValue("user-data-dir"),
 );
+const organicMinecraftTestRequested = app.commandLine.hasSwitch("organic-minecraft-test");
 const updateProfileSelection = selectDesktopUpdateProfile({
     appDataPath: app.getPath("appData"),
     currentVersion: app.getVersion(),
@@ -514,11 +638,30 @@ const configuredUserDataPath = updateProfileSelection.path;
 const desktopProfile = resolveDesktopProfile({
   privateLocalMvp: typeof __CASIMIR_PRIVATE_LOCAL_MVP__ !== "undefined" && __CASIMIR_PRIVATE_LOCAL_MVP__,
   defaultUserDataPath: app.getPath("userData"),
+  // On Windows Electron has already applied --user-data-dir to getPath("userData").
+  unoverriddenUserDataPath: path.join(app.getPath("appData"), app.getName()),
   localAppDataPath: process.env.LOCALAPPDATA,
   overridePath: configuredUserDataPath,
 });
+const organicMinecraftTestLaunch = organicMinecraftTestRequested && app.isPackaged &&
+  typeof __CASIMIR_PRIVATE_LOCAL_MVP__ !== "undefined" && __CASIMIR_PRIVATE_LOCAL_MVP__ &&
+  explicitUserDataPath !== null && desktopProfile.isolatedTestProfile;
 if (desktopProfile.userDataPath !== app.getPath("userData")) {
   app.setPath("userData", desktopProfile.userDataPath);
+}
+const subscriberRehearsal = typeof __CASIMIR_SUBSCRIBER_REHEARSAL__ !== "undefined" &&
+  __CASIMIR_SUBSCRIBER_REHEARSAL__ && process.env.CASIMIR_LOCAL_SUBSCRIBER_REHEARSAL === "1";
+// Qualify hosted grants only on the isolated private build. Neither a public
+// installation nor the local allowance simulator can enter this path.
+const managedSpikeAccess = !subscriberRehearsal && app.isPackaged && desktopProfile.isolatedTestProfile &&
+  typeof __CASIMIR_PRIVATE_LOCAL_MVP__ !== "undefined" && __CASIMIR_PRIVATE_LOCAL_MVP__ &&
+  personalP1Environment.CASIMIR_PRIVATE_SETUP_CONTRACT === "1";
+if (subscriberRehearsal) {
+  const root = process.env.LOCALAPPDATA;
+  const expected = root && path.join(realpathSync(root), "CasimirBot-private-validation", "subscriber-postcard-rehearsal");
+  if (!app.isPackaged || !desktopProfile.isolatedTestProfile || !expected ||
+      path.relative(expected, realpathSync(app.getPath("userData"))) !== "")
+    throw Error("Subscriber rehearsal requires its dedicated isolated profile.");
 }
 
 const delay = (milliseconds: number) =>
@@ -662,6 +805,7 @@ const resolveActiveDesktopAccount = async (
   runtime: DesktopRuntime,
   rendererSession: Session,
   signal?: AbortSignal,
+  socketTimeoutMs?: number,
 ): Promise<ActiveDesktopAccount> => {
   if (process.env.CASIMIR_LOCAL_ACCOUNT_CALLSITE_DIAGNOSTIC === "1") {
     // Local-only diagnosis: record call sites and counts, never account data.
@@ -691,7 +835,7 @@ const resolveActiveDesktopAccount = async (
         credentials: "include",
         signal,
         headers: { Accept: "application/json" },
-      }, runtime.secret),
+      }, runtime.secret, socketTimeoutMs),
   });
 };
 
@@ -849,7 +993,13 @@ const startDesktopService = async (): Promise<DesktopRuntime> => {
   const liveConnectionStore = new LiveConnectionStore({
     userDataPath, storage: safeStorage, launcherKey: process.env.OPENAI_API_KEY,
   });
-  const managedAiDeviceLinkClient = new ManagedAiDeviceLinkClient({
+  const managedAiDeviceLinkClient = typeof __CASIMIR_SUBSCRIBER_REHEARSAL__ !== "undefined" &&
+    __CASIMIR_SUBSCRIBER_REHEARSAL__ && subscriberRehearsal
+    ? new (await import("./private-subscriber-rehearsal")).PrivateSubscriberRehearsal({
+      userDataPath: path.join(userDataPath, "simulated-device"), storage: safeStorage,
+      fetchImpl: async () => { throw Error("Local rehearsal has no external funding connection"); },
+    })
+    : new ManagedAiDeviceLinkClient({
     userDataPath, storage: safeStorage,
     openExternal: url => shell.openExternal(url),
     // A packaged app always uses the fixed publisher. Local development can
@@ -870,8 +1020,28 @@ const startDesktopService = async (): Promise<DesktopRuntime> => {
   const providerCredentialBroker =
     await startDesktopProviderCredentialBroker({
       keyring: providerCredentialKeyring,
+      residentHuskRehearsalCue: createResidentHuskRehearsalCue(
+        process.env.CASIMIR_DESKTOP_SPIKE_HUSK_REHEARSAL_CONFIG),
       openAiApiKey: process.env.OPENAI_API_KEY,
-      validateContractResponsesGrant: async (requestId, ownerSessionId) => {
+      requestSubscriberSpikeChoice: (body, onDispatch) => subscriberSpikeTransfer.choose(body, onDispatch),
+      requestSubscriberSpikeTactic: body => subscriberSpikeTransfer.chooseTactic(body),
+      observeSpikePreview: body => subscriberSpikeStorage.preview(body),
+      requestSubscriberStorageChoice: body => subscriberSpikeStorage.choose(body),
+      readMembershipHostedRoomSetup: async profileId => {
+        const runtime = desktopRuntime;
+        const ownerWindow = mainWindow;
+        if (!runtime || !ownerWindow || ownerWindow.isDestroyed() || quitting ||
+            !isTrustedRendererUrl(ownerWindow.webContents.getURL(), runtime.origin)) return false;
+        const ownerSession = ownerWindow.webContents.session;
+        const account = await resolveActiveDesktopAccount(runtime, ownerSession, AbortSignal.timeout(2_000));
+        if (account.profileId !== profileId) return false;
+        const status = await managedAiDeviceLinkClient.cappedStatus(profileId);
+        if (status.hostedRoomSetupAvailable !== true) return false;
+        const current = await resolveActiveDesktopAccount(runtime, ownerSession, AbortSignal.timeout(2_000));
+        return desktopRuntime === runtime && mainWindow === ownerWindow && !ownerWindow.isDestroyed() &&
+          !quitting && sameActiveDesktopAccountSession(account, current);
+      },
+      validateContractResponsesGrant: async (requestId, ownerSessionId, use) => {
         const runtime = desktopRuntime;
         const ownerWindow = mainWindow;
         if (!runtime?.setupContractPackageIdentity || !ownerWindow ||
@@ -893,14 +1063,17 @@ const startDesktopService = async (): Promise<DesktopRuntime> => {
               headers: { Accept: "application/json", Origin: runtime.origin },
               signal: AbortSignal.timeout(5_000),
             });
-          if (!result.ok) return false;
+          if (!result.ok)
+            return (use === "resident_program" || use === "resident_storage" || use === "resident_tactics") &&
+              (result.status === 408 || result.status === 429 || result.status >= 500)
+              ? "unavailable" : false;
           const body = await result.json();
           const current = approvedContractResponsesSession({
             body, requestId,
             profileRef: account.profileId, deviceRef: deviceIdentity.deviceId,
             executableSha256: runtime.setupContractPackageIdentity.executableSha256,
             packageSha256: runtime.setupContractPackageIdentity.packageSha256,
-            nowMs: Date.now(),
+            nowMs: Date.now(), use,
             expectedConnectionKind: account.accountType === "user"
               ? "personal_stdio" : "developer_tunnel",
             verifiedPrivateUpdate: account.accountType === "developer" &&
@@ -916,7 +1089,13 @@ const startDesktopService = async (): Promise<DesktopRuntime> => {
           return stillActive.sessionId === ownerSessionId &&
             stillActive.profileId === account.profileId &&
             ownerWindow === mainWindow && !ownerWindow.isDestroyed();
-        } catch { return false; }
+        } catch (error) {
+          // An unreadable check gives the broker no authority to dispatch, but
+          // it also does not establish that the owner revoked the allowance.
+          return (use === "resident_program" || use === "resident_storage" || use === "resident_tactics") &&
+            !(error instanceof Error && error.message === "mcp_tunnel_active_account_session_required")
+            ? "unavailable" : false;
+        }
       },
       resolveOpenAiApiKey: async (requesterRef, approvedOwnerSessionId) => {
         // The server supplies a hash of its admitted session, never a profile chosen by the caller.
@@ -978,6 +1157,7 @@ const startDesktopService = async (): Promise<DesktopRuntime> => {
   const secret = randomBytes(32).toString("base64url");
   const personalMcpServiceEpoch = randomBytes(32).toString("base64url");
   const routesConfigSecret = randomBytes(32).toString("base64url");
+  const spikeStartupSecret = randomBytes(32).toString("base64url");
   const presentWorkstation = async (
     request: Pick<DesktopWorkstationPresentRequest, "panelId" | "targetId" | "controlId">,
     runtime: DesktopRuntime,
@@ -991,7 +1171,9 @@ const startDesktopService = async (): Promise<DesktopRuntime> => {
       panelId: request.panelId,
       ...(request.targetId ? { targetId: request.targetId } : {}),
       ...(request.controlId ? { controlId: request.controlId } : {}),
-      label: request.controlId
+      label: request.panelId === "project-window-preview" && request.targetId === "window-preview-result"
+        ? "Window Preview"
+        : request.controlId
         ? "Review the highlighted human-only control. CasimirBot will not activate it for you."
         : request.targetId === "account-session-sign-in"
           ? "Sign in to the local CasimirBot profile before linking agent access."
@@ -1154,7 +1336,8 @@ const startDesktopService = async (): Promise<DesktopRuntime> => {
               personalOwnerSessionId)) {
           throw new Error("setup_codex_grants_read_owner_mismatch");
         }
-        const localGrants = streamGrants.list(account.profileId);
+        const purpose = request.purpose ?? "discord";
+        const localGrants = streamGrants.list(account.profileId, purpose);
         const tunnel = mcpTunnelController?.getState();
         const nativeReady = account.accountType === "user" ||
           tunnel?.ready === true && tunnel.scope === "full_helix_agent";
@@ -1169,7 +1352,7 @@ const startDesktopService = async (): Promise<DesktopRuntime> => {
             }).catch(() => null);
           if (response?.ok) contractBody = await response.json().catch(() => null);
         }
-        const currentGrants = filterCurrentContractDiscordGrants(localGrants, {
+        const currentGrants = currentSetupContractCodexGrants(localGrants, {
           body: contractBody, profileRef: account.profileId,
           deviceRef: deviceIdentity.deviceId,
           executableSha256: runtime.setupContractPackageIdentity?.executableSha256 ?? "",
@@ -1181,7 +1364,7 @@ const startDesktopService = async (): Promise<DesktopRuntime> => {
             await verifiedSelectedScopePrivateUpdate(contractBody),
           verifiedSignedUpdate: account.accountType === "user" &&
             Boolean(runtime.signedSetupContractPackageVersion),
-        });
+        }, { purpose, contractRequestId: request.contractRequestId });
         return { profileRef: account.profileId, deviceRef: streamGrants.deviceRef,
           grants: currentGrants.map(grant => ({ sourceRef: grant.sourceRef })) };
       } : undefined,
@@ -1338,6 +1521,9 @@ const startDesktopService = async (): Promise<DesktopRuntime> => {
           operation: { kind: "inspect" } });
         return response.result;
       } : undefined,
+      onPersonalMcpFriendStreamControl: setupContractEnabled
+        ? (request, signal) => controlPersonalMcpFriendStream(request, signal)
+        : undefined,
       onPersonalMcpVoiceControl: setupContractEnabled ? async request => {
         const runtime = desktopRuntime;
         const window = mainWindow;
@@ -1507,15 +1693,20 @@ const startDesktopService = async (): Promise<DesktopRuntime> => {
             request.installationId !== personalMcpInstallationId ||
             !isTrustedRendererUrl(window.webContents.getURL(), runtime.origin)) return false;
         const rendererSession = window.webContents.session;
+        // A snapshot write can stall the installed service for several seconds.
+        // Recheck the live cookie after the wait, even if the renderer is unchanged.
         const account = await resolveActiveDesktopAccount(
-          runtime, rendererSession, AbortSignal.timeout(5_000),
+          runtime, rendererSession, AbortSignal.timeout(12_000),
         ).catch(() => null);
+        if (!account || account.sessionId !== request.sessionId ||
+            await readActiveDesktopSessionCookie(() => rendererSession.cookies.get({
+              url: runtime.origin, name: "helix_session",
+            })).catch(() => null) !== request.sessionId) return false;
         return window === mainWindow && !window.isDestroyed() && !quitting &&
           window.webContents.session === rendererSession &&
           isTrustedRendererUrl(window.webContents.getURL(), runtime.origin) &&
-          account?.baseAccountType === "user" &&
-          account.profileId === request.profileId &&
-          account.sessionId === request.sessionId;
+          account.baseAccountType === "user" &&
+          account.profileId === request.profileId;
       },
       onPrivateClockObserve: (request, signal) => {
         if (!privateClockMcpHandler) throw Error("private_clock_broker_unavailable");
@@ -1608,6 +1799,7 @@ const startDesktopService = async (): Promise<DesktopRuntime> => {
       throw error;
     });
   let child: ChildProcessByStdio<null, Readable, Readable>;
+  let spikeBountyRecorder: DesktopRuntime["spikeBountyRecorder"] = null;
   let setupContractPackageIdentity: DesktopRuntime["setupContractPackageIdentity"];
   let signedSetupContractPackageVersion: string | null = null;
   const setupContractPrivateUpdateContext = resolvePrivateDevUpdateContext(
@@ -1642,41 +1834,61 @@ const startDesktopService = async (): Promise<DesktopRuntime> => {
           signedSetupContractPackageVersion = proof.version;
       }
     }
+    const serviceHeapLimitMb = resolveDesktopServiceHeapLimitMb(userDataPath);
+    appendStartupJournal(startupJournal, "host", `service_heap_limit_mb=${serviceHeapLimitMb}`, secret);
+    const desktopServiceEnvironment = buildDesktopServiceEnvironment({
+      processEnv: personalP1Environment,
+      releaseBuild: desktopReleaseBuild,
+      onWorkPilotPairConflict: () => appendStartupJournal(startupJournal, "host",
+        "remote_work_simulator_disabled=conflicting_pilot_roles", secret),
+      privateBuild: typeof __CASIMIR_PRIVATE_LOCAL_MVP__ !== "undefined" &&
+        __CASIMIR_PRIVATE_LOCAL_MVP__,
+      packagedBuild: app.isPackaged,
+      isolatedTestProfile: explicitUserDataPath !== null && desktopProfile.isolatedTestProfile,
+      g8Qualification: g8Qualification !== null,
+      organicMinecraftTest: organicMinecraftTestLaunch,
+      signedP1SetupContract: signedP1SetupContractEnabled,
+      setupContractExecutableSha256:
+        setupContractPackageIdentity?.executableSha256,
+      setupContractPackageSha256:
+        setupContractPackageIdentity?.packageSha256,
+      signedSetupContractPackageVersion,
+      setupContractPrivateChannelRoot:
+        setupContractPrivateUpdateContext?.desktopRoot,
+      setupContractRunningBuild:
+        setupContractPrivateUpdateContext?.runningBuild,
+      programOAuthKey,
+      userDataPath: app.getPath("userData"),
+      serviceOrigin: origin,
+      providerCredentialBroker,
+      mcpTransitionBroker,
+      friendsPartiesCoordinationBroker,
+      deviceId: deviceIdentity.deviceId,
+    });
+    spikeBountyRecorder = createPrivateSpikeBountyRecorder(
+      typeof __CASIMIR_PRIVATE_LOCAL_MVP__ !== "undefined" && __CASIMIR_PRIVATE_LOCAL_MVP__,
+      desktopServiceEnvironment, userDataPath);
+    const simulatorPipe = app.isPackaged && !desktopReleaseBuild &&
+      typeof __CASIMIR_PRIVATE_LOCAL_MVP__ !== "undefined" && __CASIMIR_PRIVATE_LOCAL_MVP__;
     child = spawn(
       process.execPath,
-      [`--max-old-space-size=${SERVICE_HEAP_LIMIT_MB}`, serverEntry],
+      [`--max-old-space-size=${serviceHeapLimitMb}`, serverEntry],
       {
         cwd: runtimeRoot,
         env: {
-          ...buildDesktopServiceEnvironment({
-            processEnv: personalP1Environment,
-            privateBuild: typeof __CASIMIR_PRIVATE_LOCAL_MVP__ !== "undefined" &&
-              __CASIMIR_PRIVATE_LOCAL_MVP__,
-            packagedBuild: app.isPackaged,
-            signedP1SetupContract: signedP1SetupContractEnabled,
-            setupContractExecutableSha256:
-              setupContractPackageIdentity?.executableSha256,
-            setupContractPackageSha256:
-              setupContractPackageIdentity?.packageSha256,
-            signedSetupContractPackageVersion,
-            setupContractPrivateChannelRoot:
-              setupContractPrivateUpdateContext?.desktopRoot,
-            setupContractRunningBuild:
-              setupContractPrivateUpdateContext?.runningBuild,
-            programOAuthKey,
-            userDataPath: app.getPath("userData"),
-            serviceOrigin: origin,
-            providerCredentialBroker,
-            mcpTransitionBroker,
-            friendsPartiesCoordinationBroker,
-            deviceId: deviceIdentity.deviceId,
-          }),
+        ...desktopServiceEnvironment,
+        ...spikeBountyRecorder?.serviceEnv,
+        CASIMIR_SIMULATOR_JOURNAL: simulatorPipe ? path.join(userDataPath, "state", "simulator") : undefined,
+        CASIMIR_LOCAL_SUBSCRIBER_REHEARSAL: subscriberRehearsal ? "1" : "0",
+        CASIMIR_PRIVATE_MANAGED_SPIKE_ACCESS: managedSpikeAccess ? "1" : "0",
         ELECTRON_RUN_AS_NODE: "1",
         HELIX_LOCAL_MUSIC_BROKER_ORIGIN: localMusicBroker.origin,
         HELIX_LOCAL_MUSIC_BROKER_TOKEN: localMusicBroker.token,
         NODE_ENV: typeof __CASIMIR_PRIVATE_LOCAL_MVP__ !== "undefined" && __CASIMIR_PRIVATE_LOCAL_MVP__ ? "development" : "production",
+        ...(desktopReleaseBuild && app.isPackaged ? { CASIMIR_SPIKE_NATIVE_STARTUP_SECRET: spikeStartupSecret } : {}),
         ...(typeof __CASIMIR_PRIVATE_LOCAL_MVP__ !== "undefined" && __CASIMIR_PRIVATE_LOCAL_MVP__ ? {
           CASIMIR_LOCAL_HOSTED_MVP: "1",
+          CASIMIR_SPIKE_NATIVE_STARTUP_SECRET: spikeStartupSecret,
           CASIMIR_LOCAL_CANVAS_PATH: path.join(app.getPath("userData"), "state", "reference-canvas.json"),
         } : {}),
         FAST_BOOT: "0",
@@ -1712,10 +1924,16 @@ const startDesktopService = async (): Promise<DesktopRuntime> => {
         SKIP_VITE_MIDDLEWARE: "1",
         SKIP_MODULE_INIT: "1",
         },
-        stdio: ["ignore", "pipe", "pipe"],
+        stdio: simulatorPipe ? ["ignore", "pipe", "pipe", "ipc"] : ["ignore", "pipe", "pipe"],
         windowsHide: true,
       },
-    );
+    ) as ChildProcessByStdio<null, Readable, Readable>;
+    if (simulatorPipe) wireSimulatorOwner(child, dialog, () => {
+      const runtime = desktopRuntime, owner = mainWindow;
+      if (runtime?.child === child && owner && !owner.isDestroyed() &&
+          isTrustedRendererUrl(owner.webContents.getURL(), runtime.origin)) return owner;
+    }, owner => resolveActiveDesktopAccount(desktopRuntime!, owner.webContents.session, AbortSignal.timeout(2000)),
+      process.env.CASIMIR_DUCK_BROWSER_PREVIEW==="1" ? managedAiDeviceLinkClient : undefined);
   } catch (error) {
     await providerCredentialBroker.close();
     await friendsPartiesCoordinationBroker?.close();
@@ -1750,6 +1968,8 @@ const startDesktopService = async (): Promise<DesktopRuntime> => {
     origin,
     secret,
     routesConfigSecret,
+    spikeStartupSecret,
+    spikeBountyRecorder,
     port,
     providerCredentialBroker,
     liveConnectionStore,
@@ -1836,6 +2056,303 @@ const isTrustedRendererUrl = (value: string, origin: string): boolean => {
     return false;
   }
 };
+
+const sendFriendAgentCancel = (window: BrowserWindow,
+  command: FriendStreamAgentCommand & { action: "start" | "stop" }) => {
+  if (!window.isDestroyed() && !window.webContents.isDestroyed())
+    window.webContents.send(DESKTOP_FRIEND_STREAM_AGENT_COMMAND_CHANNEL,
+      { ...command, action: "cancel" satisfies FriendStreamAgentCommand["action"] });
+};
+
+/** A narrow native-to-owner-renderer handshake. It never clicks UI controls or
+ * accepts a source/audience from MCP. A missing ACK cannot be a success. */
+const sendFriendAgentCommand = (window: BrowserWindow,
+  command: FriendStreamAgentCommand & { action: "start" | "stop" },
+  signal: AbortSignal): Promise<FriendStreamAgentAck> =>
+  new Promise((resolve, reject) => {
+    if (signal.aborted || window.isDestroyed() || window.webContents.isDestroyed()) {
+      reject(new Error("friend_stream_agent_renderer_unavailable"));
+      return;
+    }
+    const finish = (error?: Error, ack?: FriendStreamAgentAck) => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", onAbort);
+      pendingFriendAgentAcks.delete(command.commandId);
+      if (error) {
+        if (command.action === "start") sendFriendAgentCancel(window, command);
+        reject(error);
+      } else if (ack) resolve(ack);
+    };
+    const onAbort = () => finish(new Error("friend_stream_agent_cancelled"));
+    const timer = setTimeout(() => finish(new Error("friend_stream_agent_ack_timeout")), 25_000);
+    pendingFriendAgentAcks.set(command.commandId, {
+      window, requestId: command.requestId, action: command.action,
+      resolve: ack => finish(undefined, ack), reject: error => finish(error),
+    });
+    signal.addEventListener("abort", onAbort, { once: true });
+    try { window.webContents.send(DESKTOP_FRIEND_STREAM_AGENT_COMMAND_CHANNEL, command); }
+    catch { finish(new Error("friend_stream_agent_renderer_unavailable")); }
+  });
+
+const friendStreamAgentDiagnosticCode = (
+  failure: unknown,
+): DesktopFriendStreamDiagnosticCode => {
+  if (!(failure instanceof Error)) return "unexpected";
+  switch (failure.message) {
+    case "friend_stream_agent_native_unavailable":
+    case "friend_stream_agent_command_busy":
+    case "friend_stream_agent_cancelled":
+    case "friend_stream_agent_ack_timeout":
+    case "friend_stream_agent_renderer_unavailable":
+      return "unavailable";
+    case "friend_stream_agent_target_invalid": return "target_invalid";
+    case "friend_stream_agent_owner_changed": return "owner_changed";
+    case "friend_stream_agent_contract_changed": return "contract_changed";
+    case "friend_stream_agent_idempotency_conflict": return "idempotency_conflict";
+    case "friend_stream_agent_idempotency_stale": return "idempotency_stale";
+    case "friend_stream_agent_postcondition_unavailable":
+      return "publisher_state_unavailable";
+    case "friend_stream_agent_postcondition_invalid":
+      return "publisher_state_invalid";
+    case "friend_stream_agent_renderer_denied": return "renderer_denied";
+    case "friend_stream_agent_postcondition_mismatch":
+      return "postcondition_mismatch";
+    default: return "unexpected";
+  }
+};
+
+async function controlPersonalMcpFriendStream(
+  request: DesktopPersonalMcpFriendStreamControlRequest,
+  signal: AbortSignal,
+): Promise<DesktopPersonalMcpFriendStreamControlResult> {
+  if (delegatedFriendCommandInFlight)
+    throw new DesktopFriendStreamDiagnosticError("preflight", "unavailable");
+  delegatedFriendCommandInFlight = true;
+  let diagnosticStage: DesktopFriendStreamDiagnosticStage = "preflight";
+  const dispatched = { command: null as
+    (FriendStreamAgentCommand & { action: "start" | "stop" }) | null };
+  let ownerWindow: BrowserWindow | null = null;
+  let rollback: { runtime: DesktopRuntime; sessionId: string;
+    revision: string; installationId: string } | null = null;
+  let alreadyStartedUnverified = false;
+  try {
+    const runtime = desktopRuntime;
+    const grants = streamGrantsForSetupRead;
+    const window = mainWindow;
+    ownerWindow = window;
+    if (!runtime || !window || !grants || window.isDestroyed() || quitting ||
+        personalP1Environment.CASIMIR_PERSONAL_MCP_P1_CONTEXT !== "1" ||
+        !isTrustedRendererUrl(window.webContents.getURL(), runtime.origin) ||
+        !runtime.setupContractPackageIdentity || signal.aborted)
+      throw new Error("friend_stream_agent_native_unavailable");
+    const packageIdentity = runtime.setupContractPackageIdentity;
+    const rendererSession = window.webContents.session;
+    const deviceId = loadOrCreateDesktopDeviceIdentity({
+      userDataPath: app.getPath("userData") }).deviceId;
+    const taskId = codexThreadIdSchema.safeParse(request.taskRef).success
+      ? request.taskRef.toLowerCase() : codexThreadIdFromLink(request.taskRef);
+    const sourceRef = taskId ? `codex-thread:${taskId}` : null;
+    if (!sourceRef || request.deviceId !== deviceId ||
+        !/^personal_mcp_grant:[a-f0-9]{64}$/u.test(request.accountSessionId))
+      throw new Error("friend_stream_agent_target_invalid");
+    const sameWindow = () => !quitting && window === mainWindow &&
+      !window.isDestroyed() && !window.webContents.isDestroyed() &&
+      window.webContents.session === rendererSession &&
+      isTrustedRendererUrl(window.webContents.getURL(), runtime.origin);
+    const assertCurrent = async (postcheck = false) => {
+      diagnosticStage = postcheck ? "approval_postcheck" : "owner_identity";
+      if (!sameWindow() || signal.aborted)
+        throw new Error("friend_stream_agent_owner_changed");
+      const account = await resolveActiveDesktopAccount(runtime,
+        rendererSession, AbortSignal.timeout(5_000));
+      if (account.accountType !== "user" || account.profileId !== request.profileId)
+        throw new Error("friend_stream_agent_owner_changed");
+      const identityResponse = await personalMcpP1AuthenticatedLoopbackFetch(
+        new URL("/api/account/session/native-identity", runtime.origin),
+        account.sessionId, { method: "GET", cache: "no-store",
+          credentials: "include", headers: { Accept: "application/json" },
+          signal: AbortSignal.timeout(5_000) }, runtime.secret);
+      const owner = identityResponse.ok ? parsePersonalMcpRegistrationAccount(
+        await identityResponse.json().catch(() => null)) : null;
+      if (!owner || owner.profileId !== request.profileId ||
+          owner.sessionId !== account.sessionId)
+        throw new Error("friend_stream_agent_owner_changed");
+      await createPersonalMcpP1NativeContextReader({
+        profileId: owner.profileId, sessionId: owner.sessionId,
+        auth0Subject: owner.auth0Subject,
+        deviceId, installationId: desktopPersonalMcpInstallationId(deviceId),
+        serviceOrigin: runtime.origin, desktopSecret: runtime.secret,
+        serviceEpoch: runtime.personalMcpServiceEpoch,
+      })();
+      if (!postcheck) diagnosticStage = "approval_and_grant";
+      const response = await personalMcpP1AuthenticatedLoopbackFetch(
+        new URL("/api/desktop/setup-contract/requests", runtime.origin),
+        owner.sessionId, { method: "GET", cache: "no-store",
+          credentials: "include", headers: { Accept: "application/json",
+            Origin: runtime.origin }, signal: AbortSignal.timeout(5_000) },
+        runtime.secret);
+      const body = response.ok ? await response.json().catch(() => null) : null;
+      const approved = approvedContractFriendSource({
+        body, requestId: request.requestId, sourceRef,
+        profileRef: owner.profileId, deviceRef: deviceId,
+        executableSha256: packageIdentity.executableSha256,
+        packageSha256: packageIdentity.packageSha256, nowMs: Date.now(),
+        expectedConnectionKind: "personal_stdio",
+        verifiedPrivateUpdate: false, verifiedSignedUpdate: false,
+      });
+      if (approved?.agentControl !== "start_stop" ||
+          !grants.list(owner.profileId, "friends").some(grant =>
+            grant.contractRequestId === request.requestId &&
+            grant.contractPurpose === "friends" &&
+            grant.sourceRef === sourceRef &&
+            grant.expiresAt !== undefined &&
+            Date.parse(grant.expiresAt) <= approved.expiresAtMs))
+        throw new Error("friend_stream_agent_contract_changed");
+      if (!sameWindow() || signal.aborted)
+        throw new Error("friend_stream_agent_owner_changed");
+      return { owner, approved };
+    };
+    const { owner, approved: initialApproval } = await assertCurrent();
+    const binding = JSON.stringify([request.profileId, request.accountSessionId,
+      request.deviceId, request.requestId, sourceRef, request.action,
+      request.expectedRevision ?? null]);
+    const audience = [...initialApproval.audienceProfiles].sort().join("\u0000");
+    for (const [key, entry] of delegatedFriendIdempotency)
+      if (entry.expiresAtMs <= Date.now()) delegatedFriendIdempotency.delete(key);
+    const previous = delegatedFriendIdempotency.get(request.idempotencyKey);
+    if (previous && (previous.binding !== binding || previous.audience !== audience))
+      throw new Error("friend_stream_agent_idempotency_conflict");
+    const readPublisherState = async () => {
+      const response = await rendererSession.fetch(
+        `${runtime.origin}/api/agi/friends-parties/streams/publisher-state`, {
+          method: "GET", cache: "no-store", credentials: "include",
+          headers: { Accept: "application/json", Origin: runtime.origin },
+          signal: AbortSignal.timeout(5_000),
+        });
+      const body = response.ok ? await response.json().catch(() => null) : null;
+      if (!body || body.schema !== "helix.friend_stream.response.v1" ||
+          body.ok !== true)
+        throw new Error("friend_stream_agent_postcondition_unavailable");
+      if (body.publisher === null) return null;
+      const state = body.publisher as Record<string, unknown> | undefined;
+      const source = friendStreamSourceSchema.safeParse(state?.source);
+      const selectedAudience = friendStreamSelectedAudienceSchema.safeParse(state?.audience);
+      if (!state || state.schema !== "helix.friend_stream.publisher_state.v1" ||
+          state.publisher_id !== owner.profileId ||
+          typeof state.revision !== "string" ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu.test(state.revision) ||
+          state.installation_id !== grants.deviceRef ||
+          state.session_is_current !== true ||
+          typeof state.lease_expires_at !== "string" ||
+          Date.parse(state.lease_expires_at) <= Date.now() ||
+          !source.success || !selectedAudience.success)
+        throw new Error("friend_stream_agent_postcondition_invalid");
+      return { revision: state.revision, source: source.data,
+        audience: selectedAudience.data };
+    };
+    const matchesApprovedScope = (state: NonNullable<Awaited<ReturnType<typeof readPublisherState>>>) =>
+      state.source.ref === sourceRef &&
+        state.source.kind === "codex" &&
+        state.audience.profiles.length === initialApproval.audienceProfiles.length &&
+        state.audience.profiles.every(profile =>
+          initialApproval.audienceProfiles.includes(profile));
+    const matchesApproved = (state: Awaited<ReturnType<typeof readPublisherState>>,
+      revision: string | undefined) => Boolean(state && revision &&
+        state.revision === revision && matchesApprovedScope(state));
+    if (previous) {
+      diagnosticStage = "publisher_state_before";
+      const preview = await readPublisherState();
+      if (request.action === "start" ?
+          !matchesApproved(preview, previous.result.revision) :
+          preview !== null)
+        throw new Error("friend_stream_agent_idempotency_stale");
+      return previous.result;
+    }
+    const dispatch = () => {
+      dispatched.command = { schema: "casimir.desktop.friend_stream_agent_command.v1",
+        commandId: randomUUID(), requestId: request.requestId,
+        action: request.action,
+        ...(request.expectedRevision ? { expectedRevision: request.expectedRevision } : {}) };
+      diagnosticStage = "renderer_command";
+      return sendFriendAgentCommand(window, dispatched.command, signal);
+    };
+    let ack: FriendStreamAgentAck;
+    if (request.action === "start") {
+      diagnosticStage = "publisher_state_before";
+      ack = await dispatchFriendStreamStartAfterPreflight({
+        readPublisherState, isApprovedPublisher: matchesApprovedScope, dispatch });
+    } else ack = await dispatch();
+    if (ack.status === "started" && ack.revision)
+      rollback = { runtime, sessionId: owner.sessionId, revision: ack.revision,
+        installationId: grants.deviceRef };
+    if (ack.status === "already_started") alreadyStartedUnverified = true;
+    if (ack.status === "failed" ||
+        request.action === "start" &&
+          (!ack.active || !ack.revision ||
+            ack.status !== "started" && ack.status !== "already_started") ||
+        request.action === "stop" &&
+          (ack.active || ack.status !== "stopped" &&
+            ack.status !== "already_stopped"))
+      throw new Error("friend_stream_agent_renderer_denied");
+    const { owner: currentOwner, approved: currentApproval } = await assertCurrent(true);
+    if (currentOwner.sessionId !== owner.sessionId ||
+        currentApproval.audienceProfiles.length !== initialApproval.audienceProfiles.length ||
+        currentApproval.audienceProfiles.some(profile =>
+          !initialApproval.audienceProfiles.includes(profile)))
+      throw new Error("friend_stream_agent_owner_changed");
+    diagnosticStage = "publisher_state_after";
+    const currentPreview = await readPublisherState();
+    if (request.action === "start" ?
+        !matchesApproved(currentPreview, ack.revision) :
+        currentPreview !== null)
+      throw new Error("friend_stream_agent_postcondition_mismatch");
+    const result = { status: ack.status, active: ack.active,
+      ...(ack.revision ? { revision: ack.revision } : {}) };
+    if (delegatedFriendIdempotency.size >= 64)
+      delegatedFriendIdempotency.delete(delegatedFriendIdempotency.keys().next().value!);
+    delegatedFriendIdempotency.set(request.idempotencyKey, { binding, audience,
+      expiresAtMs: currentApproval.expiresAtMs, result });
+    rollback = null;
+    alreadyStartedUnverified = false;
+    return result;
+  } catch (error) {
+    const command = dispatched.command;
+    if (command?.action === "start" && ownerWindow)
+      sendFriendAgentCancel(ownerWindow, command);
+    const target = rollback;
+    try {
+      return await failDelegatedFriendStart({ cause: error,
+        // A renderer may have committed /start before its ACK was lost. Without
+        // an exact revision to retire, its active state remains uncertain.
+        alreadyStarted: unverifiedDelegatedFriendStart({
+          commandDispatched: command?.action === "start",
+          exactNewRevisionKnown: Boolean(target),
+          alreadyStarted: alreadyStartedUnverified,
+        }),
+        // Exact revision/session/installation retirement is safe even if a newer
+        // publisher replaced this one. The server rejects a mismatched revision.
+        ...(target ? { retireNewRevision: () => personalMcpP1AuthenticatedLoopbackFetch(
+          new URL("/api/agi/friends-parties/streams/retire", target.runtime.origin),
+          target.sessionId, { method: "POST", cache: "no-store",
+            headers: { Accept: "application/json", "Content-Type": "application/json",
+              Origin: target.runtime.origin },
+            body: JSON.stringify({ revision: target.revision,
+              installation_id: target.installationId }),
+            signal: AbortSignal.timeout(5_000) }, target.runtime.secret) } : {}) });
+    } catch (failure) {
+      if (failure instanceof Error && (
+          failure.message === "friend_stream_agent_rollback_unconfirmed" ||
+          failure.message === "friend_stream_agent_active_unverified"))
+        throw failure;
+      if (request.action !== "start") throw failure;
+      throw new DesktopFriendStreamDiagnosticError(diagnosticStage,
+        friendStreamAgentDiagnosticCode(failure),
+        command ? "revision_retired" : "not_dispatched");
+    }
+  } finally {
+    delegatedFriendCommandInFlight = false;
+  }
+}
 
 const publishAuth0AccountLinkCompletion = (
   completion: Readonly<{
@@ -2119,11 +2636,12 @@ const closeDesktopAuth0LoopbackCallback = async (): Promise<void> => {
   await lease?.close();
 };
 
+type RestoreSubscriberReviews = (account:ActiveDesktopAccount)=>void;
 const registerDesktopIpc = (
   runtime: DesktopRuntime,
   codexIntegration: Awaited<ReturnType<typeof inspectCodexPluginIntegration>>,
   tunnelController: DesktopMcpTunnelController,
-): void => {
+): RestoreSubscriberReviews => {
   const privateUserData = app.getPath("userData");
   const musicDeviceId = loadOrCreateDesktopDeviceIdentity({ userDataPath: privateUserData }).deviceId;
   localMusicDesktop = createMusicDesktop({ userData: privateUserData, workerPath: runtime.musicWorkerPath,
@@ -2161,7 +2679,9 @@ const registerDesktopIpc = (
   });
   ipcMain.handle(DESKTOP_LOCAL_MUSIC_CHANNEL, (event, request: unknown, ...extra: unknown[]) =>
     extra.length ? { ok: false, error: "invalid_request" } : localMusicDesktop!.handle(event, request));
-  let cappedVoiceBusy = false;
+  let cappedVoiceStop: AbortController | null = null;
+  let requestCappedVoiceStop: (() => Promise<boolean>) | undefined;
+  let cappedVoiceStopTimer: ReturnType<typeof setTimeout> | undefined;
   const privateApp = createPrivateEnvironmentAppOwner<Session>({
     userDataPath: privateUserData,
     deviceId: loadOrCreateDesktopDeviceIdentity({ userDataPath: privateUserData }).deviceId,
@@ -2527,25 +3047,24 @@ const registerDesktopIpc = (
         : responsesNotReady("prior_allowance_inactive_or_mismatched");
     if (!await runtime.providerCredentialBroker.responsesActionProviderKeyAvailable(
       requesterRef, account.sessionId)) return responsesNotReady("provider_key_unavailable");
-    const continuationLedger = approvedScope.continueSelectedScopes
+    const continuationLedger = approvedScope.persistBudget
       ? openResponsesContinuationLedger(privateUserData, {
           requestId: approvedScope.requestId, profileRef: account.profileId,
           deviceRef: localDeveloperDevice.deviceId,
           maximumMicros: approvedScope.maximumMicros, maxCalls: 5_000,
           rateRevision: approvedScope.rate.revision,
-          expiresAtMs: Date.now() + approvedScope.lifetimeMs,
+          expiresAtMs: approvedScope.expiresAtMs,
         }) : null;
-    if (approvedScope.continueSelectedScopes && !continuationLedger)
+    if (approvedScope.persistBudget && !continuationLedger)
       return responsesNotReady("continuation_ledger_unavailable");
-    const grantClaim = approvedScope.continueSelectedScopes ? null :
+    const grantClaim = approvedScope.persistBudget ? null :
       claimSetupContractResponsesGrant(privateUserData,
         approvedScope.requestId);
-    if (!approvedScope.continueSelectedScopes && !grantClaim)
+    if (!approvedScope.persistBudget && !grantClaim)
       return responsesNotReady("grant_claim_unavailable");
-    const remainingMs = continuationLedger
-      ? Math.min(approvedScope.lifetimeMs,
-          continuationLedger.expiresAtMs - Date.now())
-      : approvedScope.lifetimeMs;
+    const expiresAtMs = Math.min(approvedScope.expiresAtMs,
+      continuationLedger?.expiresAtMs ?? approvedScope.expiresAtMs);
+    const remainingMs = expiresAtMs - Date.now();
     if (remainingMs < 60_000) {
       continuationLedger?.close();
       grantClaim?.rollbackIfUnissued();
@@ -2554,7 +3073,7 @@ const registerDesktopIpc = (
     const granted = runtime.providerCredentialBroker.authorizeResponsesActionSession({
       requesterRef, ownerSessionId: account.sessionId,
       model: RESPONSES_ACTION_PILOT_MODEL,
-      lifetimeMs: remainingMs, maxCalls: 5_000,
+      lifetimeMs: remainingMs, expiresAtMs, maxCalls: 5_000,
       costLimit: { maximumMicros: approvedScope.maximumMicros,
         rate: approvedScope.rate },
       contractRequestId: approvedScope.requestId,
@@ -2641,7 +3160,7 @@ const registerDesktopIpc = (
       const requesterRef = responsesActionRequesterForProfile(account.profileId);
       if (action === "state") {
         const state = runtime.providerCredentialBroker.responsesActionSessionState(
-          requesterRef, account.sessionId);
+          requesterRef, account.sessionId, true);
         const providerConfigured =
           await runtime.providerCredentialBroker.responsesActionProviderKeyAvailable(
             requesterRef, account.sessionId);
@@ -3141,6 +3660,21 @@ const registerDesktopIpc = (
     friendPublisherTiming.update(active);
     return { active: friendPublisherTiming.active };
   });
+  ipcMain.handle(DESKTOP_FRIEND_STREAM_AGENT_ACK_CHANNEL, (event, value: unknown) => {
+    assertTrustedRenderer(event.senderFrame?.url ?? "");
+    if (!mainWindow || event.sender !== mainWindow.webContents ||
+        event.senderFrame !== mainWindow.webContents.mainFrame || quitting)
+      throw new Error("friend_stream_agent_ack_sender_untrusted");
+    const parsed = friendStreamAgentAckSchema.safeParse(value);
+    if (!parsed.success) throw new Error("friend_stream_agent_ack_invalid");
+    const ack = parsed.data;
+    const pending = pendingFriendAgentAcks.get(ack.commandId);
+    if (!pending || pending.window !== mainWindow ||
+        pending.requestId !== ack.requestId || pending.action !== ack.action)
+      throw new Error("friend_stream_agent_ack_unexpected");
+    pending.resolve(ack);
+    return { accepted: true };
+  });
   messageCloudController = new MessageCloudController({
     openExternal: url => shell.openExternal(url),
     initialBounds: () => {
@@ -3190,30 +3724,50 @@ const registerDesktopIpc = (
       ? body.error : `http_${status}`;
     return new Error(`codex_mirror_target_${reason}`);
   };
-  const resolveCodexMirrorTarget = async (rendererSession: Session, bindingId: string,
-    chatId: string): Promise<string> => {
-    // Local-service stalls are not a grant denial. Retry only transport
-    // failures, never an HTTP rejection or an invalid owner grant. Both the
-    // main and floating readers still verify this exact target after reading.
-    for (let attempt = 0; attempt < 2; attempt++) {
-      let response: Awaited<ReturnType<Session["fetch"]>>;
-      try {
-        response = await rendererSession.fetch(`${runtime.origin}/api/account/session/agent-connections/reasoning-bindings/${encodeURIComponent(bindingId)}/codex-mirror-target`, {
-          method: "POST", cache: "no-store", credentials: "include",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ helix_conversation_id: chatId, approve_visible_transcript_read: true }),
-          signal: AbortSignal.timeout(8_000),
-        });
-      } catch {
-        if (attempt === 0) continue;
-        throw new Error("codex_mirror_target_transport_unavailable");
+  type MirrorTarget = { taskId: string; bindingEpoch: number };
+  const pendingMirrorTargets = new WeakMap<Session, Map<string, Promise<MirrorTarget>>>();
+  const resolveMirrorTargetForOwner = async (rendererSession: Session, bindingId: string,
+    chatId: string, sharePending = false) => {
+    const readCookie = () => readActiveDesktopSessionCookie(() => rendererSession.cookies.get({
+      url: runtime.origin, name: "helix_session",
+    }));
+    const ownerSessionId = await readCookie();
+    const key = JSON.stringify([ownerSessionId, bindingId, chatId]);
+    let pending = pendingMirrorTargets.get(rendererSession);
+    if (!pending) pendingMirrorTargets.set(rendererSession, pending = new Map());
+    const requests = pending;
+    let request = sharePending ? requests.get(key) : undefined;
+    if (!request) {
+      request = (async (): Promise<MirrorTarget> => {
+        let response: Awaited<ReturnType<Session["fetch"]>>;
+        try {
+          response = await rendererSession.fetch(`${runtime.origin}/api/account/session/agent-connections/reasoning-bindings/${encodeURIComponent(bindingId)}/codex-mirror-target`, {
+            method: "POST", cache: "no-store", credentials: "include",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ helix_conversation_id: chatId, approve_visible_transcript_read: true }),
+            signal: AbortSignal.timeout(20_000),
+          });
+        } catch { throw new Error("codex_mirror_target_transport_unavailable"); }
+        const body = await response.json().catch(() => null) as Record<string, unknown> | null;
+        if (!response.ok) throw mirrorTargetFailure(response.status, body);
+        const taskId = codexMirrorTaskFromOwnerGrant(body, bindingId);
+        if (typeof body?.binding_epoch !== "number" || !Number.isSafeInteger(body.binding_epoch) || body.binding_epoch < 1)
+          throw new Error("codex_mirror_target_epoch_invalid");
+        return { taskId, bindingEpoch: body.binding_epoch };
+      })();
+      if (sharePending) {
+        // Share only in-flight admission reads for the same cookie and
+        // selection. Post-read checks start after the transcript read.
+        request = request.finally(() => { requests.delete(key); });
+        requests.set(key, request);
       }
-      const body = await response.json().catch(() => null) as Record<string, unknown> | null;
-      if (!response.ok) throw mirrorTargetFailure(response.status, body);
-      return codexMirrorTaskFromOwnerGrant(body, bindingId);
     }
-    throw new Error("codex_mirror_target_transport_unavailable");
+    const target = await request;
+    if (await readCookie() !== ownerSessionId) throw new Error("codex_mirror_owner_grant_changed");
+    return { ...target, ownerSessionId };
   };
+  const resolveCodexMirrorTarget = async (rendererSession: Session, bindingId: string, chatId: string) =>
+    (await resolveMirrorTargetForOwner(rendererSession, bindingId, chatId)).taskId;
   const closeMessageCloud = (reason = "unspecified") => {
     mirrorDiagnostic(`closed:${reason}`);
     messageCloudIntentGeneration += 1;
@@ -3414,15 +3968,16 @@ const registerDesktopIpc = (
     const rendererSession = event.sender.session;
     let readReader: CodexConversationReader | null = null;
     let ownerResolvedTaskId: string | null = null;
-    let ownerProfileId: string | null = null;
-    let readStage: "account_before" | "target_before" | "reader" | "account_after" |
-      "target_after" = "account_before";
-    const resolveTarget = () => resolveCodexMirrorTarget(rendererSession, bindingId, chatId);
+    let ownerTarget: Awaited<ReturnType<typeof resolveMirrorTargetForOwner>> | null = null;
+    let readStage: "target_before" | "reader" | "target_after" = "target_before";
+    const resolveTarget = (sharePending = false) =>
+      resolveMirrorTargetForOwner(rendererSession, bindingId, chatId, sharePending);
+    const sameTarget = (current: Awaited<ReturnType<typeof resolveTarget>>) =>
+      ownerTarget !== null && current.ownerSessionId === ownerTarget.ownerSessionId &&
+      current.bindingEpoch === ownerTarget.bindingEpoch && current.taskId === ownerTarget.taskId;
     try {
-      const account = await resolveActiveDesktopAccount(runtime, rendererSession);
-      readStage = "target_before";
-      const taskId = await resolveTarget();
-      ownerProfileId = account.profileId;
+      ownerTarget = await resolveTarget(true);
+      const { taskId } = ownerTarget;
       ownerResolvedTaskId = taskId;
       const binary = findInstalledCodexDesktopBinary();
       if (!binary) throw new Error("codex_mirror_binary_unavailable");
@@ -3468,10 +4023,8 @@ const registerDesktopIpc = (
           activityMirrorPendingReads.delete(taskId);
         if (!activityRead && panelMirrorPendingRead === pendingRead) panelMirrorPendingRead = null;
       }
-      readStage = "account_after";
-      const current = await resolveActiveDesktopAccount(runtime, rendererSession);
       readStage = "target_after";
-      if (current.profileId !== account.profileId || await resolveTarget() !== taskId)
+      if (!sameTarget(await resolveTarget()))
         throw new Error("codex_mirror_owner_grant_changed");
       if (activityRead ? activityMirrorReader !== readReader : panelMirrorTaskId !== taskId)
         throw new Error("codex_mirror_task_changed");
@@ -3496,12 +4049,10 @@ const registerDesktopIpc = (
       // valid. Recheck that exact grant before asking the renderer to retain
       // its last verified frame; unknown account/target failures fail closed.
       let retryable = false;
-      if (readReader && ownerResolvedTaskId && ownerProfileId &&
+      if (readReader && ownerResolvedTaskId && ownerTarget &&
           isRetryableCodexMirrorReadFailure(code)) {
         try {
-          const current = await resolveActiveDesktopAccount(runtime, rendererSession);
-          retryable = current.profileId === ownerProfileId &&
-            await resolveTarget() === ownerResolvedTaskId &&
+          retryable = sameTarget(await resolveTarget()) &&
             (activityRead ? activityMirrorReader === readReader : panelMirrorTaskId === ownerResolvedTaskId);
         } catch { /* No fresh owner verification: clear the renderer frame. */ }
       }
@@ -3512,6 +4063,9 @@ const registerDesktopIpc = (
         // shared local reader used by the other authorized chats.
         if (readStage === "reader" && readReader && activityMirrorReader === readReader)
           stopActivityMirrorReader();
+      } else if (code === "codex_mirror_target_transport_unavailable") {
+        if (!panelMirrorPendingRead && panelMirrorReader && !panelMirrorIdleTimer)
+          panelMirrorIdleTimer = setTimeout(stopPanelMirrorReader, 30_000);
       } else if (!readReader || panelMirrorReader === readReader) stopPanelMirrorReader();
       return { status: retryable ? "retryable" : "unavailable", code };
     }
@@ -3564,22 +4118,27 @@ const registerDesktopIpc = (
         return response.ok ? response.json() : null;
       };
       const currentContractSource = async (body: unknown, requestId: string,
-        sourceRef: string) => {
+        sourceRef: string, purpose: CodexStreamGrantPurpose) => {
         if (!runtime.setupContractPackageIdentity) return null;
-        return approvedContractDiscordSource({ body, requestId, sourceRef,
+        const facts = { body, requestId, sourceRef,
           profileRef: account.profileId, deviceRef: localDeveloperDevice.deviceId,
           executableSha256: runtime.setupContractPackageIdentity.executableSha256,
           packageSha256: runtime.setupContractPackageIdentity.packageSha256,
           nowMs: Date.now(),
           expectedConnectionKind: account.accountType === "user"
-            ? "personal_stdio" : "developer_tunnel",
+            ? "personal_stdio" as const : "developer_tunnel" as const,
           verifiedPrivateUpdate: account.accountType === "developer" &&
             await verifiedSelectedScopePrivateUpdate(body),
           verifiedSignedUpdate: account.accountType === "user" &&
-            Boolean(runtime.signedSetupContractPackageVersion) });
+            Boolean(runtime.signedSetupContractPackageVersion) };
+        return purpose === "friends"
+          ? approvedContractFriendSource(facts)
+          : approvedContractDiscordSource(facts);
       };
-      const activeGrants = async () => {
-        const grants = streamGrants.list(account.profileId);
+      const activeGrants = async (purpose?: CodexStreamGrantPurpose,
+        audienceProfiles?: readonly string[] | null) => {
+        const grants = streamGrants.list(account.profileId, purpose)
+          .filter(grant => !grant.contractRequestId || purpose !== undefined);
         if (!grants.some(grant => grant.contractRequestId)) return grants;
         const tunnel = mcpTunnelController?.getState();
         if (account.accountType === "developer" && (!tunnel?.ready ||
@@ -3587,26 +4146,54 @@ const registerDesktopIpc = (
             (await localDeveloperController.invoke("inspect")).phase !== "active"))
           return grants.filter(grant => !grant.contractRequestId);
         const body = await readContractBody().catch(() => null);
-        return filterCurrentContractDiscordGrants(grants, {
+        const facts = {
           body, profileRef: account.profileId,
           deviceRef: localDeveloperDevice.deviceId,
           executableSha256: runtime.setupContractPackageIdentity?.executableSha256 ?? "",
           packageSha256: runtime.setupContractPackageIdentity?.packageSha256 ?? "",
           nowMs: Date.now(), nativeReady: body !== null,
           expectedConnectionKind: account.accountType === "user"
-            ? "personal_stdio" : "developer_tunnel",
+            ? "personal_stdio" as const : "developer_tunnel" as const,
           verifiedPrivateUpdate: account.accountType === "developer" &&
             await verifiedSelectedScopePrivateUpdate(body),
           verifiedSignedUpdate: account.accountType === "user" &&
             Boolean(runtime.signedSetupContractPackageVersion),
-        });
+        };
+        const current = purpose === "friends"
+          ? projectCurrentContractFriendGrants(grants, { ...facts, audienceProfiles })
+          : filterCurrentContractDiscordGrants(grants, facts);
+        return preferCurrentContractGrants(current);
       };
-      if (operation === "list") return { status: "ready", profileRef: account.profileId,
-        deviceRef: streamGrants.deviceRef,
-        grants: await activeGrants() };
+      const purpose = request?.purpose === "friends" || request?.purpose === "discord"
+        ? request.purpose : undefined;
+      if (request?.purpose !== undefined && !purpose)
+        return { status: "unavailable", code: "codex_stream_purpose_invalid" };
+      const boundContractRequestId = request?.contractRequestId;
+      if (boundContractRequestId !== undefined &&
+          (!purpose || typeof boundContractRequestId !== "string" ||
+            !/^[0-9a-f-]{36}$/iu.test(boundContractRequestId)))
+        return { status: "unavailable", code: "codex_stream_contract_request_invalid" };
+      const sameAccount = async () => {
+        const current = await streamAccount(event.sender.session);
+        return current.profileId === account.profileId &&
+          current.sessionId === account.sessionId &&
+          current.accountType === account.accountType &&
+          mainWindow && !mainWindow.isDestroyed() &&
+          event.sender === mainWindow.webContents;
+      };
+      if (operation === "list") {
+        const grants = (await activeGrants(purpose)).filter(grant =>
+          boundContractRequestId === undefined ||
+          grant.contractRequestId === boundContractRequestId);
+        if (!(await sameAccount()))
+          return { status: "unavailable", code: "codex_stream_account_changed" };
+        return { status: "ready", profileRef: account.profileId,
+          deviceRef: streamGrants.deviceRef, grants };
+      }
       if (operation === "grant-contract") {
         const requestId = typeof request?.requestId === "string" ? request.requestId : "";
         const sourceRef = typeof request?.sourceRef === "string" ? request.sourceRef : "";
+        if (!purpose) return { status: "unavailable", code: "codex_stream_contract_purpose_required" };
         if (!runtime.setupContractPackageIdentity ||
             account.accountType === "developer" &&
               (!mcpTunnelController?.getState().ready ||
@@ -3614,16 +4201,24 @@ const registerDesktopIpc = (
                (await localDeveloperController.invoke("inspect")).phase !== "active"))
           return { status: "unavailable", code: "codex_stream_contract_not_ready" };
         const approved = async () => {
-          return currentContractSource(await readContractBody(), requestId, sourceRef);
+          return currentContractSource(await readContractBody(), requestId, sourceRef, purpose);
         };
         const first = await approved();
         if (!first) return { status: "unavailable", code: "codex_stream_contract_not_current" };
-        const existing = (await activeGrants())
-          .find(grant => grant.sourceRef === sourceRef);
-        if (existing && (!existing.expiresAt ||
-            Date.parse(existing.expiresAt) >= first.expiresAtMs))
+        const existing = (await activeGrants(purpose))
+          .find(grant => grant.sourceRef === sourceRef &&
+            grant.contractRequestId === requestId);
+        if (existing) {
+          const currentAccount = await streamAccount(event.sender.session);
+          if (currentAccount.profileId !== account.profileId ||
+              currentAccount.sessionId !== account.sessionId ||
+              currentAccount.accountType !== account.accountType ||
+              !mainWindow || mainWindow.isDestroyed() ||
+              event.sender !== mainWindow.webContents)
+            return { status: "unavailable", code: "codex_stream_contract_changed" };
           return { status: "ready", profileRef: account.profileId,
             deviceRef: streamGrants.deviceRef, grant: existing };
+        }
         const binary = findInstalledCodexDesktopBinary();
         if (!binary) return { status: "unavailable", code: "codex_stream_reader_unavailable" };
         const taskId = sourceRef.slice("codex-thread:".length);
@@ -3633,6 +4228,14 @@ const registerDesktopIpc = (
         const currentAccount = await streamAccount(event.sender.session);
         const currentTunnel = mcpTunnelController?.getState();
         const second = await approved();
+        const sameAudience = (left: unknown, right: unknown) =>
+          Array.isArray(left) && Array.isArray(right) &&
+          left.length === right.length && left.every((profile: unknown) =>
+            typeof profile === "string" && right.includes(profile));
+        const audienceChanged = purpose === "friends" &&
+          (!second || !("audienceProfiles" in first) ||
+            !("audienceProfiles" in second) ||
+            !sameAudience(first.audienceProfiles, second.audienceProfiles));
         if (currentAccount.accountType !== account.accountType ||
             currentAccount.sessionId !== account.sessionId ||
             currentAccount.profileId !== account.profileId ||
@@ -3641,11 +4244,13 @@ const registerDesktopIpc = (
             account.accountType === "developer" &&
               (!currentTunnel?.ready || currentTunnel.scope !== "full_helix_agent" ||
                (await localDeveloperController.invoke("inspect")).phase !== "active") ||
-            !second || second.expiresAtMs !== first.expiresAtMs)
+            !second || Math.abs(second.expiresAtMs - first.expiresAtMs) > 30_000 ||
+            audienceChanged)
           return { status: "unavailable", code: "codex_stream_contract_changed" };
         const grant = streamGrants.add(account.profileId,
           `codex://threads/${taskId}`, `Codex chat ${taskId}`, null,
-          { requestId, expiresAt: new Date(second.expiresAtMs).toISOString() });
+          { requestId, purpose,
+            expiresAt: new Date(second.expiresAtMs).toISOString() });
         return { status: "ready", profileRef: account.profileId,
           deviceRef: streamGrants.deviceRef, grant };
       }
@@ -3655,7 +4260,7 @@ const registerDesktopIpc = (
           return { status: "unavailable", code: "codex_stream_resume_invalid" };
         if (operation === "resume-read") {
           const selection = streamGrants.resumeSelection(account.profileId, roomId);
-          const grants = await activeGrants();
+          const grants = await activeGrants("discord");
           return { status: "ready", selection: selection &&
             selection.sourceRefs.every(ref => grants.some(grant => grant.sourceRef === ref))
             ? selection : null };
@@ -3677,7 +4282,7 @@ const registerDesktopIpc = (
             typeof approvalId !== "string" || typeof expiresAt !== "string" ||
             durationHours !== 1 && durationHours !== 8 && durationHours !== 24)
           return { status: "unavailable", code: "codex_stream_resume_invalid" };
-        const grants = await activeGrants();
+        const grants = await activeGrants("discord");
         if ((candidate.sourceRefs as string[]).some(ref =>
             !grants.some(grant => grant.sourceRef === ref)))
           return { status: "unavailable", code: "codex_stream_grant_not_current" };
@@ -3715,25 +4320,34 @@ const registerDesktopIpc = (
         return { status: "ready", deviceRef: streamGrants.deviceRef, grant };
       }
       const sourceRef = typeof request?.sourceRef === "string" ? request.sourceRef : "";
-      if (!streamGrants.list(account.profileId).some(grant =>
-          grant.sourceRef === sourceRef))
+      if (!streamGrants.list(account.profileId, purpose).some(grant =>
+          (purpose !== undefined || !grant.contractRequestId) &&
+          grantMatchesBoundRequest(grant, sourceRef, boundContractRequestId)))
         return { status: "unavailable", code: "codex_stream_grant_not_found" };
       if (operation === "revoke") {
-        streamGrants.revoke(account.profileId, sourceRef);
+        streamGrants.revoke(account.profileId, sourceRef, purpose ?? "manual");
         return { status: "ready", deviceRef: streamGrants.deviceRef,
           sourceRef, revoked: true };
       }
-      if (!(await activeGrants()).some(grant => grant.sourceRef === sourceRef))
+      const selectedAudience = purpose === "friends"
+        ? friendStreamSelectedAudienceSchema.safeParse(request?.audience) : null;
+      const audienceProfiles = purpose === "friends"
+        ? selectedAudience?.success ? selectedAudience.data.profiles : null : undefined;
+      if (!(await activeGrants(purpose, audienceProfiles)).some(grant =>
+          grantMatchesBoundRequest(grant, sourceRef, boundContractRequestId)))
         return { status: "unavailable", code: "codex_stream_grant_not_current" };
+      if (!(await sameAccount()))
+        return { status: "unavailable", code: "codex_stream_account_changed" };
       const binary = findInstalledCodexDesktopBinary();
       if (!binary) return { status: "unavailable", code: "codex_stream_reader_unavailable" };
       if (!streamReader) streamReader = new CodexConversationReader(binary);
       if (streamReaderIdle) clearTimeout(streamReaderIdle);
       const taskId = sourceRef.slice("codex-thread:".length);
       const turns = await streamReader.readRecent(taskId, 3, 1);
-      const current = await streamAccount(event.sender.session);
-      if (current.profileId !== account.profileId ||
-          !(await activeGrants()).some(grant => grant.sourceRef === sourceRef))
+      const finalGrants = await activeGrants(purpose, audienceProfiles);
+      if (!finalGrants.some(grant =>
+          grantMatchesBoundRequest(grant, sourceRef, boundContractRequestId)) ||
+          !(await sameAccount()))
         return { status: "unavailable", code: "codex_stream_grant_changed" };
       streamReaderIdle = setTimeout(() => { streamReader?.stop(); streamReader = null; }, 30_000);
       return { status: "ready", sourceRef, frame: {
@@ -3786,10 +4400,10 @@ const registerDesktopIpc = (
           keyStore: new PersonalMcpInstallationKeyStore(context),
           assertOwner, assertDevice: async () => { await assertDevice(); },
           hasLocalGrant: async sourceRef => {
-            const grant = streamGrants.list(account.profileId)
-              .find(item => item.sourceRef === sourceRef);
-            if (!grant) return false;
-            if (!grant.contractRequestId) return true;
+            const grants = streamGrants.list(account.profileId, "discord")
+              .filter(item => item.sourceRef === sourceRef);
+            if (grants.some(grant => !grant.contractRequestId)) return true;
+            if (!grants.length) return false;
             const identity = runtime.setupContractPackageIdentity;
             if (!identity) return false;
             const response = await event.sender.session.fetch(
@@ -3799,13 +4413,13 @@ const registerDesktopIpc = (
                 signal: AbortSignal.timeout(5_000),
               }).catch(() => null);
             const body = response?.ok ? await response.json().catch(() => null) : null;
-            return filterCurrentContractDiscordGrants([grant], {
+            return filterCurrentContractDiscordGrants(grants, {
               body, profileRef: account.profileId, deviceRef: deviceId,
               executableSha256: identity.executableSha256,
               packageSha256: identity.packageSha256, nowMs: Date.now(),
               nativeReady: body !== null,
               expectedConnectionKind: "personal_stdio",
-            }).length === 1;
+            }).length > 0;
           },
         });
         const receipt = await send(request);
@@ -4037,7 +4651,7 @@ const registerDesktopIpc = (
   ipcMain.handle(DESKTOP_ROOM_SERVICE_OPEN_CHANNEL, async (event, input: unknown) => {
     assertTrustedRenderer(event.senderFrame?.url ?? "");
     const authority = resolveDesktopRoomAuthority(
-      process.env.HELIX_SHARED_LIVE_ROOM_AUTHORITY_ORIGIN,
+      desktopAuth0Environment.HELIX_SHARED_LIVE_ROOM_AUTHORITY_ORIGIN,
       desktopAuth0Environment.HELIX_AGENT_OAUTH_AUDIENCE,
     );
     const url = roomServiceNavigationUrl(input, authority);
@@ -4049,6 +4663,55 @@ const registerDesktopIpc = (
     // Fixed publisher address: no renderer-supplied URL or token is accepted.
     await shell.openExternal("https://casimirbot.com/account");
     return Object.freeze({ opened: true });
+  });
+  ipcMain.handle(DESKTOP_REMOTE_WORK_JOBS_OPEN_CHANNEL, async (event) => {
+    assertTrustedRenderer(event.senderFrame?.url ?? "");
+    await shell.openExternal("https://casimirbot.com/remote-work/pilot");
+    return { opened: true };
+  });
+  ipcMain.handle(DESKTOP_REMOTE_WORK_APPROVAL_OPEN_CHANNEL, async (event, requestId: string) => {
+    assertTrustedRenderer(event.senderFrame?.url ?? "");
+    await shell.openExternal(remoteWorkNativeApprovalUrl(requestId));
+    return { opened: true };
+  });
+  let spikePlayChatReader: CodexConversationReader | null = null;
+  let spikePlayChatIdle: NodeJS.Timeout | undefined;
+  const stopSpikePlayChatReader = () => {
+    clearTimeout(spikePlayChatIdle);
+    spikePlayChatReader?.stop();
+    spikePlayChatReader = null;
+  };
+  app.once("before-quit", stopSpikePlayChatReader);
+  ipcMain.handle(DESKTOP_CODEX_PLAY_CHAT_READ_CHANNEL, async (event, requestId: unknown, sessionId: unknown) => {
+    assertTrustedRenderer(event.senderFrame?.url ?? "");
+    if (typeof requestId !== "string" ||
+        !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu.test(requestId) ||
+        typeof sessionId !== "string" || sessionId.length > 128 || quitting)
+      throw new Error("codex_play_chat_request_invalid");
+    const readTarget = async () => {
+      const response = await event.sender.session.fetch(
+        `${runtime.origin}/api/desktop/setup-contract/requests/${encodeURIComponent(requestId)}/companion/resident`, {
+          method: "GET", credentials: "include", cache: "no-store",
+          headers: { Accept: "application/json", Origin: runtime.origin }, signal: AbortSignal.timeout(5_000),
+        });
+      if (!response.ok) throw new Error("codex_play_chat_session_not_current");
+      return codexPlayChatFromResidentStatus(await response.json(), sessionId);
+    };
+    const threadId = await readTarget();
+    if (!spikePlayChatReader) {
+      const binary = findInstalledCodexDesktopBinary();
+      if (!binary) throw new Error("codex_play_chat_reader_unavailable");
+      spikePlayChatReader = new CodexConversationReader(binary);
+    }
+    clearTimeout(spikePlayChatIdle);
+    try {
+      const turns = await spikePlayChatReader.readRecent(threadId, 3, 0);
+      if (quitting || await readTarget() !== threadId) throw new Error("codex_play_chat_session_not_current");
+      return turns;
+    } finally {
+      clearTimeout(spikePlayChatIdle);
+      if (!quitting) spikePlayChatIdle = setTimeout(stopSpikePlayChatReader, 20_000);
+    }
   });
   let personalRegistrationBusy = false;
   ipcMain.handle(DESKTOP_PERSONAL_MCP_DEVICE_REGISTRATION_CHANNEL,
@@ -4129,9 +4792,14 @@ const registerDesktopIpc = (
   ipcMain.handle(DESKTOP_PERSONAL_MCP_P1_CONNECTION_CHANNEL,
     async (event, action: unknown, ...extra: unknown[]) => {
       assertTrustedRenderer(event.senderFrame?.url ?? "");
-      if (extra.length || !mainWindow || event.sender !== mainWindow.webContents ||
+      const recoveryRequestId = action === "recover_goal" && extra.length === 1 &&
+        typeof extra[0] === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(extra[0])
+        ? extra[0] : null;
+      if ((action === "recover_goal" ? (extra.length !== 0 && !recoveryRequestId) ||
+          process.platform !== "win32" : extra.length > 0) ||
+          !mainWindow || event.sender !== mainWindow.webContents ||
           quitting || (action !== "inspect" && action !== "start" &&
-            action !== "resume" && action !== "completion"))
+            action !== "resume" && action !== "completion" && action !== "recover_goal"))
         return { available: false, phase: "unavailable" };
       if (action === "completion") {
         const last = personalP1LastCompletion;
@@ -4148,19 +4816,11 @@ const registerDesktopIpc = (
           return { completion: personalMcpP1CompletionForAccount(last, account) };
         } catch { return { completion: null }; }
       }
-      let trust: ReturnType<typeof parsePersonalMcpDomainTrust> = null;
-      try { trust = parsePersonalMcpDomainTrust(personalP1Environment); }
-      catch { /* Invalid domain trust never enables P1. */ }
       const codexBinary = findInstalledCodexDesktopBinary();
       const stdioScript = path.join(path.dirname(process.execPath),
         "resources", "app.asar", "dist", "personal-mcp-stdio.cjs");
-      const localPhase = resolvePersonalMcpP1LocalAvailability({
+      const { trust, localPhase } = inspectPersonalMcpP1Build(personalP1Environment, {
         packaged: app.isPackaged,
-        deviceRegistrationEnabled:
-          personalP1Environment.CASIMIR_PERSONAL_TOTP_DEVICE_REGISTRATION === "1",
-        contextEnabled: personalP1Environment.CASIMIR_PERSONAL_MCP_P1_CONTEXT === "1",
-        issueEnabled: personalP1Environment.CASIMIR_PERSONAL_MCP_P1_ISSUE === "1",
-        trustPinned: trust !== null,
         stdioPresent: existsSync(stdioScript),
         codexInstalled: Boolean(codexBinary),
       });
@@ -4240,6 +4900,68 @@ const registerDesktopIpc = (
         const nativeBinding = await readNativeBinding();
         connectionStage = "owner_check";
         await assertOwnerStillSelected();
+        const readRecoveryTarget = async () => {
+          const response = await event.sender.session.fetch(
+            `${runtime.origin}/api/desktop/setup-contract/requests`, {
+              method: "GET", credentials: "include", cache: "no-store",
+              headers: { Accept: "application/json", Origin: runtime.origin },
+              signal: AbortSignal.timeout(5_000),
+            });
+          if (!response.ok) throw Error("codex_goal_recovery_target_unavailable");
+          return selectCodexRecoveryTarget(await response.json(), recoveryRequestId,
+            { profileRef: account.profileId, deviceRef: deviceId });
+        };
+        const packageIdentity = runtime.setupContractPackageIdentity;
+        let savedServerName: string | null = null;
+        const finishReconnect = async () => {
+          if (action !== "recover_goal")
+            return { available: true, phase: "reconnected" } as const;
+          if (!savedServerName || !packageIdentity)
+            return { available: true, phase: "reconnected", recovery: "recovery_unavailable" } as const;
+          // The setup inbox needs the current personal owner binding, which
+          // the saved-scope registration restores on a cold start.
+          const recoveryTarget = await readRecoveryTarget().catch(() => null);
+          if (!recoveryTarget)
+            return { available: true, phase: "reconnected",
+              recovery: recoveryRequestId ? "recovery_unavailable" : "choose_chat" } as const;
+          const recovery = await recoverCodexGoal({
+            ...recoveryTarget, packageIdentity, serverName: savedServerName,
+            assertOwnerCurrent: async () => {
+              await assertOwnerStillSelected();
+              const current = await readRecoveryTarget();
+              if (current.threadId !== recoveryTarget.threadId ||
+                  current.continuationRef !== recoveryTarget.continuationRef)
+                throw Error("codex_goal_recovery_target_changed");
+            },
+            openExistingThread: async threadId => { await shell.openExternal(`codex://threads/${threadId}`); },
+            connect: () => connectCodexRecoveryProxy(codexBinary!),
+            quitDesktop: quitInstalledCodexDesktop,
+            waitForOwnerQuit: async () => {
+              const ownerWindow = BrowserWindow.fromWebContents(event.sender);
+              if (!ownerWindow || ownerWindow.isDestroyed()) return "unavailable";
+              const controller = new AbortController();
+              try {
+                const cancelled = dialog.showMessageBox(ownerWindow, {
+                  type: "info",
+                  title: "Reconnect Codex",
+                  message: "Quit Codex to reopen this chat",
+                  detail: "In Codex, choose File → Quit ChatGPT (Ctrl+Q). Leave CasimirBot open. It will wait up to 90 seconds for Codex to quit, then open your saved chat.",
+                  buttons: ["Cancel"],
+                  defaultId: 0,
+                  cancelId: 0,
+                  signal: controller.signal,
+                }).then(() => "quit_required" as const);
+                return await Promise.race([
+                  quitInstalledCodexDesktop({ waitForOwner: true, signal: controller.signal }),
+                  cancelled,
+                ]);
+              } finally {
+                controller.abort();
+              }
+            },
+          });
+          return { available: true, phase: "reconnected", recovery } as const;
+        };
         const discoveryPathForSlot = (slot: string) => path.join(
           privateUserData, "state", `personal-mcp-${slot}.json`);
         const pending = new PersonalMcpP1PendingStore({
@@ -4269,6 +4991,7 @@ const registerDesktopIpc = (
             await readNativeBinding();
             await assertOwnerStillSelected();
             await registered.confirm();
+            savedServerName = registered.serverName;
           } catch (error) {
             if (registered.changed) await registered.rollback().catch(() => {
               throw Error("personal_mcp_p1_config_cleanup_failed");
@@ -4297,9 +5020,8 @@ const registerDesktopIpc = (
             await assertOwnerStillSelected();
           },
         });
-        if (recovered === "reconnected")
-          return { available: true, phase: "reconnected" };
-        if (action === "resume") {
+        if (recovered === "reconnected") return await finishReconnect();
+        if (action === "resume" || action === "recover_goal") {
           connectionStage = "codex_inspection";
           const saved = await inspectPersonalMcpCodexRegistration({
             codexBinary: codexBinary!, casimirExe: process.execPath,
@@ -4318,7 +5040,7 @@ const registerDesktopIpc = (
           await assertOwnerStillSelected();
           connectionStage = "codex_registration";
           await registerSaved(saved.slotId, discoveryPath);
-          return { available: true, phase: "reconnected" };
+          return await finishReconnect();
         }
         await activePersonalMcpP1Approval?.close();
         activePersonalMcpP1Approval = null;
@@ -4341,6 +5063,7 @@ const registerDesktopIpc = (
         const lease = await startPersonalMcpP1Enrollment({
           binding, serviceOrigin: runtime.origin,
           desktopSecret: runtime.secret, keyStore, readNativeBinding,
+          onClaimVerified: () => { approvalStage = "local_grant"; },
           rollbackGrant,
           onGrantRolledBack: async () => {
             if (!previousRegistration) return;
@@ -4445,21 +5168,1096 @@ const registerDesktopIpc = (
       }
       finally { personalP1Busy = false; }
     });
+  const subscriberIdentity = (session: Session) => readSubscriberDesktopIdentity(
+    () => readActiveDesktopSessionCookie(() => session.cookies.get({url: runtime.origin, name: "helix_session"})),
+    () => resolveActiveDesktopAccount(runtime, session, AbortSignal.timeout(20_000), 20_000));
+  const readSubscriberStatus = async (account: ActiveDesktopAccount, endpoint: string, timeout = 2500, roomProgress=false) => {
+    try {
+      const response = await personalMcpP1AuthenticatedLoopbackFetch(
+        new URL(endpoint, runtime.origin), account.sessionId, {
+          method: "GET", cache: "no-store", credentials: "include",
+          signal: AbortSignal.timeout(timeout), headers: { Accept: "application/json",
+            ...(roomProgress && {[roomProgressHeader]:"1",[roomAttemptsHeader]:"2",[roomUnsettledHeader]:"1",
+              [roomSubjectWorkHeader]:"2",[roomSubjectRevisionHeader]:"1",[roomStrategyHeader]:"1",[roomChangeHeader]:"1"}) },
+        }, runtime.secret, timeout);
+      return { status: response.status, body: await response.json() as unknown };
+    } catch { return null; }
+  };
+  const readSubscriberAccountStatus = async (account: ActiveDesktopAccount, timeout?: number) => {
+    const status = await readSubscriberStatus(account, "/api/account/session", timeout);
+    return status?.status === 200 ? status.body : null;
+  };
+  const checkRoomAccess = (session: unknown, account: ActiveDesktopAccount, timeout: number) =>
+    checkSubscriberSpikeRooms(session, account,
+      subscriberRehearsal ? null : () => readSubscriberStatus(account, DESKTOP_AUTH0_ROOM_CONNECTION_STATUS_PATH, timeout));
+  const subscriberRoomReadiness = async (account: ActiveDesktopAccount, timeout: number) =>
+    checkRoomAccess(await readSubscriberAccountStatus(account, timeout), account, timeout);
+  const observeSubscriberCapabilities = async (
+    account: ActiveDesktopAccount, conversation: string, verifyHosted: boolean,
+  ): Promise<{ readiness: SubscriberCapabilityReadiness; roomBlocker: Awaited<ReturnType<typeof checkRoomAccess>> }> => {
+    const selected = inspectDesktopMinecraftIntegratedWorld({
+      userDataPath: app.getPath("userData"), ownerProfileId: account.profileId,
+    });
+    const directory = selected.gameDirectory && selected.worldFolder
+      ? path.join(selected.gameDirectory, "saves", selected.worldFolder) : null;
+    const [accountSession, friends, jobs, pairing, fabric] = await Promise.all([
+      readSubscriberAccountStatus(account, verifyHosted ? 15_000 : undefined),
+      readSubscriberStatus(account, "/api/agi/friends-parties"),
+      readSubscriberStatus(account, `${REMOTE_WORK_API}/spike-bounties/access`),
+      readSubscriberStatus(account, "/api/account/session/agent-connections/reasoning-bindings/current?" +
+        new URLSearchParams({ helix_conversation_id: conversation })),
+      directory ? readStorageDiscoveryReadiness(directory) : null,
+    ]);
+    const roomBlocker = verifyHosted ? await checkRoomAccess(accountSession, account, 15_000)
+      : readSubscriberRoomReadiness(accountSession, account);
+    const observedAtMs = Date.now();
+    const roomDetails = {
+      subscriber_hosted_authorization_required: "Open Rooms and choose Authorize room service for this account.",
+      subscriber_readiness_unavailable: "Could not check Rooms for this account.",
+      subscriber_room_opt_in_required: "Rooms are available. Turn on Rooms to use room chat and sharing.",
+      subscriber_room_pilot_required: "Rooms are unavailable for this profile in the current installation.",
+    };
+    const link = runtime.managedAiDeviceLinkClient.inspect(account.profileId);
+    const checks = projectSubscriberProgramReadiness({
+      account, accountSession, conversation, friends, jobs, pairing, observedAtMs,
+      windowPreviewInstalled: windowPreviewCaptureEnabled,
+      agentLink: link.phase !== "linked" ? link.phase
+        : !link.expiresAt || !(Date.parse(link.expiresAt) > observedAtMs) ? "unlinked"
+        : link.managedTextAuthorized ? "linked" : "text_approval_required",
+    });
+    checks.push({
+      capability: "shared_room", source: "account_policy", observed_at_ms: observedAtMs,
+      status: roomBlocker === "subscriber_readiness_unavailable" ? "unknown" : roomBlocker ? "setup_required" : "observed",
+      detail: roomBlocker ? roomDetails[roomBlocker] : verifyHosted && !subscriberRehearsal
+        ? "Room coordination is authorized. Minecraft source access is checked separately."
+        : "Rooms are enabled locally. Hosted authorization has not been checked.",
+    }, {
+      capability: "minecraft_game", source: "desktop", observed_at_ms: observedAtMs,
+      status: directory ? "observed" : "setup_required",
+      detail: directory ? "A singleplayer save is selected for this account."
+        : subscriberStorageReviewFailures.minecraft_world_setup_required,
+    });
+    if (!fabric) checks.push({ capability: "companion_resident_session", source: "environment_adapter",
+      status: "unknown", detail: "No recent matching Fabric survey. Open the selected world with Spike, then review the chests." });
+    else if (fabric.state === "blocked") checks.push({
+      capability: "companion_resident_session", source: "environment_adapter", status: "setup_required",
+      observed_at_ms: fabric.observedAt, detail: subscriberStorageReviewFailures[fabric.reason],
+    });
+    else checks.push({ capability: "companion_resident_session", source: "environment_adapter",
+      status: fabric.eligibleChestCount < 2 ? "setup_required" : "observed", observed_at_ms: fabric.observedAt,
+      detail: fabric.eligibleChestCount < 2
+        ? `Fabric saw ${fabric.eligibleChestCount} eligible chests. Check that two ordinary single chests have clear approaches.`
+        : `Fabric saw ${fabric.eligibleChestCount} eligible nearby chests. A fresh review still checks the exact targets before moving items.`,
+    });
+    return { readiness: { checks }, roomBlocker };
+  };
+  const requiresSignIn = (error: unknown) => error instanceof Error &&
+    error.message === "mcp_tunnel_active_account_session_required";
   ipcMain.handle(DESKTOP_MANAGED_AI_DEVICE_LINK_CHANNEL,
     async (event, action: unknown, ...extra: unknown[]) => {
       assertTrustedRenderer(event.senderFrame?.url ?? "");
       if (extra.length || !["inspect", "start", "check", "disconnect"].includes(String(action)))
         return { phase: "unavailable", detail: "Invalid device-connection request." };
       let account: ActiveDesktopAccount;
-      try { account = await resolveActiveDesktopAccount(runtime, event.sender.session,
-        AbortSignal.timeout(5_000)); }
-      catch { return { phase: "unavailable", detail: "Sign in to this harness profile first." }; }
+      try { account = await subscriberIdentity(event.sender.session); }
+      catch (error) { return { phase: "unavailable", detail: requiresSignIn(error)
+        ? "Sign in to this harness profile first." : "Account verification is temporarily unavailable. Check the connection again." }; }
       const client = runtime.managedAiDeviceLinkClient;
       if (action === "start") return client.start(account.profileId);
       if (action === "check") return client.check(account.profileId);
       if (action === "disconnect") return await client.disconnect(account.profileId);
       return client.inspect(account.profileId);
     });
+  const companionField=new SubscriberCompanionField();
+  const gameChat=new SpikeGameChat();
+  const plannerCheck=new PrivateSpikePlannerCheck();
+  const subscriberTranscript: SubscriberAgentTranscript = new SubscriberAgentTranscript(app.getPath("userData"), safeStorage, () => {
+    const contents = mainWindow?.webContents;
+    if (contents && !contents.isDestroyed() && isTrustedRendererUrl(contents.getURL(), runtime.origin))
+      contents.send(DESKTOP_SUBSCRIBER_CHAT_CHANGED_CHANNEL);
+  }, subscriberRehearsal, profile => {
+    const selected = inspectDesktopMinecraftIntegratedWorld({userDataPath:app.getPath("userData"),ownerProfileId:profile});
+    return selected.gameDirectory && selected.worldFolder
+      ? spikeIntegratedWorldId(path.join(selected.gameDirectory,"saves",selected.worldFolder)) : undefined;
+  }, async (profile,conversation,request) => {
+    const owner = mainWindow;
+    if (!managedSpikeAccess || quitting || !owner || owner.isDestroyed() ||
+        !isTrustedRendererUrl(owner.webContents.getURL(),runtime.origin)) return;
+    // No renderer call or review action is synthesized. Only the exact saved
+    // request may enter the same authenticated, metered planning path.
+    await handleSubscriberChat(owner.webContents,conversation,request,profile);
+  });
+  // The shell may mount Window Preview several times. Only a native review can
+  // create a design turn. Its layout is reused locally for this chat's receipts.
+  const previewDesigns = new Map<string, {layout: SubscriberPostcardLayout; until: number}>();
+  const previewReviews = new Set<string>();
+  const checkSetup=setupChecks();
+  let microphoneReview: { requestId: string; profileId: string; conversation: string; expires: number; fingerprint: string } | undefined;
+  let microphoneCall: { requestId: string; profileId: string; abort: AbortController } | undefined;
+  async function handleSubscriberChat(sender:Electron.WebContents, conversation:unknown, input:unknown,
+    backgroundProfile?:string) {
+    const owner = mainWindow;
+    const privateChat = typeof __CASIMIR_PRIVATE_LOCAL_MVP__ !== "undefined" && __CASIMIR_PRIVATE_LOCAL_MVP__;
+    if ((!privateChat && !(desktopReleaseBuild && app.isPackaged)) ||
+        !owner || owner.isDestroyed() || owner.webContents !== sender ||
+        typeof conversation !== "string" || !conversation || conversation.length > 256)
+      return { ok: false, code: "invalid_request" };
+    const comparisonCheck=privateChat && managedSpikeAccess && backgroundProfile===undefined
+      ?plannerCheckRequest.safeParse(input).data:undefined;
+    // Parse only a direct IPC request, before any plan or chat wrappers are
+    // unpacked. Neither a saved plan nor an Agent reply can issue an order.
+    const spikeEntry=spikeChatEntry(input,{
+      packaged:app.isPackaged,release:desktopReleaseBuild,managedPrivate:privateChat && managedSpikeAccess,
+      trusted:isTrustedRendererUrl(sender.getURL(),runtime.origin),background:backgroundProfile!==undefined,
+    });
+    const gameLink=spikeEntry?.gameLink;
+    const field=spikeEntry?.field;
+    if(gameLink?.action==="spike_unlink"){
+      const closed=isTrustedRendererUrl(sender.getURL(),runtime.origin) &&
+        gameChat.unlink(sender,gameLink.profile,conversation,gameLink.link);
+      return closed?{ok:true,gameLink:null}:{ok:false,code:"companion_stale"};
+    }
+    if(comparisonCheck?.action==="planner_check_stop"){
+      return {ok:isTrustedRendererUrl(sender.getURL(),runtime.origin) &&
+        plannerCheck.stop(sender,conversation,comparisonCheck)};
+    }
+    // A Stop for the active review is a local release only. Do this before
+    // the network account lookup. Return no profile, transcript or body data.
+    if(field?.action==="companion_stop"){
+      const stopped=isTrustedRendererUrl(sender.getURL(),runtime.origin) &&
+        await companionField.stopFromWindow(sender,conversation,input);
+      return stopped?{ok:true,stopping:true}:{ok:false,code:"companion_stale"};
+    }
+    const followup=agentFollowup.safeParse(input).data;
+    const ordinary=subscriberChatRequest.safeParse(input).success;
+    if(followup?.operation==="send_followup") input={request_id:followup.request_id,prompt:followup.prompt};
+    const initialObjective=initialObjectiveRequest.safeParse(input).data;
+    const catalogRequest=initialObjective ?? catalogChatRequest.safeParse(input).data;
+    if (catalogRequest) {
+      if (backgroundProfile!==undefined || catalogRequest.conversation!==conversation || subscriberRehearsal)
+        return {ok:false,code:"installation_catalog_unavailable"};
+      input=catalogRequest.message;
+    }
+    const retain=retainPlanReply.safeParse(input).data;
+    const planned = retain ?? plannedChatRequest.safeParse(input).data;
+    if (planned) {
+      if (backgroundProfile !== undefined || conversation!==planned.conversation || subscriberRehearsal)
+        return {ok:false,code:"subscriber_plan_changed"};
+      input=planned.turn;
+    }
+    const previewReview = typeof input === "object" && input !== null && "operation" in input &&
+      input.operation === "review_postcards" && "profile" in input && typeof input.profile === "string" ? input : null;
+    const activity = subscriberActivityRequest.safeParse(input).data ?? chatIndexRequest.safeParse(input).data;
+    const surveyAgain = spikeSurveyAgain.safeParse(input).data;
+    const comparison = compareObjectives.safeParse(input).data;
+    const besidePlan = planResearchRequest.safeParse(input).data;
+    const roomPlan = roomPlanCommand.safeParse(input).data;
+    const plan = planCommand.safeParse(input).data;
+    const ownerReply = subscriberOwnerReply.safeParse(input);
+    const selectedDirection = managedSpikeAccess ? subscriberDirectionAnswer.safeParse(input).data : undefined;
+    const command = managedSpikeAccess ? subscriberGuardCommand.safeParse(input).data : undefined;
+    const research = command?.operation === "ask_separately" ? command : undefined;
+    const statusReply = command?.operation === "reply_guard_status" ? command : undefined;
+    const guardStatus = managedSpikeAccess ? subscriberGuardStatus.safeParse(input).data : undefined;
+    const recheck = managedSpikeAccess ? subscriberQueuedRecheck.safeParse(input).data : undefined;
+    const scheduled = selectedDirection ?? recheck ?? (managedSpikeAccess ? subscriberAfterGuard.safeParse(input).data : undefined);
+    const setup=setupAction.safeParse(input).data;
+    if (!privateChat && !gameLink && !field && !spikeEntry?.check && !setup && !followup && input !== "inspect" && input !== "inspect_readiness" && input !== "inspect_postcards" &&
+        !plan && !comparison && !besidePlan && !roomPlan && !activity && !surveyAgain && !previewReview && !ownerReply.success && !subscriberChatRequest.safeParse(input).success)
+      return { ok: false, code: "invalid_request" };
+    const background = backgroundProfile !== undefined;
+    if (background && scheduled?.operation !== "after_guard") return {ok:false,code:"invalid_request"};
+    const current = () => subscriberIdentity(sender.session);
+    let account: ActiveDesktopAccount;
+    try { account = await current(); }
+    catch (error) { return { ok: false, code: requiresSignIn(error) ? "subscriber_account_required" : "account_verification_unavailable" }; }
+    if ((!setup && account.accountType !== "user") || (background && account.profileId !== backgroundProfile) ||
+        (catalogRequest && catalogRequest.profile!==account.profileId) || (planned && planned.profile!==account.profileId))
+      return { ok: false, code: "subscriber_account_required" };
+    try {
+      if(spikeEntry?.check){
+        if(spikeEntry.check.profile!==account.profileId || !owner.isFocused() || !isTrustedRendererUrl(sender.getURL(),runtime.origin))
+          return {ok:false,code:"invalid_request"};
+        const world=gameChat.activeSave(sender,account.profileId,conversation) ??
+          await suggestSpikeWorld(path.join(app.getPath("appData"),".minecraft","saves"));
+        const setup=world?await spikeSetupEvidence(world):undefined;
+        if(!setup || owner.isDestroyed() || !owner.isFocused() || !isTrustedRendererUrl(sender.getURL(),runtime.origin) ||
+          !sameActiveDesktopAccountSession(account,await current()))return {ok:false};
+        return {ok:true,setup};
+      }
+      // This private diagnostic has no world, transcript, tool or body port.
+      // Bind the normal membership session even for disposable observations.
+      if(comparisonCheck){
+        if(comparisonCheck.profile!==account.profileId || !owner.isFocused() ||
+          !isTrustedRendererUrl(sender.getURL(),runtime.origin))return {ok:false,code:"invalid_request"};
+        let revoked=false;
+        const leave=()=>{revoked=true;};
+        const onCookie=(_event:Electron.Event,cookie:Electron.Cookie)=>{if(cookie.name==="helix_session")leave();};
+        const here=()=>!revoked && !quitting && owner===mainWindow && !owner.isDestroyed() &&
+          !sender.isDestroyed() && isTrustedRendererUrl(sender.getURL(),runtime.origin) &&
+          !subscriberTranscript.spikeReviewBusy();
+        const recheck=async()=>{
+          if(!here())return false;
+          const next=await current();
+          return next.accountType==="user" && sameActiveDesktopAccountSession(account,next) && here();
+        };
+        const cookies=sender.session.cookies;
+        try{
+          sender.on("did-start-navigation",leave);
+          cookies.on("changed",onCookie);
+          const report=await plannerCheck.run({
+            sender,conversation,root:app.getPath("userData"),device:runtime.managedAiDeviceLinkClient,
+            current:here,recheck,
+            choose:async()=>{
+              if(!owner.isFocused() || !here())return;
+              const pick=await dialog.showOpenDialog(owner,{title:"Select a Spike observation set or study",
+                properties:["openFile"],filters:[{name:"Spike observation set",extensions:["json"]}]});
+              return !pick.canceled && pick.filePaths.length===1 && here()?pick.filePaths[0]:undefined;
+            },
+            approve:async review=>owner.isFocused() && here() &&
+              (await dialog.showMessageBox(owner,review)).response===1 && here(),
+          },comparisonCheck);
+          return here() && await recheck()?{ok:true,report}:{ok:false,code:"subscriber_account_required"};
+        }finally{
+          cookies.off("changed",onCookie);
+          sender.off("did-start-navigation",leave);
+        }
+      }
+      const selectedWorld = () => {
+        const selected = inspectDesktopMinecraftIntegratedWorld({userDataPath:app.getPath("userData"),ownerProfileId:account.profileId});
+        return selected.gameDirectory && selected.worldFolder
+          ? path.join(selected.gameDirectory,"saves",selected.worldFolder) : undefined;
+      };
+      const progressScope=()=>{
+        const world=selectedWorld();
+        return {profile:account.profileId,conversation,session:account.sessionId,world:world && spikeIntegratedWorldId(world)};
+      };
+      if(field || gameLink){
+        const selected=selectedWorld();
+        const linked=gameChat.activeSave(sender,account.profileId,conversation);
+        if((field??gameLink)?.profile!==account.profileId || !isTrustedRendererUrl(sender.getURL(),runtime.origin))
+          return {ok:false,code:"minecraft_world_setup_required"};
+        const linking=gameLink?.action==="spike_link";
+        if(spikeEntry?.linkedOnly && field?.action==="companion_start" && !linked)
+          return {ok:false,code:"spike_link_required"};
+        if(linking && (!owner.isFocused() || linked))return {ok:false,code:linked?"spike_link_busy":"subscriber_fresh_review_required"};
+        // The renderer never supplies a path. This temporary link leaves the sensor profile alone.
+        const saves=path.join(app.getPath("appData"),".minecraft","saves");
+        const suggested=linking?await suggestSpikeWorld(saves):undefined;
+        const detected=suggested?await spikeSetupEvidence(suggested):undefined;
+        const pick=suggested?await dialog.showMessageBox(owner,{
+          title:"Link /spike",message:"Is this the world you have open?",
+          detail:suggested+"\n\n"+(detected?.installed?"Matching Spike mod found. Skip installation. ":"")+
+            (detected?.invited?"This save has a Spike invitation. Look for him before inviting again. ":"")+
+            "Minecraft appears to have this save locked for play. Choose another folder for a different launcher or world.",
+          buttons:["Cancel","Use this world","Select folder…"],cancelId:0,defaultId:0,noLink:true,
+        }):undefined;
+        if(pick?.response===0)return {ok:false,code:"spike_link_cancelled"};
+        const picked=linking && suggested && pick?.response===1 ? {canceled:false,filePaths:[suggested]} :
+          linking?await dialog.showOpenDialog(owner,{
+          title:"Link /spike · Choose the open world folder inside saves",
+          defaultPath:suggested?path.dirname(suggested):selected?path.dirname(selected):saves,
+          properties:["openDirectory"],
+        }):undefined;
+        if(picked && (picked.canceled || picked.filePaths.length!==1))return {ok:false,code:"spike_link_cancelled"};
+        const world=picked?.filePaths[0]??linked??selected;
+        if(!world)return {ok:false,code:"minecraft_world_setup_required"};
+        if(picked){
+          try{inspectSpikeSaveDirectory(world);}
+          catch{return {ok:false,code:"spike_pick_world"};}
+        }
+        const root=app.getPath("userData");
+        const starting=field?.action==="companion_start";
+        let revoked=false;
+        const leaving=()=>{revoked=true;};
+        const change=(_event:Electron.Event,cookie:Electron.Cookie)=>{
+          if(cookie.name==="helix_session")leaving();
+        };
+        const here=()=>!revoked && !quitting && mainWindow===owner && !owner.isDestroyed() &&
+          !sender.isDestroyed() && isTrustedRendererUrl(sender.getURL(),runtime.origin) &&
+          selectedWorld()===selected && (linking || (linked
+            ?gameChat.activeSave(sender,account.profileId,conversation)===linked
+            :gameChat.activeSave(sender,account.profileId,conversation)===undefined &&
+              isCurrentDesktopMinecraftWorld(root,account.profileId,world)));
+        const recheck=async()=>{
+          if(!here())return false;
+          const fresh=await current();
+          return fresh.accountType==="user" && sameActiveDesktopAccountSession(account,fresh) && here();
+        };
+        const target:FieldHost={profile:account.profileId,conversation,root,world:spikeIntegratedWorldId(world),ownerWindow:sender,
+          vault:safeStorage,device:runtime.managedAiDeviceLinkClient,current:here,recheck,
+          notify:()=>{if(here())sender.send(DESKTOP_SUBSCRIBER_CHAT_CHANGED_CHANNEL);},
+          review:async(offer,goal,resume,answer,terms)=>{
+            if(!starting || !here())return;
+            if(terms?.direct && offer.play)return "play";
+            const decision=await dialog.showMessageBox(owner,fieldDialog(offer,goal,resume,answer,terms));
+            if(!here())return;
+            const choice=terms && offer.play && !offer.gather && decision.response===3?4:decision.response;
+            return fieldSelection(offer,choice);
+          },
+        };
+        if(field && !starting){
+          const state=await companionField.handle(target,field);
+          return here()?{ok:true,field:state}:{ok:false,code:"subscriber_world_or_account_changed"};
+        }
+        if(!owner.isFocused() || !here())return {ok:false,code:"subscriber_fresh_review_required"};
+        const cookies=sender.session.cookies;
+        let roomBlocker:string|undefined;
+        const detach=()=>{
+          cookies.off("changed",change);
+          sender.off("did-start-navigation",leaving);
+        };
+        // One entry for both surfaces. Only the local, paired listener can
+        // supply a GameTurn. IPC data cannot select the in-game reviewer.
+        const run=async(request:ObjectiveStart,turn?:GameTurn)=>{
+          const release=subscriberTranscript.beginReview(account.profileId,conversation);
+          if(!release)throw Error("spike_job_pending");
+          try{
+            const play=gameChat.playFor(sender,account.profileId,conversation,target.world);
+            if(spikeEntry?.linkedOnly)checkLinkedOrder(request,!!play);
+            const current=()=>(turn?turn.current():target.current()) &&
+              gameChat.playFor(sender,account.profileId,conversation,target.world)===play;
+            const h:FieldHost=turn?{...target,play,current,review:turn.review,progress:turn.progress}:
+              {...target,play,current};
+            if(!h.current() || (turn && !await recheck()))throw Error("companion_account");
+            if(turn || linked)inspectSpikeSaveDirectory(world);
+            else inspectSelectedMinecraftWorldDirectory(world);
+            const blocker=await subscriberRoomReadiness(account,20_000);
+            if(blocker){roomBlocker=blocker;throw Error(blocker);}
+            if(!h.current())throw Error("companion_account");
+            if(request.delivery)subscriberTranscript.assertNoPendingFieldPickup(account.profileId,conversation,target.world);
+            const state=await subscriberSpikeTransfer.whileIdleForRecovery(()=>companionField.handle(h,request));
+            if(!state || !await recheck())throw Error("companion_account");
+            return state;
+          }finally{release();}
+        };
+        let retained=false;
+        try{
+          sender.on("did-start-navigation",leaving);
+          cookies.on("changed",change);
+          if(field?.action==="companion_start")return {ok:true,field:await run(field)};
+          if(gameLink?.action!=="spike_link")return {ok:false,code:"invalid_request"};
+          if(!await recheck())throw Error("companion_account");
+          inspectSpikeSaveDirectory(world);
+          if(pick?.response===1 && !await worldLocked(world))return {ok:false,code:"spike_pick_world"};
+          const pair=passageKey();
+          const deviceLink=target.device.spikeReviewLink(account.profileId);
+          const choice=await dialog.showMessageBox(owner,{
+            title:"Spike · Minecraft chat",message:"Link /spike to this private Agent chat for one hour?",
+            detail:"Selected Minecraft world · "+world+"\n\n"+
+              (!pair?"This will create a local pairing key for the Spike mod on this PC. ":"")+
+              "The matching mod must be loaded in this game. You can play solo or with one guest who opts in with /spike-guest. Only you give instructions.\n\n"+
+              "Linking alone uses no allowance and permits no actions. In solo Survival the matching mod offers one Full Companion approval for this session. Your /spike and Agent orders then share 5¢ of included planning. The review shows the time and range for each order. "+
+              (spikeEntry?.linkedOnly?"Custom orders require separate review. This link excludes chest deliveries.":"Custom and chest delivery requests have separate reviews.")+"\n\n"+
+              "The command, public replies and status appear locally. Minecraft may save command and message history. F10 ends play. Unlink in Agent to disconnect.",
+            buttons:["Cancel",pair?"Link /spike":"Pair and link /spike"],defaultId:0,cancelId:0,noLink:true,
+          });
+          if(choice.response!==1 || !await recheck())return {ok:false,code:"spike_link_cancelled"};
+          inspectSpikeSaveDirectory(world);
+          if(pick?.response===1 && !await worldLocked(world))return {ok:false,code:"spike_pick_world"};
+          if(pair && !passageKey()?.equals(pair))throw Error("passage_not_paired");
+          if(!pair)pairForSpikeChat();
+          const link=await gameChat.connect({
+            owner:sender,profile:account.profileId,conversation,world:target.world,savePath:world,setup:world===suggested?detected:undefined,
+            current:()=>here() && target.device.spikeReviewLink(account.profileId)===deviceLink,
+            closed:()=>{detach();target.notify();},
+            submit:turn=>run(spikeChatStart(account.profileId,turn.text,companionField.status(target)),turn),
+          });
+          retained=true;
+          target.notify();
+          return {ok:true,gameLink:link};
+        }catch(error){
+          if(!here() || error instanceof Error && error.message==="companion_account")
+            return {ok:false,code:"subscriber_world_or_account_changed"};
+          if(roomBlocker)return {ok:false,code:roomBlocker,detail:fieldFailure(error)};
+          if(error instanceof Error && ["spike_link_busy","spike_job_pending"].includes(error.message))
+            return {ok:false,code:error.message};
+          return {ok:false,code:"companion_unavailable",detail:fieldFailure(error)};
+        }finally{
+          if(!retained)detach();
+        }
+      }
+      const origin=followup && progressScope();
+      const followupCurrent=(target:string)=>!origin || (
+        progressScope().world===origin.world && !subscriberTranscript.reviewPending(account.profileId,conversation) &&
+        !subscriberSpikeTransfer.capturePlayTurn(account.profileId,conversation) &&
+        subscriberTranscript.read(account.profileId,conversation).turns.at(-1)?.request.request_id===target);
+      if(followup && origin){
+        const turns=subscriberTranscript.read(account.profileId,conversation).turns;
+        if(background || subscriberRehearsal || owner!==mainWindow || owner.isDestroyed() ||
+            await readActiveDesktopSessionCookie(() => sender.session.cookies.get({url:runtime.origin,name:"helix_session"}))!==account.sessionId ||
+            !followupCurrent(followup.parent) ||
+            turns.some(t=>t.request.request_id===followup.request_id) ||
+            !subscriberTranscript.progress.apply(origin,turns.at(-1),followup,true))
+          return {ok:false,code:"subscriber_followup_changed"};
+        if(followup.mode==="steer" && followup.operation!=="send_followup"){
+          const accepted=await runtime.managedAiDeviceLinkClient.steerAgentChat(account.profileId,{
+            operation:"steer_active_v1",request_id:followup.request_id,parent:followup.parent,prompt:followup.prompt,
+          }).catch(()=>false);
+          return {ok:accepted,live:true};
+        }
+        if(followup.operation!=="send_followup") return {ok:true};
+      }
+      if (surveyAgain) {
+        const world=selectedWorld();
+        if (!world || subscriberRehearsal || background) return {ok:false,code:"invalid_request"};
+        const live=async()=>{
+          const fresh=await current();
+          return fresh.accountType==="user" && sameActiveDesktopAccountSession(account,fresh) &&
+            mainWindow===owner && !owner.isDestroyed() && !sender.isDestroyed() &&
+            isTrustedRendererUrl(sender.getURL(),runtime.origin) && selectedWorld()===world;
+        };
+        const ok=await subscriberTranscript.surveyAgain(account.profileId,conversation,surveyAgain.turnId,
+          account.sessionId,spikeIntegratedWorldId(world),surveyAgain.observedAt,live,
+          (id,active)=>surveyStorageAgain(world,id,surveyAgain.observedAt,active));
+        return ok ? {ok:true} : {ok:false,code:"subscriber_discovery_stale"};
+      }
+      if (plan || comparison || roomPlan || besidePlan) {
+        if ((plan && (plan.profile !== account.profileId || conversation !== plan.conversation)) ||
+            (roomPlan && (roomPlan.profile !== account.profileId || roomPlan.conversation !== conversation)) ||
+            (comparison && comparison.profile!==account.profileId) ||
+            owner.isDestroyed() || mainWindow!==owner || !isTrustedRendererUrl(sender.getURL(),runtime.origin) ||
+            await readActiveDesktopSessionCookie(() => sender.session.cookies.get({url:runtime.origin,name:"helix_session"})) !== account.sessionId)
+          return {ok:false,code:"subscriber_session_changed"};
+        const sameSession=async()=>{
+          const fresh=await current().catch(()=>null);
+          return !!fresh && !owner.isDestroyed() && mainWindow===owner &&
+            isTrustedRendererUrl(sender.getURL(),runtime.origin) && sameActiveDesktopAccountSession(account,fresh);
+        };
+        if (besidePlan) {
+          if (subscriberRehearsal || besidePlan.profile!==account.profileId || besidePlan.conversation!==conversation)
+            return {ok:false,code:"invalid_request"};
+          // No play preflight, guard claim, private plan context, or action lease.
+          const code=await subscriberTranscript.askBesidePlan(account.profileId,conversation,besidePlan,{
+            current:sameSession,
+            ask:(prompt,id,history)=>runtime.managedAiDeviceLinkClient.requestAgentChatTurn(
+              account.profileId,prompt,id,history,true,"contract"),
+          });
+          return {ok:code==="answered",code};
+        }
+        if (roomPlan) {
+          if (subscriberRehearsal) return {ok:false,code:"invalid_request"};
+          const labels=([plan,goal]:string[])=>"Saved plan · "+plan.replace(/\s+/gu," ")+"\nRoom goal · "+goal.replace(/\s+/gu," ");
+          const confirmRoomReview=async(purposes:string[],other?:ReviewedOtherWork)=>{
+              if (!await sameSession()) return false;
+              const extra=other ? "Also share counts for this room actor’s other readable goals?\n"+
+                "Other unfinished goals · "+other.other_goals+"\n"+
+                "Missing outcomes · "+other.unsettled_attempts+" across "+other.goals_with_unsettled+" unfinished goals, "+
+                other.canceled.unsettled_attempts+" across "+other.canceled.goals_with_unsettled+" canceled goals.\n"+
+                "No other goal names, IDs or instructions are shared.\n\n" : "";
+              const choice=await dialog.showMessageBox(owner,{title:"Review room progress",
+                message:other?"Compare with this room goal and include other work for this actor?":"Compare your saved plan with this separate room goal?",
+                detail:extra+labels(purposes)+"\n\nOne read-only turn shares the saved plan, limits, milestones, completion checks, "+
+                  "activity counts and linked chat cost with the hosted agent. It also shares the room goal preview, "+
+                  "revision, status, progress and attempt counts. These can include repeated failures, whether the latest strategy cites the last failure, "+
+                  "when a change was last recorded as handled and how it links to the latest strategy, "+
+                  "milestones proposed and checks gained or lost since that revision, and unsettled attempts by milestone status, recovery and shared tool use. These records may describe different actors. "+
+                  "No transcripts, tools or jobs. The assessment is saved locally. Up to $"+
+                  (subscriberAgentStepMicrosUsd/1e6).toFixed(2)+" of your included allowance is charged to this chat.",
+                buttons:["Cancel",other?"Include counts and compare":"Compare"],defaultId:0,cancelId:0});
+              return choice.response===1;
+          };
+          const result=await subscriberTranscript.roomGoals(account.profileId,conversation,roomPlan,{
+            current:sameSession,
+            read:endpoint=>readSubscriberStatus(account,endpoint,8000,true),
+            confirm:purposes=>confirmRoomReview(purposes),
+            confirmOtherWork:confirmRoomReview,
+            ask:(prompt,id,history)=>runtime.managedAiDeviceLinkClient.requestAgentChatTurn(
+              account.profileId,prompt,id,history,true),
+          });
+          if (result.code==="choices") return result;
+          if (result.code==="reviewed") {
+            await dialog.showMessageBox(owner,{title:"Room goal comparison",message:labels(result.purposes),
+              detail:result.advice+"\n\nHistorical assessment. Saved advice may predate the breakdown of unsettled attempts. Check current activity before retrying. No actions taken.",buttons:["Close"]});
+          }
+          return {ok:result.code==="reviewed",code:result.code};
+        }
+        if (comparison) {
+          if (subscriberRehearsal) return {ok:false,code:"invalid_request"};
+          const labels=(purposes:string[])=>purposes.map((p,i)=>
+            (i+1)+". "+p.replace(/\s+/gu," ")).join("\n");
+          const result=await subscriberTranscript.compare(account.profileId,comparison,{
+            confirm:async (purposes,measurements)=>{
+              if (!await sameSession()) return false;
+              const choice=await dialog.showMessageBox(owner,{title:"Compare saved plans",
+                message:"Ask CasimirBot Agent to compare these "+purposes.length+" saved plans?",
+                detail:labels(purposes)+"\n\nOne read-only turn shares the selected goals, limits, milestones, "+
+                  "completion checks, activity counts, open question flags and linked chat costs with the hosted agent. "+
+                  (measurements ? "It also shares these records. Provider measurements are separate from allowance charges.\n"+
+                    measurements.join("\n")+"\n\n" : "")+
+                  "It shares no transcripts and cannot use tools or run jobs. The comparison is saved locally. "+
+                  "Up to $"+(subscriberAgentStepMicrosUsd/1e6).toFixed(2)+" of your included allowance is charged once under plan 1.",
+                buttons:["Cancel","Compare plans"],defaultId:0,cancelId:0});
+              return choice.response===1;
+            },
+            current:sameSession,
+            ask:(prompt,id,history)=>runtime.managedAiDeviceLinkClient.requestAgentChatTurn(
+              account.profileId,prompt,id,history,true),
+          });
+          if (result.code==="reviewed") {
+            await dialog.showMessageBox(owner,{title:"Saved plan comparison",message:labels(result.purposes),
+              detail:result.advice+"\n\nHistorical comparison. Check current activity before acting. No jobs started.",buttons:["Close"]});
+          }
+          return {ok:result.code==="reviewed",code:result.code};
+        }
+        const result=await subscriberTranscript.plan(account.profileId,conversation).execute(plan,{
+          confirm:async (purpose,storage,earlier,comparison)=>{
+            if (subscriberRehearsal || !await sameSession()) return false;
+            const choice=await dialog.showMessageBox(owner,{title:"Review saved objective",
+              message:"Ask CasimirBot Agent to assess this plan?",
+              detail:"Objective: "+purpose.slice(0,160)+(purpose.length>160?"…":"")+"\n\n"+
+                "One read-only turn shares the saved goal, limits, milestones and activity counts with the hosted agent. "+
+                (storage ? "It also shares the last storage receipt for "+storage.item+". The survey found "+
+                  storage.surveyed+" in the source and Spike moved "+storage.moved+" in "+storage.batches+
+                  (storage.batches===1?" batch. ":" batches. ")+
+                  (storage.requested ? "The requested quantity was "+storage.requested+". " : "") : "")+
+                (earlier ? "It also shares the oldest partial delivery still flagged for a check. The survey found "+
+                  earlier.surveyed+" "+earlier.item+" and Spike moved "+earlier.moved+" in "+earlier.batches+
+                  (earlier.batches===1?" batch. ":" batches. ") : "")+
+                (comparison ? "It also shares this comparison. "+surveyComparison(comparison)+" " : "")+
+                "It reserves up to $"+(subscriberAgentStepMicrosUsd/1e6).toFixed(2)+" of your included allowance. "+
+                "The Agent can suggest milestone edits for you to review. It cannot change the plan, call tools or run a job.",
+              buttons:["Cancel","Review progress"],defaultId:0,cancelId:0});
+            return choice.response===1;
+          },
+          current:sameSession,
+          ask:(prompt,id,history)=>runtime.managedAiDeviceLinkClient.requestAgentChatTurn(
+            account.profileId,prompt,id,history,true),
+        });
+        return {ok:result==="saved" || result==="reviewed",code:result};
+      }
+      if (activity) {
+        if (activity.profile !== account.profileId || mainWindow !== owner || owner.isDestroyed() ||
+            await readActiveDesktopSessionCookie(() => sender.session.cookies.get({url:runtime.origin,name:"helix_session"})) !== account.sessionId)
+          return {ok:false,code:"subscriber_session_changed"};
+        if(activity.operation==="inspect_chat_index"){
+          const rows=activity.conversations.flatMap(conversation=>{
+            try {
+              const {turns}=subscriberTranscript.read(account.profileId,conversation);
+              return turns.length ? [{conversation,...summarizeChat(turns)}] : [];
+            } catch { return []; }
+          });
+          return chatIndexResult.parse({ok:true,profile:account.profileId,rows});
+        }
+        const rows = activity.conversations.flatMap(id=>{
+          try {
+            const row = subscriberTranscript.activity(account.profileId,id,account.sessionId);
+            return row ? [row] : [];
+          } catch { return [{conversation:id,attention:"unavailable" as const}]; }
+        });
+        return subscriberActivityResult.parse({ok:true,profile:account.profileId,rows});
+      }
+      if (input === "inspect" || input === "inspect_postcards") {
+        await subscriberTranscript.refreshOwnerStop(account.profileId,conversation,selectedWorld,async body => {
+          const response = await fetch(runtime.origin + "/api/desktop/setup-contract/subscriber/spike-room", {
+            method:"POST", redirect:"error", signal:AbortSignal.timeout(2500),
+            headers:{Origin:runtime.origin,[DESKTOP_SESSION_HEADER]:runtime.secret,Cookie:`helix_session=${account.sessionId}`,
+              "Content-Type":"application/json","x-casimir-spike-startup":runtime.spikeStartupSecret},
+            body:JSON.stringify(body),
+          });
+          return response.ok ? response.json() : undefined;
+        }).catch(()=>undefined);
+        if (mainWindow !== owner || owner.isDestroyed() ||
+            await readActiveDesktopSessionCookie(() => sender.session.cookies.get({ url: runtime.origin, name: "helix_session" })) !== account.sessionId)
+          return {ok:false,code:"subscriber_session_changed"};
+      }
+      const scope = [account.profileId,conversation,account.sessionId] as const;
+      if (command?.operation === "queue_after_guard" || command?.operation === "cancel_after_guard") {
+        let confirmedBackground:{requestId:string;periodEndMs:number;receiptKey?:string;restoreReview?:boolean}|undefined;
+        const review=command.operation==="queue_after_guard" && command.assess
+          ? subscriberSpikeTransfer.receiptReview(account.profileId,conversation) : undefined;
+        const liveJob=()=>{
+          if (!review) return subscriberSpikeTransfer.queueableGuard(account.profileId,conversation);
+          const current=subscriberSpikeTransfer.receiptReview(account.profileId,conversation);
+          return current?.key===review.key ? current.jobId : undefined;
+        };
+        if (command.operation === "queue_after_guard" && command.background) {
+          if (command.assess && command.planRevision===undefined) return {ok:false,code:"subscriber_plan_changed"};
+          if (liveJob() !== command.prior_job_id ||
+              subscriberTranscript.guardObjective(...scope)) return {ok:false,code:"subscriber_queue_changed"};
+          const status = await runtime.managedAiDeviceLinkClient.cappedStatus(account.profileId).catch(()=>null);
+          if (!canFundGuardPlanning(status)) return {ok:false,code:"allowance_unavailable"};
+          if (owner !== mainWindow || owner.isDestroyed() ||
+              await readActiveDesktopSessionCookie(() => sender.session.cookies.get({url:runtime.origin,name:"helix_session"})) !== account.sessionId)
+            return {ok:false,code:"subscriber_session_changed"};
+          const strategy=command.planRevision!==undefined
+            ? subscriberTranscript.plan(account.profileId,conversation).forChat(command.planRevision) : undefined;
+          if (command.planRevision!==undefined && !strategy) return {ok:false,code:"subscriber_plan_changed"};
+          const decision = await dialog.showMessageBox(owner,{
+            title:"CasimirBot Agent",
+            message:command.assess ? "Review the saved plan once when guard duty ends?" :
+              "Use your membership for one planning turn after guard duty?",
+            detail:(command.assess
+              ? "Within one minute of guard expiry, the desktop can send this review once, even in another chat or after a restart in the same signed-in session. "
+              : "The desktop can send this once while you are in another chat, or when you reopen this chat within a minute of guard expiry. ") +
+              "The turn reserves $" + (subscriberAgentStepMicrosUsd / 1e6).toFixed(2) + " of provider usage. " +
+              (strategy ? "Send saved plan version "+command.planRevision+" and updated activity counts to the hosted Agent. Public lookups are off. Editing the plan cancels this request. " : "") +
+              (review ? "This replaces the usual hosted summary and uses historical delivery counts. No fresh chest inspection. " :
+                "The desktop checks the approved chests and doorway before planning and verifies the same observations locally when the reply arrives. ") +
+              (command.assess ? "Read-only assessment. The Agent may suggest milestone edits for review. It cannot change the plan, call tools or start a new job. " : "Review the result before running a job. ") +
+              "F10 stops continuation.\n\n" + command.prompt,
+            buttons:["Cancel","Allow one planning turn"],defaultId:0,cancelId:0,
+          });
+          if (decision.response !== 1) return {ok:false,code:"cancelled"};
+          const after = await current().catch(()=>null);
+          if (!after || !sameActiveDesktopAccountSession(account,after) || owner !== mainWindow || owner.isDestroyed() ||
+              !isTrustedRendererUrl(sender.getURL(),runtime.origin)) return {ok:false,code:"subscriber_session_changed"};
+          confirmedBackground = {requestId:command.request_id,periodEndMs:Date.parse(status!.periodEndsAt!),
+            ...(command.assess && {restoreReview:true}),
+            ...(review && {receiptKey:review.key})};
+        }
+        const ok = command.operation === "queue_after_guard"
+          ? subscriberTranscript.queueGuardObjective(...scope,command,
+              liveJob(),confirmedBackground)
+          : subscriberTranscript.clearGuardObjective(account.profileId,conversation,command.request_id);
+        if (ok) owner.webContents.send(DESKTOP_SUBSCRIBER_CHAT_CHANGED_CHANNEL);
+        return ok ? {ok:true} : {ok:false,code:"subscriber_queue_changed"};
+      }
+      if (input === "inspect") {
+        const guardObjective = managedSpikeAccess ? subscriberTranscript.guardObjective(...scope) : undefined;
+        if (guardObjective?.background) subscriberTranscript.wakeGuardObjective(account.profileId,conversation);
+        // Piggyback on this authenticated refresh. A new chat needs no
+        // extra network round trip, including on each movement event.
+        let companionFieldV1:ReturnType<typeof companionField.status>|undefined;
+        let spikeGameLink:ReturnType<typeof gameChat.status>|undefined;
+        if(spikeEntry && isTrustedRendererUrl(sender.getURL(),runtime.origin)){
+          try{
+            const world=gameChat.activeSave(sender,account.profileId,conversation)??selectedWorld();
+            spikeGameLink=world?gameChat.status(sender,account.profileId,conversation,spikeIntegratedWorldId(world)):null;
+            companionFieldV1=world?companionField.status({
+              profile:account.profileId,conversation,root:app.getPath("userData"),world:spikeIntegratedWorldId(world),vault:safeStorage,
+            }):null;
+          }catch{/* An unreadable local episode must not break other chat history. */}
+        }
+        return { ok: true, ...subscriberTranscript.displayChat(account.profileId, conversation, account.sessionId),guardObjective,
+          planView:subscriberTranscript.planView(account.profileId,conversation),
+          research:subscriberTranscript.researchView(account.profileId,conversation),
+          guardReport:managedSpikeAccess ? subscriberTranscript.guardReport(account.profileId,conversation) : undefined,
+          managedSpikeAccess,companionFieldV1,spikeGameLink,
+          receiptReviewJob: managedSpikeAccess ? subscriberSpikeTransfer.receiptReview(account.profileId,conversation)?.jobId : undefined,
+          queueableGuard: managedSpikeAccess ? subscriberSpikeTransfer.queueableGuard(account.profileId,conversation) : undefined,
+          reviewPending: subscriberTranscript.reviewPending(account.profileId, conversation),
+          spikeReviewBusy: subscriberTranscript.spikeReviewBusy(account.profileId) };
+      }
+      if(setup){
+        if(background || subscriberRehearsal)return {ok:false,code:"setup_unavailable"};
+        const client=runtime.managedAiDeviceLinkClient;
+        return checkSetup(setup,{
+          profile:account.profileId,session:account.sessionId,conversation,
+          inspect:async()=>(await observeSubscriberCapabilities(account,conversation,true)).readiness,
+          reviews:async()=>{
+            const response=await readSubscriberStatus(account,"/api/desktop/setup-contract/requests");
+            return response?.status===200?response.body:null;
+          },
+          current:async()=>{
+            const after=await current();
+            return mainWindow===owner && !owner.isDestroyed() && !sender.isDestroyed() &&
+              isTrustedRendererUrl(sender.getURL(),runtime.origin) && sameActiveDesktopAccountSession(account,after);
+          },
+          grant:()=>process.env.CASIMIR_SETUP_BROWSER_PREVIEW==="1"?client.previewGrant(account.profileId):undefined,
+          publish:(grant,snapshot)=>client.shareSetup(account.profileId,grant,snapshot),
+        });
+      }
+      if (input === "inspect_readiness") {
+        const { readiness } = await observeSubscriberCapabilities(account, conversation, true);
+        const after = await current().catch(() => null);
+        if (mainWindow !== owner || owner.isDestroyed() || !after || !sameActiveDesktopAccountSession(account, after))
+          return { ok: false, code: "subscriber_session_changed" };
+        return { ok: true, readiness };
+      }
+      const previewKey = JSON.stringify([account.profileId, account.sessionId, conversation]);
+      for (const [key, scope] of previewDesigns) if (scope.until <= Date.now()) previewDesigns.delete(key);
+      const design = previewDesigns.get(previewKey);
+      if (input === "inspect_postcards") return { ok: true, profile: account.profileId,
+        rows: subscriberTranscript.preview(account.profileId,account.sessionId,conversation),
+        pending: subscriberTranscript.pendingOwnerRequests(account.profileId, conversation), designUntil: design?.until,
+        contractUntil: subscriberTranscript.contractPreviewUntil(account.profileId,conversation) };
+      if (previewReview) {
+        if (previewReview.profile !== account.profileId) return {ok:false, code:"subscriber_account_required"};
+        const coveredUntil = subscriberTranscript.contractPreviewUntil(account.profileId,conversation);
+        if (coveredUntil) return {ok:true, until:coveredUntil};
+        if (design) return {ok:true, until:design.until};
+        if (previewReviews.has(previewKey)) return {ok:false, code:"preview_review_pending"};
+        previewReviews.add(previewKey);
+        try {
+          const choice = await dialog.showMessageBox(owner, {title:"Window Preview agent",
+            message:"Start a postcard design turn for this CasimirBot Agent chat?",
+            detail:"One hosted Codex turn can use up to $0.01 of your included allowance. It receives the names of the available receipt sections. For ten minutes, new jobs in this chat can use its layout. Showing and updating their receipts uses no further model calls.",
+            buttons:["Cancel","Start preview agent"], defaultId:0, cancelId:0});
+          if (choice.response !== 1) return {ok:false, code:"cancelled"};
+          const sameOwner = async () => {
+            const now = await current().catch(() => null);
+            return mainWindow === owner && !owner.isDestroyed() && now && sameActiveDesktopAccountSession(account,now);
+          };
+          if (!await sameOwner()) return {ok:false, code:"subscriber_account_required"};
+          const currentScope = subscriberTranscript.contractPreviewUntil(account.profileId,conversation);
+          if (currentScope) return {ok:true, until:currentScope};
+          const requestId = "capped:agent-chat-" + randomUUID();
+          const prompt = "Design a Window Preview postcard for job progress, inventory observations and membership usage.";
+          subscriberTranscript.start(account.profileId, conversation, {prompt, request_id:requestId});
+          let receipt;
+          try {
+            receipt = await runtime.managedAiDeviceLinkClient.requestAgentChatTurn(account.profileId,prompt,requestId,[],true,"design");
+          } catch (error) {
+            const code = error instanceof ManagedAiNativeTextError ? error.code : "outcome_unconfirmed";
+            subscriberTranscript.finish(account.profileId,conversation,requestId,{error:code});
+            return {ok:false, code};
+          }
+          const until = Date.now() + 600_000;
+          const active = await sameOwner();
+          if (active && receipt.postcard) previewDesigns.set(previewKey, {layout:receipt.postcard, until});
+          subscriberTranscript.finish(account.profileId,conversation,requestId,{receipt});
+          return active && receipt.postcard ? {ok:true, until} : {ok:false, code:"preview_layout_unavailable"};
+        } finally { previewReviews.delete(previewKey); }
+      }
+      if (input === "review_microphone") {
+        const device = await runtime.managedAiDeviceLinkClient.check(account.profileId);
+        if (!device.subscriberMicrophoneAuthorized || !device.managedTextAuthorized || !device.fingerprint)
+          return { ok: false, code: "desktop_microphone_grant_required" };
+        const decision = await dialog.showMessageBox(owner, { title: "Speak to CasimirBot Agent",
+          message: "Record one spoken request for this chat?",
+          detail: `Record up to ${subscriberMicrophoneSeconds} seconds from your microphone. CasimirBot sends the audio to OpenAI. The voice session can use up to $0.0125 of your included allowance. The transcript starts one separately metered agent turn in this chat. Minecraft actions still require review.`,
+          buttons: ["Cancel", "Record my request"], defaultId: 0, cancelId: 0 });
+        const after = await current();
+        if (decision.response !== 1 || !after || !sameActiveDesktopAccountSession(account, after))
+          return { ok: false, code: "cancelled" };
+        const requestId = "capped:mic-" + randomUUID();
+        microphoneReview = { requestId, profileId: account.profileId, conversation, expires: Date.now() + 45_000,
+          fingerprint: device.fingerprint };
+        return { ok: true, requestId };
+      }
+      if (typeof input === "object" && input !== null && "cancelMicrophone" in input) {
+        if (microphoneCall?.requestId === input.cancelMicrophone && microphoneCall?.profileId === account.profileId)
+          microphoneCall?.abort.abort();
+        if (microphoneReview?.requestId === input.cancelMicrophone && microphoneReview?.profileId === account.profileId)
+          microphoneReview = undefined;
+        return { ok: true };
+      }
+      let microphoneCost: number | undefined;
+      if (typeof input === "object" && input !== null && "pcm16" in input) {
+        const body = subscriberMicrophoneRequest.safeParse(input);
+        const review = microphoneReview;
+        if (!body.success || !review || body.data.request_id !== review.requestId ||
+            body.data.conversation !== conversation || review.conversation !== conversation ||
+            review.profileId !== account.profileId || Date.now() >= review.expires ||
+            review.fingerprint !== runtime.managedAiDeviceLinkClient.inspect(account.profileId).fingerprint)
+          return { ok: false, code: "microphone_review_required" };
+        microphoneReview = undefined;
+        if (microphoneCall) return { ok: false, code: "microphone_busy" };
+        const abort = new AbortController();
+        microphoneCall = { requestId: review.requestId, profileId: account.profileId, abort };
+        try {
+          const result = await runtime.managedAiDeviceLinkClient.transcribeSubscriberMicrophone(account.profileId, { ...body.data, accept_transcript_draft: true, accept_allowance_receipt: true }, abort.signal);
+          const after = await current().catch(() => null);
+          if (abort.signal.aborted || !after || !sameActiveDesktopAccountSession(account, after) || mainWindow !== owner || owner.isDestroyed())
+            return { ok: false, code: "outcome_unconfirmed" };
+          if (result.allowance_used_micros_usd === undefined)
+            return { ok: false, code: "allowance_receipt_unavailable" };
+          if (!result.transcript.trim() && result.draft_transcript?.trim())
+            return { ok: false, code: "review_transcript", draft: result.draft_transcript, voiceCostMicros: result.allowance_used_micros_usd };
+          if (!result.transcript.trim()) return { ok: false, code: "no_final_transcript", voiceCostMicros: result.allowance_used_micros_usd };
+          input = { request_id: review.requestId.replace("capped:mic-", "capped:agent-chat-"), prompt: result.transcript };
+          microphoneCost = result.allowance_used_micros_usd;
+        } finally { microphoneCall = undefined; }
+      }
+      const localTurn = scheduled ?? guardStatus ?? research ?? statusReply;
+      const parsed = subscriberChatRequest.safeParse(localTurn ? { prompt:localTurn.prompt,request_id:localTurn.request_id } : ownerReply.success
+        ? { prompt: ownerReply.data.prompt, request_id: ownerReply.data.request_id } : input);
+      if (!parsed.success || Buffer.byteLength(parsed.data.prompt) > 4096) return { ok: false, code: "invalid_request" };
+      const { prompt, request_id: requestId } = parsed.data;
+      if (catalogRequest && (subscriberStatusOnly(prompt) || requestsPickupRecovery(prompt) || requestsGuardContinuation(prompt)))
+        return {ok:false,code:"installation_catalog_restricted",requestId};
+      const initialWorld=initialObjective ? selectedWorld() : undefined;
+      const playTurnCurrent = subscriberSpikeTransfer.capturePlayTurn(account.profileId,conversation);
+      const replyCurrent = () => !statusReply || subscriberTranscript.guardStatusReplyCurrent(...scope,statusReply,
+        subscriberSpikeTransfer.queueableGuard(account.profileId,conversation));
+      const statusCurrent = (turnId:string, phase:"preflight"|"dispatch") => !guardStatus || (playTurnCurrent &&
+        subscriberSpikeTransfer.queueableGuard(account.profileId,conversation,
+          phase === "preflight" ? "status_preflight" : "queue") === guardStatus.prior_job_id &&
+        subscriberTranscript.read(account.profileId,conversation).turns.at(-1)?.request.request_id === turnId);
+      if (guardStatus && !statusCurrent(guardStatus.prior_turn_id,"preflight"))
+        return {ok:false,code:"subscriber_queue_changed",requestId};
+      // Only explicit execution requests need Rooms before a paid turn.
+      // Ordinary questions, including progress questions, stay available.
+      const replyTo = statusReply ? statusReply.prior_turn_id : ownerReply.success && ownerReply.data.operation === "reply_to_agent"
+        ? ownerReply.data.question_request_id : undefined;
+      const newObjectiveAfter = recheck?.prior_turn_id ?? selectedDirection?.prior_turn_id ?? (ownerReply.success && ownerReply.data.operation === "new_objective"
+        ? ownerReply.data.question_request_id : undefined);
+      const timedRequest = !research && !replyTo && /^Spike timed contract:/iu.test(prompt.trimStart());
+      const setupRequest = managedSpikeAccess && !research && !replyTo && (timedRequest ||
+        (/\b(?:full access|agent access)\b/iu.test(prompt) && /\b(?:spike|minecraft)\b/iu.test(prompt)));
+      const predecessorWorld = scheduled && selectedWorld();
+      const claimed = scheduled?.operation === "after_guard" && !playTurnCurrent && !setupRequest
+        ? background ? subscriberTranscript.matchingGuardObjective(...scope,scheduled,true)
+          : subscriberTranscript.takeGuardObjective(...scope,scheduled) : undefined;
+      if (scheduled && (playTurnCurrent || setupRequest || (scheduled.operation === "after_guard"
+          ? !claimed : !subscriberTranscript.afterGuardCurrent(account.profileId,conversation,scheduled))))
+        return {ok:false,code:"subscriber_queue_changed",requestId};
+      const { readiness, roomBlocker } = research ? {readiness:undefined,roomBlocker:undefined}
+        : await observeSubscriberCapabilities(account, conversation, timedRequest || setupRequest || !!scheduled);
+      const queuedWorld = scheduled && !roomBlocker ? selectedWorld() : undefined;
+      if (scheduled && (!queuedWorld || queuedWorld !== predecessorWorld)) return {ok:false,code:roomBlocker || "subscriber_queue_changed",requestId};
+      const priorAccess = async (priorRequestId:string, stop=false) => {
+        const world = selectedWorld();
+        if (!world || (scheduled && world !== queuedWorld)) return;
+        const worldId = spikeIntegratedWorldId(world);
+        const response = await fetch(runtime.origin + "/api/desktop/setup-contract/subscriber/spike-room", {
+          // Scheduled work needs an authoritative read of the prior grant.
+          // Give it the same timeout as the room check, then recheck the
+          // queue deadline, selected world, chest age and F10 before sending.
+          method:"POST",redirect:"error",signal:AbortSignal.timeout(scheduled && !stop ? 15_000 : 2_000),
+          headers:{Origin:runtime.origin,[DESKTOP_SESSION_HEADER]:runtime.secret,Cookie:`helix_session=${account.sessionId}`,
+            "Content-Type":"application/json","x-casimir-spike-startup":runtime.spikeStartupSecret},
+          body:JSON.stringify({profile:account.profileId,requestId:priorRequestId,worldId,
+            ...(stop ? {finishAccess:"owner_stopped"} : {inspectAccess:true})}),
+        });
+        return response.ok ? response.json() : undefined;
+      };
+      if (background && (!claimed?.funding || !canFundGuardPlanning(
+          await runtime.managedAiDeviceLinkClient.cappedStatus(account.profileId).catch(()=>null),claimed.funding.period_end_ms))) {
+        if (subscriberTranscript.clearGuardObjective(account.profileId,conversation,requestId,"allowance") &&
+            mainWindow === owner && !owner.isDestroyed() && isTrustedRendererUrl(sender.getURL(),runtime.origin))
+          sender.send(DESKTOP_SUBSCRIBER_CHAT_CHANGED_CHANNEL);
+        return {ok:false,code:"allowance_unavailable",requestId};
+      }
+      const receiptReview=managedSpikeAccess && background && claimed?.receiptKey && claimed.assess && queuedWorld && scheduled?.operation==="after_guard"
+        ? await subscriberTranscript.settledReview(account.profileId,conversation,queuedWorld,scheduled.prior_job_id,
+            claimed.receiptKey,priorAccess,id=>priorAccess(id,true)).catch(()=>undefined) : undefined;
+      if (claimed?.receiptKey && !receiptReview) return {ok:false,code:"subscriber_queue_changed",requestId};
+      const nextJob = !receiptReview && managedSpikeAccess && !research && !statusReply && !playTurnCurrent && !setupRequest
+        ? await subscriberTranscript.nextSpikeJob(account.profileId,conversation,priorAccess,
+            queuedWorld,recheck ? "recheck" : selectedDirection?.direction,id => priorAccess(id,true)).catch(() => undefined) : undefined;
+      const predecessor=receiptReview ?? nextJob;
+      const route = subscriberAgentRoute({release:desktopReleaseBuild && app.isPackaged,managedPlay:managedSpikeAccess,
+        setup:setupRequest,active:!!playTurnCurrent,continuation:!!predecessor,rehearsal:subscriberRehearsal});
+      if (await readActiveDesktopSessionCookie(() => sender.session.cookies.get({ url: runtime.origin, name: "helix_session" })) !== account.sessionId)
+        return { ok: false, code: "subscriber_session_changed", requestId };
+      if (guardStatus && !statusCurrent(guardStatus.prior_turn_id,"preflight"))
+        return {ok:false,code:"subscriber_queue_changed",requestId};
+      if (scheduled && ((!receiptReview && (!nextJob?.observation || (recheck && nextJob.observation.state==="ready"))) ||
+          predecessor?.jobId !== scheduled.prior_job_id || !predecessor.reviewCurrent?.() || selectedWorld() !== queuedWorld ||
+          !subscriberTranscript.afterGuardCurrent(account.profileId,conversation,scheduled,claimed?.referenceIds)))
+        return {ok:false,code:"subscriber_queue_changed",requestId};
+      if ((timedRequest || scheduled) && roomBlocker) {
+        // Preserve a settled turn on transport replay even if the grant has since expired.
+        const prior = subscriberTranscript.read(account.profileId, conversation).turns.find(t => t.request.request_id === requestId);
+        if (prior?.request.prompt === prompt && prior.receipt && !prior.error && !prior.closed_play_reply)
+          return { ok: true, receipt: prior.receipt, replayed: true };
+        return { ok: false, code: roomBlocker, requestId, voiceCostMicros: microphoneCost };
+      }
+      // Leave a background request cancellable throughout asynchronous
+      // preflight. Claim it immediately before recording the pending turn.
+      if (background && (quitting || owner !== mainWindow || owner.isDestroyed() ||
+          !isTrustedRendererUrl(sender.getURL(),runtime.origin) || scheduled?.operation !== "after_guard" ||
+          !subscriberTranscript.takeGuardObjective(...scope,scheduled,true)))
+        return {ok:false,code:"subscriber_queue_changed",requestId};
+      const question = research ?? guardStatus;
+      const linked = question && subscriberTranscript.linkGuardQuestion(...scope,requestId,question.prior_turn_id,
+        question.operation === "ask_separately" ? {objectiveId:question.objective_id} : {statusJob:question.prior_job_id});
+      if (question && !linked) return {ok:false,code:"subscriber_queue_changed",requestId};
+      // Only the consumed host checkpoint can attach a saved plan to an
+      // event. Recompute progress now, after the verified guard result.
+      const planRevision=initialObjective ? 1 : retain ? retain.revision+1 : planned?.revision ?? claimed?.planRevision;
+      const assessment=!!claimed?.assess;
+      if (assessment && (!background || !claimed?.funding || planRevision===undefined)) return {ok:false,code:"subscriber_plan_changed"};
+      if (planRevision!==undefined && (!route[0] || subscriberRehearsal)) return {ok:false,code:"subscriber_plan_unavailable"};
+      // A typed one-turn request can share only the local service's policy-filtered
+      // manifest. Keep the snapshot out of chat history and scheduled checkpoints.
+      const manifest=catalogRequest && route[0] ? await readSubscriberStatus(account,installationCatalogPath) : null;
+      const inventory=manifest?.status===200 ? currentInstallationCatalog(manifest.body) : undefined;
+      if (catalogRequest) {
+        if (!inventory) return {ok:false,code:"installation_catalog_unavailable",requestId};
+        const fresh=await current().catch(()=>null);
+        if (!fresh || !sameActiveDesktopAccountSession(account,fresh) || quitting || mainWindow!==owner ||
+            owner.isDestroyed() || !isTrustedRendererUrl(sender.getURL(),runtime.origin))
+          return {ok:false,code:"subscriber_session_changed",requestId};
+      }
+      if (initialObjective && initialWorld!==selectedWorld()) return {ok:false,code:"subscriber_plan_changed",requestId};
+      if(followup && !followupCurrent(followup.parent)) return {ok:false,code:"subscriber_followup_changed"};
+      const attempt = statusReply ? subscriberTranscript.startGuardStatusReply(...scope,statusReply) :
+        subscriberTranscript.start(account.profileId, conversation, initialObjective ?? retain ?? parsed.data, microphoneCost,
+        design?.layout, readiness, replyTo, newObjectiveAfter, predecessor?.jobId, nextJob?.observation,retain?.revision ?? planRevision);
+      if (!attempt) return {ok:false,code:"subscriber_queue_changed",requestId};
+      if (!attempt.started) return attempt.previous.receipt && !attempt.previous.error
+        ? { ok: true, receipt: attempt.previous.receipt, replayed: true, closedPlayReply:!!attempt.previous.closed_play_reply }
+        : { ok: false, code: attempt.previous.error ?? "outcome_unconfirmed", requestId };
+      const windowCurrent = () => !quitting && mainWindow===owner && !owner.isDestroyed() &&
+        isTrustedRendererUrl(sender.getURL(),runtime.origin);
+      const planMatches = () => planRevision===undefined ||
+        subscriberTranscript.strategyCurrent(account.profileId,conversation,requestId,planRevision,attempt.strategy?.snapshot);
+      const sessionCurrent = async () => {
+        try {
+          return windowCurrent() &&
+            await readActiveDesktopSessionCookie(() => sender.session.cookies.get({url:runtime.origin,name:"helix_session"}))===account.sessionId &&
+            windowCurrent() && planMatches();
+        } catch { return false; }
+      };
+      const queuedTurnCurrent = () => {
+        if (!windowCurrent() || selectedWorld()!==queuedWorld || !predecessor?.reviewCurrent?.()) return false;
+        const latest=subscriberTranscript.read(account.profileId,conversation).turns.at(-1);
+        return latest?.request.request_id===requestId && latest.prior_play_job_id===scheduled?.prior_job_id &&
+          !latest.receipt && !latest.error && !latest.job;
+      };
+      const allowSimulator=privateChat && runtime.child.connected && route[0] && !subscriberRehearsal &&
+        !statusReply && !research && !assessment && !predecessor && !scheduled && !playTurnCurrent &&
+        !claimed?.funding && !inventory && !background && !attempt.readOnlyReply && !attempt.strategy && !setupRequest;
+      const queuedScopeCurrent = async () => queuedTurnCurrent() && await sessionCurrent() && queuedTurnCurrent();
+      let progress:ReturnType<typeof subscriberTranscript.progress.begin>|undefined;
+      let receipt;
+      let incomplete = false;
+      try {
+        // Public questions use a separate signed history. They neither sample
+        // Minecraft nor wait on its guard heartbeat or take its execution lease.
+        receipt = research && linked
+          ? await runtime.managedAiDeviceLinkClient.requestAgentChatTurn(account.profileId,prompt,requestId,linked,true,"contract")
+          : await subscriberSpikeTransfer.dispatchForChat(account.profileId, conversation, requestId, playTurnCurrent,
+          async () => {
+            if (!statusCurrent(requestId,"dispatch")) return;
+            if (statusReply && (quitting || owner!==mainWindow || owner.isDestroyed() ||
+                !isTrustedRendererUrl(sender.getURL(),runtime.origin) ||
+                await readActiveDesktopSessionCookie(() => sender.session.cookies.get({url:runtime.origin,name:"helix_session"})) !== account.sessionId ||
+                (playTurnCurrent && !await playTurnCurrent(false)))) return;
+            const funding=claimed?.funding && receiptReview ? {...claimed.funding,
+              send_before_ms:Math.min(claimed.funding.send_before_ms,receiptReview.expiresAtMs)} : claimed?.funding;
+            const dispatchOpen=()=> (!funding || Date.now()<funding.send_before_ms) &&
+              (receiptReview ? !!funding && !!attempt.strategy && assessment : !!nextJob?.dispatchOpen?.());
+            if (scheduled) {
+              // Recheck the session after the grant lookup, inside the final
+              // Stop check. No asynchronous work between that check and send.
+              if (!await queuedScopeCurrent() || !await predecessor?.stillCurrent?.(queuedScopeCurrent).catch(()=>false) ||
+                  !queuedTurnCurrent() || !planMatches() || !dispatchOpen()) return;
+            } else if (planRevision!==undefined && !await sessionCurrent()) return;
+            if (planRevision!==undefined && !subscriberTranscript.bindStrategyDispatch(account.profileId,conversation,requestId)) return;
+            const history = subscriberTranscript.context(account.profileId, conversation, requestId, attempt.readOnlyReply,
+              nextJob,assessment,!!receiptReview,attempt.retained,
+              !background && !localTurn && !playTurnCurrent && !setupRequest ? account.sessionId : undefined,
+              followup?.mode==="steer" && followup.operation==="send_followup" ? followup.parent : undefined);
+            incomplete = history[0]?.role === "assistant" && history[0].content === incompleteClarificationScope;
+            if (statusReply) {
+              if (!attempt.readOnlyReply || history[0]?.role!=="assistant" ||
+                  !(history[0].content===readOnlyReplyScope || history[0].content.startsWith(readOnlyReplyScope+"\n")) ||
+                  !replyCurrent()) return;
+              return runtime.managedAiDeviceLinkClient.requestAgentChatTurn(account.profileId,prompt,requestId,history,true,"contract",false);
+            }
+            const pickupReview = managedSpikeAccess && route[0] && route[2] && !predecessor && !playTurnCurrent &&
+              !scheduled && !research && !assessment && !inventory && !funding && !incomplete &&
+              !attempt.readOnlyReply && !subscriberStatusOnly(prompt,history)
+              ? subscriberTranscript.pickupReviewForChat(account.profileId,conversation,requestId) : undefined;
+            if (scheduled && !dispatchOpen()) return;
+            if(followup && (!await sessionCurrent() || !followupCurrent(requestId))) return;
+            if(!background && !scheduled && !subscriberRehearsal && route[0] && !playTurnCurrent && !research) {
+              try {
+                progress=subscriberTranscript.progress.begin(progressScope(),requestId, (ordinary || !!followup) &&
+                  !pickupReview && !incomplete && !attempt.readOnlyReply && !attempt.strategy && microphoneCost===undefined &&
+                  !subscriberTranscript.reviewPending(account.profileId,conversation));
+              } catch { /* A missing display scope disables follow-ups only. */ }
+            }
+            return runtime.managedAiDeviceLinkClient.requestAgentChatTurn(account.profileId, assessment ? reviewPrompt(prompt) : prompt, requestId, history,
+              ...route,assessment && attempt.strategy ? {...attempt.strategy.context,review_only:true}
+                : attempt.strategy?.context,funding,inventory,pickupReview,allowSimulator && !pickupReview && !incomplete,
+              !scheduled && !background && !incomplete && !pickupReview && !assessment && !statusReply && !research &&
+                !predecessor && !funding && !playTurnCurrent && !subscriberRehearsal && route[0] ? frame=>{
+                  // Record the validated frame in stream order before async renderer checks.
+                  // The transcript separately authenticates the session on display.
+                  progress?.panel(frame);
+                  void sessionCurrent().then(current=>{
+                    if(!current || !replyCurrent() ||
+                        subscriberTranscript.read(account.profileId,conversation).turns.at(-1)?.request.request_id!==requestId) return;
+                    sender.send(DESKTOP_WORKSTATION_GUIDANCE_CHANNEL,{kind:"tool_activity",panelId:"project-window-preview",
+                      targetId:"window-preview-result",label:"Panel activity",durationMs:5000,
+                      panelWork:{frame,profile:account.profileId,conversation}});
+                  }).catch(()=>{});
+                } : undefined);
+          });
+        if(receipt?.steering && (!progress?.matchesSteer(receipt.steering) ||
+            receipt.output.kind!=="final" || receipt.simulator))throw Error("subscriber_unconfirmed_steer");
+        const redirected=progress?.settle();
+        if(redirected && receipt?.request_id===requestId){
+          subscriberTranscript.finish(account.profileId,conversation,requestId,{
+            error:"subscriber_redirected",redirected_allowance_micros:receipt.allowance_used_micros_usd});
+          return {ok:true,requestId};
+        }
+        if (!receipt) {
+          const code = planRevision!==undefined ? "subscriber_plan_changed" : "subscriber_play_turn_closed";
+          subscriberTranscript.finish(account.profileId, conversation, requestId, {error:code});
+          return {ok:false, code, requestId};
+        }
+      } catch (error) {
+        progress?.settle();
+        const code = error instanceof ManagedAiNativeTextError ? error.code : "outcome_unconfirmed";
+        subscriberTranscript.finish(account.profileId, conversation, requestId, { error: code });
+        // Preserve uncertain settlement and retry policy. Only expose the
+        // failure boundary, never a provider response or request contents.
+        if (error instanceof ManagedAiNativeTextError && code === "outcome_unconfirmed" && !scheduled && !background) {
+          if (error.httpStatus === 400) return {ok:false,code:"subscriber_chat_http_400",requestId};
+          if (error.httpStatus === 503) return {ok:false,code:"subscriber_chat_http_503",requestId};
+          if (!error.httpStatus && error.transportFailure) return {ok:false,code:"subscriber_chat_interrupted",requestId};
+        }
+        return { ok: false, code, requestId };
+      }
+      // Only an offer based on the optional inventory needs a second local
+      // read. No new hosted call, lease or retry. Keep its usage if withheld.
+      if (inventory && receipt.output.kind==="proposal") {
+        const refreshed=await readSubscriberStatus(account,installationCatalogPath);
+        if (!await sessionCurrent()) {
+          subscriberTranscript.finish(account.profileId,conversation,requestId,{receipt},false,false,true);
+          return {ok:false,code:"subscriber_plan_changed",requestId};
+        }
+        if (refreshed?.status!==200 || !sameCurrentInstallationCatalog(inventory,refreshed.body)) {
+          subscriberTranscript.finish(account.profileId,conversation,requestId,{receipt},false,false,"installation_catalog_changed");
+          return {ok:false,code:"installation_catalog_changed",requestId};
+        }
+      }
+      const backgroundSessionLost = (background || !!statusReply) && (quitting || owner !== mainWindow || owner.isDestroyed() ||
+        !isTrustedRendererUrl(sender.getURL(),runtime.origin) ||
+        await readActiveDesktopSessionCookie(() => sender.session.cookies.get({url:runtime.origin,name:"helix_session"})).catch(()=>null) !== account.sessionId);
+      const verifyScheduledReply = async () => {
+        if (!await queuedScopeCurrent()) return false;
+        // A final-shift assessment uses a historical receipt only. For a
+        // surveyed turn, verify the proposal's premises before release.
+        const valid=receiptReview ? await receiptReview.stillCurrent(queuedScopeCurrent) :
+          await nextJob?.verifyReply?.(queuedScopeCurrent);
+        return !!valid && queuedTurnCurrent() && planMatches();
+      };
+      const closedPlayReply = backgroundSessionLost || (!research && !!playTurnCurrent && !await playTurnCurrent()) ||
+        !replyCurrent() ||
+        (!!scheduled && (!await verifyScheduledReply().catch(()=>false) || !predecessor?.reviewCurrent?.()));
+      // Both scheduled paths finish with a Stop check. Do not reopen a
+      // session-read gap before releasing a validated reply.
+      if (planRevision!==undefined && (!scheduled || closedPlayReply) && !await sessionCurrent()) {
+        subscriberTranscript.finish(account.profileId,conversation,requestId,{receipt},false,false,true);
+        return {ok:false,code:"subscriber_plan_changed",requestId};
+      }
+      if(receipt.simulator) {
+        const intent=receipt.simulator;
+        let text="OpenDuck was unavailable. No turn confirmed.";
+        if(allowSimulator && !closedPlayReply && !incomplete && receipt.runtime==="cloud_codex_mcp" &&
+            receipt.request_id===requestId && receipt.output.kind==="final" && await sessionCurrent()) {
+          sender.send(DESKTOP_WORKSTATION_GUIDANCE_CHANNEL,{kind:"user_attention",panelId:"project-window-preview",
+            targetId:"window-preview-result",label:"Review the simulated turn in Window Preview",durationMs:5000});
+          progress?.duck("duck_review",intent.direction);
+          text=await runAgentTurn(runtime.child,account,conversation,requestId,intent.direction,progress?.duck);
+        }
+        receipt={...receipt,output:{kind:"final" as const,text}};
+      }
+      const rejectedProposal = assessment && !closedPlayReply && planRevision!==undefined
+        ? subscriberTranscript.finishGuardAssessment(account.profileId,conversation,requestId,planRevision,attempt.strategy?.snapshot,receipt)
+        : subscriberTranscript.finish(account.profileId, conversation, requestId,
+            { receipt, ...(closedPlayReply && {closed_play_reply:true as const}) }, assessment || !!research || attempt.readOnlyReply, incomplete);
+      const after = await current().catch(() => null);
+      if (mainWindow !== owner || owner.isDestroyed() || !after || !sameActiveDesktopAccountSession(account, after))
+        return { ok: false, code: "outcome_unconfirmed", requestId };
+      return { ok: true, receipt, closedPlayReply, ...(rejectedProposal && {rejectedProposal}) };
+    } catch (error) {
+      return { ok: false, code: error instanceof Error && ["subscriber_agent_question_changed","subscriber_agent_question_too_long","subscriber_plan_changed","subscriber_plan_limit_too_long"].includes(error.message)
+        ? error.message : "subscriber_transcript_unavailable" };
+    }
+  }
+  ipcMain.handle(DESKTOP_SUBSCRIBER_AGENT_CHAT_CHANNEL, (event, conversation:unknown, input:unknown, ...extra:unknown[]) => {
+    assertTrustedRenderer(event.senderFrame?.url ?? "");
+    if (extra.length) return {ok:false,code:"invalid_request"};
+    return handleSubscriberChat(event.sender,conversation,input);
+  });
   ipcMain.handle(DESKTOP_MANAGED_AI_TEXT_TURN_CHANNEL,
     async (event, prompt: unknown, ...extra: unknown[]) => {
       assertTrustedRenderer(event.senderFrame?.url ?? "");
@@ -4483,6 +6281,25 @@ const registerDesktopIpc = (
           : { ok: false, code: "service_unavailable" };
       }
     });
+  ipcMain.handle(DESKTOP_READ_SPIKE_WORLD_PLAN_CHANNEL, async (event, ...extra: unknown[]) => {
+    assertTrustedRenderer(event.senderFrame?.url ?? "");
+    const owner = mainWindow;
+    if (extra.length || !owner || owner.isDestroyed() || owner.webContents !== event.sender)
+      return { ok: false, code: "invalid_request" };
+    try {
+      const account = await resolveActiveDesktopAccount(runtime, event.sender.session, AbortSignal.timeout(5000));
+      const selected = await dialog.showOpenDialog(owner, { title: "Choose the Minecraft world where you used /spike plan",
+        defaultPath: path.join(app.getPath("appData"), ".minecraft", "saves"), properties: ["openDirectory"] });
+      if (selected.canceled) return { ok: false, code: "cancelled" };
+      const world = selected.filePaths[0];
+      inspectSelectedMinecraftWorldDirectory(world);
+      const prompt = await readSpikeWorldPlan(world);
+      const current = await resolveActiveDesktopAccount(runtime, event.sender.session, AbortSignal.timeout(5000));
+      if (owner.isDestroyed() || mainWindow !== owner || !sameActiveDesktopAccountSession(account, current))
+        return { ok: false, code: "sign_in_required" };
+      return { ok: true, prompt };
+    } catch { return { ok: false, code: "world_observation_unavailable" }; }
+  });
   ipcMain.handle(DESKTOP_CAPPED_MEMBERSHIP_STATUS_CHANNEL,
     async (event, ...extra: unknown[]) => {
       assertTrustedRenderer(event.senderFrame?.url ?? "");
@@ -4553,39 +6370,1247 @@ const registerDesktopIpc = (
           : { ok: false, code: "service_unavailable" };
       }
     });
+    ipcMain.handle(DESKTOP_PRIVATE_SPIKE_PLAN_CHANNEL, async (event, requestId: unknown, input: unknown) => {
+      assertTrustedRenderer(event.senderFrame?.url ?? "");
+      const privatePlanning = typeof __CASIMIR_PRIVATE_LOCAL_MVP__ !== "undefined" && __CASIMIR_PRIVATE_LOCAL_MVP__;
+      const useAllowance=!!input && typeof input==="object" && "useAllowance" in input && input.useAllowance===true &&
+        "operation" in input && (input.operation==="spike_job_board" || input.operation==="accept_spike_job" || input.operation==="execute_spike_job");
+      const hostedJobs=privatePlanning && !subscriberRehearsal && (useAllowance || process.env.CASIMIR_HOSTED_SPIKE_JOBS==="1");
+      if(useAllowance && !hostedJobs)return {ok:false,code:"hosted_jobs_required"};
+      const surveyOnly = !!input && typeof input === "object" && "operation" in input && input.operation === "survey_storage_for_chat";
+      const chatProposal = input && typeof input === "object" &&
+        Object.keys(input).sort().join(",") === "conversation,operation,turnId" &&
+        "operation" in input && (surveyOnly || input.operation === "discover_storage_for_chat") &&
+        "conversation" in input && typeof input.conversation === "string" && "turnId" in input && typeof input.turnId === "string"
+        ? { conversation: input.conversation, turnId: input.turnId } : null;
+      if (input && typeof input === "object" && "operation" in input &&
+          (surveyOnly || input.operation === "discover_storage_for_chat") && (!chatProposal || requestId === "read_latest"))
+        return { ok: false, code: "invalid_request" };
+      const discovery = chatProposal !== null || privatePlanning && input && typeof input === "object" && Object.keys(input).length === 1 &&
+        "operation" in input && input.operation === "subscriber_discovered_sort";
+      const markedItem = input && typeof input === "object" && "operation" in input && input.operation === "subscriber_storage_sort" &&
+        Object.keys(input).length === 2 && "item" in input && typeof input.item === "string" &&
+        /^minecraft:[a-z0-9_]{1,80}$/u.test(input.item) ? input.item : undefined;
+      if (!privatePlanning && (!desktopReleaseBuild || !app.isPackaged || requestId === "read_latest" ||
+          (!markedItem && !chatProposal)))
+        return { ok: false, code: "invalid_request" };
+      const owner = mainWindow;
+      if (!owner || owner.isDestroyed() || owner.webContents !== event.sender ||
+          typeof requestId !== "string" || !(requestId === "read_latest" || /^capped:spike-[a-f0-9-]{36}$/u.test(requestId)))
+        return { ok: false, code: "invalid_request" };
+      const session = event.sender.session;
+      // The installed service can pause for a local database snapshot while Minecraft is running.
+      const identityTimeoutMs = 60_000;
+      const current = (guardDeadline?: AbortSignal) => resolveTunnelStatusAccount(() => resolveActiveDesktopAccount(
+        runtime, session, guardDeadline ?? AbortSignal.timeout(identityTimeoutMs), identityTimeoutMs,
+      )).catch(error => {
+        rethrowGuardDeadline(guardDeadline, error);
+        throw Error("subscriber_account_recheck_unavailable");
+      });
+      let unfinishedReview: (() => void) | undefined;
+      let releaseChatReview: (() => void) | undefined;
+      let reviewProfile: string | undefined;
+      const storageReviewFailure = (code: string, resultRequestId?: unknown) => {
+        if (chatProposal && reviewProfile) {
+          try {
+            subscriberTranscript.recordStorageReviewFailure(reviewProfile, chatProposal.conversation, chatProposal.turnId, code);
+          } catch { /* Keep the original native outcome if transcript storage is unavailable. */ }
+        }
+        return { ok: false, code, ...(typeof resultRequestId === "string" ? { requestId: resultRequestId } : {}) };
+      };
+      try {
+        const account = await current();
+        if (!account) return { ok: false, code: "sign_in_required" };
+        reviewProfile = account.profileId;
+        if (account.accountType !== "user") return storageReviewFailure("account_policy_blocked");
+        if(privatePlanning && requestId==="read_latest" && input && typeof input==="object" &&
+           "operation" in input && input.operation==="spike_job_board"){
+          if(!hostedJobs)return {ok:true,authority:"local"};
+          const {command}=z.object({operation:z.literal("spike_job_board"),useAllowance:z.literal(true).optional(),command:jobOwnerAction.optional()}).strict().parse(input);
+          const device=runtime.managedAiDeviceLinkClient;
+          const grantId=device.executionGrant(account.profileId);
+          if(useAllowance && command && ((command.action==="publish" && !command.terms.funding) || command.action==="confirm"))
+            return {ok:false,code:"job_allowance_changed"};
+          const board=await device.exchangeSpikeJobs(account.profileId,grantId,command);
+          if(useAllowance && !board.allowance)return {ok:false,code:"allowance_required"};
+          const checked=await current();
+          if(!checked || !sameActiveDesktopAccountSession(account,checked))return {ok:false,code:"sign_in_required"};
+          return {ok:true,authority:"hosted",board};
+        }
+        if(privatePlanning && requestId==="read_latest" && input && typeof input==="object" &&
+            "operation" in input && input.operation==="stop_spike_job"){
+          const target=z.object({operation:z.literal("stop_spike_job"),id:z.string().uuid()}).strict().parse(input);
+          await subscriberSpikeTransfer.stopExecution(account.profileId,target.id);
+          return {ok:true};
+        }
+        if(privatePlanning && requestId==="read_latest" && input && typeof input==="object" &&
+            "operation" in input && (input.operation==="list_spike_recoveries" || input.operation==="recover_external_spike_review")){
+          const parsed=z.union([recoveryQuery,desktopRecoveryCommand]).safeParse(input);
+          if(!parsed.success || owner.isDestroyed() || mainWindow!==owner)return {ok:false,code:"invalid_request"};
+          const command=parsed.data;
+          const assertCurrent=async()=>{
+            const active=await current();
+            if(!active || !sameActiveDesktopAccountSession(account,active) || active.accountType!=="user" ||
+                owner.isDestroyed() || mainWindow!==owner)throw Error("subscriber_world_or_account_changed");
+          };
+          const link=runtime.managedAiDeviceLinkClient;
+          return await subscriberSpikeTransfer.whileIdleForRecovery(async()=>{
+            if(command.operation==="list_spike_recoveries"){
+              const page=await link.listExternalRecoveries(account.profileId,command.after);
+              await assertCurrent();
+              return {ok:true,page};
+            }
+            const receipt=command.action==="redeliver_receipt";
+            const decision=await dialog.showMessageBox(owner,{title:"Recover a Spike job",
+              message:receipt?"Resend the verified result?":"Report an interrupted transfer with an unknown outcome?",
+              detail:"Application "+command.applicationId+"\nJob "+command.jobId+"\n"+
+                (receipt?"Only the saved receipt will be sent. ":
+                  "Check that Spike has stopped. This permanently closes the review without claiming delivery. It cannot return items or stop Minecraft. ")+
+                "No move or model call will be started.",
+              buttons:["Cancel",receipt?"Resend receipt":"Report interruption"],defaultId:0,cancelId:0});
+            if(decision.response!==1)return {ok:false,code:"cancelled"};
+            const result=await link.recoverExternalReview(account.profileId,command,assertCurrent);
+            await assertCurrent();
+            return {ok:true,...result};
+          });
+        }
+        if(privatePlanning && requestId==="read_latest" && input && typeof input==="object" &&
+            "operation" in input && input.operation==="list_inventory_requests"){
+          const query=z.object({operation:z.literal("list_inventory_requests"),after:z.string().uuid().optional()}).strict().safeParse(input);
+          if(!query.success || owner.isDestroyed() || mainWindow!==owner)return {ok:false,code:"invalid_request"};
+          const page=await runtime.managedAiDeviceLinkClient.listExternalInventoryRequests(account.profileId,query.data.after);
+          const active=await current();
+          if(!active || !sameActiveDesktopAccountSession(account,active) || active.accountType!=="user" ||
+              owner.isDestroyed() || mainWindow!==owner)return {ok:false,code:"sign_in_required"};
+          return {ok:true,page};
+        }
+        if (privatePlanning && requestId === "read_latest" && input && typeof input === "object" &&
+            "operation" in input && input.operation === "retry_external_spike_receipt") {
+          const retry = z.object({ operation:z.literal("retry_external_spike_receipt"),
+            applicationId:z.string().uuid() }).strict().safeParse(input);
+          if (!retry.success) return {ok:false,code:"invalid_request"};
+          const {applicationId} = retry.data;
+          const answer = await dialog.showMessageBox(owner,{ title:"Recover Spike receipt",
+            message:"Resend the saved result to the same authorized application?",
+            detail:"Application "+applicationId+". Only the signed result is retried. No movement or new model call.",
+            buttons:["Cancel","Resend receipt"],defaultId:0,cancelId:0 });
+          if (answer.response!==1) return {ok:false,code:"cancelled"};
+          const active = await current();
+          if (!active || !sameActiveDesktopAccountSession(account,active) || active.accountType!=="user" ||
+              owner.isDestroyed() || mainWindow!==owner) return {ok:false,code:"sign_in_required"};
+          const receipt=await subscriberSpikeTransfer.whileIdleForRecovery(()=>
+            runtime.managedAiDeviceLinkClient.retryExternalReceipt(account.profileId,applicationId));
+          return {ok:true,jobId:receipt.result?.jobId};
+        }
+        const execution = privatePlanning && !subscriberRehearsal && (runtime.spikeBountyRecorder || hostedJobs)
+          ? jobDesktopRequest.safeParse(input).data : undefined;
+        if (requestId !== "read_latest" && input && typeof input === "object" &&
+            "operation" in input && (execution || discovery || input.operation === "five_cobblestone_transfer" || input.operation === "subscriber_storage_sort")) {
+          if (chatProposal) {
+            releaseChatReview = subscriberTranscript.beginReview(account.profileId, chatProposal.conversation);
+            if (!releaseChatReview) return {ok:false, code:"spike_job_pending"};
+          }
+          const proposed = chatProposal && subscriberTranscript.read(account.profileId,chatProposal.conversation)
+            .turns.find(turn => turn.request.request_id === chatProposal.turnId);
+          if (proposed?.closed_play_reply || proposed?.error) return {ok:false,code:"subscriber_proposal_unavailable"};
+          const output = proposed?.receipt?.output;
+          if (surveyOnly && (output?.kind !== "proposal" || output.name !== "discover_storage_for_chat" || proposed?.queued_check))
+            return {ok:false,code:"subscriber_proposal_unavailable"};
+          const depositOnly = !!proposed && isPickupReview(proposed);
+          const guardOnly = requestsGuardContinuation(proposed?.request.prompt ?? "");
+          const newAfterStop = requestsStoppedSpike(proposed?.request.prompt ?? "");
+          if (newAfterStop && (output?.kind !== "proposal" || output.name !== "propose_companion_contract"))
+            return storageReviewFailure("subscriber_fresh_review_required");
+          if (guardOnly && (output?.kind !== "proposal" || output.name !== "propose_companion_contract"))
+            return storageReviewFailure("subscriber_guard_review_required");
+          if (depositOnly && (output?.kind !== "proposal" || output.name !== "propose_companion_contract"))
+            return storageReviewFailure("subscriber_pickup_review_required");
+          const setupDraft = output?.kind === "proposal" && output.name === "propose_agent_access_contract" ? output.draft : undefined;
+          const managedProposal = managedSpikeAccess && proposed?.receipt?.runtime === "cloud_codex_mcp";
+          if (setupDraft && !(subscriberRehearsal && proposed?.receipt?.runtime === "local_rehearsal") &&
+              !(managedProposal && setupDraft.companion_seconds))
+            return {ok:false,code:"subscriber_setup_contract_unavailable"};
+          if (setupDraft && !setupDraft.companion_seconds && chatProposal && proposed) {
+            const status = await runtime.managedAiDeviceLinkClient.cappedStatus(account.profileId);
+            if (status.state !== "active" || !status.localRehearsal) return {ok:false,code:"allowance_unavailable"};
+            const id = chatProposal.turnId.slice("capped:agent-chat-".length);
+            const selected = inspectDesktopMinecraftIntegratedWorld({userDataPath:app.getPath("userData"),ownerProfileId:account.profileId});
+            const fact = setupDraft.purposes.includes("minecraft_game") && selected.gameDirectory && selected.worldFolder ?
+              await readStorageDiscovery(path.join(selected.gameDirectory,"saves",selected.worldFolder)).catch(() => null) : null;
+            const response = await fetch(runtime.origin+"/api/desktop/setup-contract/subscriber/setup-draft",{
+              method:"POST",redirect:"error",signal:AbortSignal.timeout(40000),
+              headers:{Origin:runtime.origin,[DESKTOP_SESSION_HEADER]:runtime.secret,Cookie:`helix_session=${account.sessionId}`,
+                "Content-Type":"application/json","x-casimir-spike-startup":runtime.spikeStartupSecret},
+              body:JSON.stringify({requestId:id,profile:account.profileId,conversation:chatProposal.conversation,
+                objective:proposed.request.prompt.slice(0,240),draft:setupDraft,
+                ...(fact ? {gameTarget:{worldId:fact.worldId,player:fact.ownerPlayerRef}} : {})})});
+            if (!response.ok) return {ok:false,code:"subscriber_setup_contract_unavailable"};
+            const record = z.object({requestId:z.literal(id)}).parse(await response.json());
+            const active = await current();
+            if (!active || !sameActiveDesktopAccountSession(account,active) || owner.isDestroyed()) return {ok:false,code:"sign_in_required"};
+            owner.webContents.send(DESKTOP_WORKSTATION_GUIDANCE_CHANNEL,{kind:"user_attention",panelId:"agent-access",
+              targetId:"subscriber-setup-contract-review:"+record.requestId,label:"Review Agent Access purposes.",durationMs:8000});
+            return {ok:true};
+          }
+          const worldOwner = { userDataPath: app.getPath("userData"), ownerProfileId: account.profileId };
+          const previous = inspectDesktopMinecraftIntegratedWorld(worldOwner);
+          let world: string;
+          let chatGoal: string | undefined;
+          const savedPlan=chatProposal ? subscriberTranscript.captureStoragePlan(
+            account.profileId,chatProposal.conversation,chatProposal.turnId) : undefined;
+          const planDetail=savedPlan ? storagePlanDetail(savedPlan.context) : "";
+          if (chatProposal) {
+            if (!previous.gameDirectory || !previous.worldFolder) return storageReviewFailure("minecraft_world_setup_required");
+            if (!setupDraft || managedProposal) {
+              const blocker = await subscriberRoomReadiness(account, identityTimeoutMs);
+              if (blocker) return storageReviewFailure(blocker);
+            }
+            world = path.join(previous.gameDirectory, "saves", previous.worldFolder);
+            chatGoal = subscriberTranscript.readStorageGoal(account.profileId, chatProposal.conversation, chatProposal.turnId);
+          } else {
+            const selected = await dialog.showOpenDialog(owner, { title: "Choose Spike’s open Minecraft world",
+              defaultPath: path.join(previous.gameDirectory ?? path.join(app.getPath("appData"), ".minecraft"), "saves"),
+              properties: ["openDirectory"] });
+            if (selected.canceled) return { ok: false, code: "cancelled" };
+            world = selected.filePaths[0];
+          }
+          inspectSelectedMinecraftWorldDirectory(world);
+          let selectedForTransfer = Boolean(chatGoal);
+          const shared = { directory: worldOwner.userDataPath, profile: account.profileId,
+            ...(chatProposal ? { readChatMicros: () => subscriberTranscript.chatAllowanceMicros(account.profileId, chatProposal.conversation) } : {}),
+            ...(subscriberRehearsal ? {localRehearsal: true as const} : {}),
+            requestId, world, device: runtime.managedAiDeviceLinkClient,
+            assertAccount: async (guardDeadline?: AbortSignal) => {
+              // A local database snapshot can stall the service past the ordinary UI timeout.
+              // Always read the live identity again before using the reviewed world.
+              const active = await current(guardDeadline);
+              if (!active || !sameActiveDesktopAccountSession(account, active) || active.accountType !== "user" || mainWindow !== owner || owner.isDestroyed() ||
+                  (selectedForTransfer && !isCurrentDesktopMinecraftWorld(worldOwner.userDataPath, account.profileId, world)))
+                throw Error("subscriber_world_or_account_changed");
+            },
+            selectWorld: () => {
+              saveDesktopMinecraftIntegratedWorld({ ...worldOwner, worldDirectory: world });
+              selectedForTransfer = true;
+            },
+            room: async (body: Record<string, unknown>, guardDeadline?: AbortSignal) => {
+              const response = await fetch(runtime.origin + "/api/desktop/setup-contract/subscriber/spike-room", {
+                method: "POST", redirect: "error", signal: guardDeadline ?? AbortSignal.timeout(40000),
+                headers: { Origin: runtime.origin, [DESKTOP_SESSION_HEADER]: runtime.secret,
+                  Cookie: `helix_session=${account.sessionId}`, "Content-Type": "application/json",
+                  "x-casimir-spike-startup": runtime.spikeStartupSecret }, body: JSON.stringify(body) });
+              if (!response.ok) {
+                const failure = await response.json().catch(() => null);
+                const known = ["account_policy_blocked", "room_forbidden", "subscriber_world_or_account_changed",
+                  "subscriber_source_unavailable", "subscriber_hosted_authorization_required", "subscriber_repeat_changed",
+                  "subscriber_hosted_operation_unconfirmed", "subscriber_native_review_required",
+                  "subscriber_room_closed", "subscriber_room_owner_changed", "subscriber_room_authority_changed",
+                  "setup_contract_request_invalid", "setup_contract_service_unavailable",
+                  ...subscriberActorStartupErrors];
+                throw Error(known.includes(failure?.error) ? failure.error : "subscriber_room_unavailable");
+              }
+              return response.json().catch(error => {
+                rethrowGuardDeadline(guardDeadline, error);
+                throw error;
+              });
+            } };
+          if(execution){
+            const recorder=runtime.spikeBountyRecorder;
+            const hostedGrant=hostedJobs?shared.device.executionGrant(account.profileId):undefined;
+            if(!recorder && !hostedGrant)return {ok:false,code:"job_unavailable"};
+            const native=await openSpikeJob({
+              hostedGrant,
+              id:execution.id,profile:account.profileId,worldPath:world,current:shared.assertAccount,
+              installationId:desktopPersonalMcpInstallationId(loadOrCreateDesktopDeviceIdentity({
+                userDataPath:worldOwner.userDataPath}).deviceId),
+              exchange:async action=>{
+                if(hostedGrant)return shared.device.exchangeSpikeJobs(account.profileId,hostedGrant,action);
+                if(!recorder)throw Error("job_unavailable");
+                const response=await personalMcpP1AuthenticatedLoopbackFetch(
+                  new URL(spikeJobsPath,runtime.origin),account.sessionId,{
+                    method:action?"POST":"GET",signal:AbortSignal.timeout(15_000),
+                    headers:{Origin:runtime.origin,"Sec-Fetch-Site":"same-origin","Content-Type":"application/json"},
+                    ...(action && {body:JSON.stringify(recorder.signExecution(account.profileId,action))}),
+                  },runtime.secret,15_000);
+                if(!response.ok)throw Error("spike_job_changed");
+                return await response.json() as SpikeJobsView;
+              },
+            });
+            if(execution.operation==="accept_spike_job"){
+              const accepted=await native.accept(async detail=>(await dialog.showMessageBox(owner,{
+                title:"Accept Minecraft job",message:"Bind this job to this installation and world?",detail,
+                buttons:["Cancel","Accept job"],defaultId:0,cancelId:0})).response===1);
+              return accepted?{ok:true}:{ok:false,code:"cancelled"};
+            }
+            const review=native.review();
+            const transfer=await subscriberSpikeTransfer.run({...shared,requestId:"capped:spike-"+review.attempt,
+              externalReview:review,approve:async detail=>(await dialog.showMessageBox(owner,{
+                title:"Spike • Accepted Minecraft job",message:"Approve one transfer with your included allowance?",
+                detail,buttons:["Cancel","Approve transfer"],defaultId:0,cancelId:0})).response===1});
+            return {ok:true,transfer};
+          }
+          const seconds = chatProposal && subscriberTranscript.proposedContractSeconds(account.profileId,chatProposal.conversation,chatProposal.turnId);
+          if (chatProposal && seconds) {
+            const {conversation,turnId} = chatProposal;
+            const args = [account.profileId,conversation,turnId] as const;
+            const proposedTurn = subscriberTranscript.read(account.profileId,conversation).turns.find(t => t.request.request_id === turnId);
+            const proposedLayout = guardOnly ? undefined : proposedTurn?.receipt?.postcard ?? proposedTurn?.preview_layout;
+            let reviewedLayout: SubscriberPostcardLayout | null = null;
+            const result = await subscriberSpikeTransfer.run({...shared,requestId:turnId.replace("capped:agent-chat-","capped:spike-"),
+              approve: async detail => {
+                savedPlan?.assertCurrent("pending");
+                const choice = await dialog.showMessageBox(owner,{title:"Review Spike’s timed Minecraft contract",
+                  message:savedPlan ? "Check the proposed contract against your saved plan." : chatGoal!,
+                  detail:detail + (planDetail ? "\n\n"+planDetail : "") + (proposedLayout ? subscriberRehearsal
+                    ? "\nThe local provider supplied this test postcard layout. Its updates come from native receipts."
+                    : "\nThe hosted agent designed a Window Preview postcard for this job. Showing its progress uses no additional allowance." : ""),
+                  ...(proposedLayout ? {checkboxLabel:"Use agent-designed postcards for this contract",checkboxChecked:true} : {}),
+                  buttons:["Cancel","Approve this contract"],defaultId:0,cancelId:0});
+                reviewedLayout = choice.checkboxChecked && proposedLayout ? proposedLayout : null;
+                return choice.response === 1;
+              }
+            },{seconds,conversation,
+              assertFreshWithdrawal:target=>subscriberTranscript.assertFreshWithdrawal(...args,target),
+              ...(managedProposal && !setupDraft && !guardOnly && !depositOnly && !newAfterStop && proposedTurn?.prior_play_job_id &&
+                !/^Spike timed contract:\s*reattach the original Spike\b/iu.test(chatGoal ?? "") &&
+                {queuedAfter:{jobId:proposedTurn.prior_play_job_id,...(proposedTurn.queued_check?.state === "ready" &&
+                  {direction:proposedTurn.queued_check.selection?.direction ?? "return",
+                    counts:{source:proposedTurn.queued_check.source,destination:proposedTurn.queued_check.destination}})}}),
+              proposalReceivedAtMs: proposedTurn?.receipt?.runtime === "cloud_codex_mcp"
+                ? proposedTurn.observed_steps?.proposal : undefined,
+              recoverExpiredActor: !depositOnly && /^Spike timed contract:\s*reattach the original Spike\b/iu.test(chatGoal ?? ""),
+              ...(depositOnly &&
+                { pickup: subscriberTranscript.pickupForReview(...args) }),
+              ...(guardOnly && { delivery: subscriberTranscript.deliveryForReview(...args) }),
+              ...(newAfterStop && { stoppedRequestId: subscriberTranscript.stoppedForReview(...args) }),
+              ...(subscriberRehearsal || (managedProposal && !guardOnly && !depositOnly && !newAfterStop &&
+                !/^Spike timed contract:\s*reattach the original Spike\b/iu.test(chatGoal ?? "")) ? {reviewAccess: async ({worldId,player,plan,door}) => {
+                const nativeRequestId = turnId.replace("capped:agent-chat-","capped:spike-");
+                const common = {profile:account.profileId,requestId:nativeRequestId,worldId};
+                // A new instruction can arrive during the room and inventory
+                // checks. Re-read the pending turn before reserving its slot.
+                if (managedProposal && proposed?.prior_play_job_id)
+                  subscriberTranscript.readStorageGoal(...args);
+                const stoppedRequestId = managedProposal && (setupDraft?.max_jobs ?? 1)>1
+                  ? subscriberTranscript.stoppedForSetup(...args) : undefined;
+                savedPlan?.assertCurrent("pending");
+                const response = await shared.room({...common,proposeAccess:{conversation,objective:chatGoal!.slice(0,240),seconds,...(setupDraft ? {setup:setupDraft} : {}),
+                  ...(stoppedRequestId && {stoppedRequestId, ...(chatGoal === retryPlayDraft && {failedBeforeAction:true})}),
+                  ...(managedProposal && proposed?.prior_play_job_id && {previousJobId:proposed.prior_play_job_id}),
+                  worldFolder:path.basename(world),player,plan,door}});
+                if (managedProposal && !setupDraft && z.object({separateReview:z.literal(true)}).strict().safeParse(response).success)
+                  return null;
+                const opened = z.object({requestId:z.literal(nativeRequestId.slice("capped:spike-".length)),
+                  revision:z.string().regex(/^[a-f0-9]{64}$/u),inherited:z.boolean().optional()}).parse(response);
+                if (!opened.inherited) owner.webContents.send(DESKTOP_WORKSTATION_GUIDANCE_CHANNEL,{
+                  kind:"user_attention",panelId:"agent-access",targetId:"subscriber-setup-contract-review:"+opened.requestId,
+                  label:"Review Spike’s timed job.",durationMs:8000});
+                const until = Date.now()+3_600_000;
+                while (Date.now()<until) {
+                  await shared.assertAccount();
+                  const state = await inspectSpikeAccess(() => shared.room({...common,inspectAccess:true}),
+                    subscriberRehearsal,setupDraft ? undefined : opened.revision);
+                  if (state) {
+                    reviewedLayout = state.showPostcards ? proposedLayout ?? null : null;
+                    return state;
+                  }
+                  await delay(1000);
+                }
+                throw Error("subscriber_contract_expired");
+              }} : {}),
+              admit:(profile,scope,deadline) => shared.device.companionContractAdmission(profile,scope,deadline),
+              recheckRooms: () => subscriberRoomReadiness(account, identityTimeoutMs),
+              claim:expiresAtMs => {
+                savedPlan?.assertCurrent("pending");
+                subscriberTranscript.claimStorageProposal(...args,reviewedLayout,expiresAtMs);
+                unfinishedReview = () => subscriberTranscript.finishStorageReview(...args,"The contract ended without a verified job receipt. Check the world and membership allowance.");
+              },record:facts => subscriberTranscript.recordStorageEvidence(...args,facts,spikeIntegratedWorldId(world))}).catch(error => {
+                if (unfinishedReview && error instanceof Error &&
+                    ["subscriber_contract_stopped","subscriber_contract_expired"].includes(error.message)) {
+                  const ending = error.message === "subscriber_contract_stopped" ? "stopped" : "expired";
+                  subscriberTranscript.finishStorageReview(...args,guardOnly ? `Guard duty ${ending}. No new chest move was requested.`
+                    : `Spike’s contract ${ending} before a completed transfer could be verified. Check both chests and the membership balance.`);
+                  unfinishedReview = undefined;
+                }
+                throw error;
+              });
+            if ("guardContinuation" in result && result.guardContinuation) {
+              const summary = (result.guarding ? "Fabric confirmed Spike at the doorway. " : "Guard activation unconfirmed. ") +
+                `Guard status ${result.guardContinuation.state}. No new chest moves.`;
+              subscriberTranscript.finishStorageReview(...args,summary);
+              unfinishedReview = undefined;
+              return {ok:true,storage:result};
+            }
+            if (!("nativeResult" in result) || !result.nativeResult) throw Error("subscriber_move_unconfirmed");
+            const native = result.nativeResult;
+            const guard = native.guard;
+            const localReceipt = `Fabric verified five cobblestone. Source ${guard.source_before} → ${guard.source_after}. Destination ${guard.destination_before} → ${guard.destination_after}. ` +
+              (result.guarding ? "Doorway guard observed. " : "Doorway guard activation unconfirmed. ") + `Contract ${guard.state}.`;
+            const {hasNextSlot, ...storage} = result;
+            const reviewQueued = subscriberTranscript.hasReceiptReview(account.profileId,conversation,native.job_id);
+            const summary = await finishGuardSummary(guard,hasNextSlot || reviewQueued,localReceipt,async () => {
+              if (subscriberRehearsal) {
+                await shared.assertAccount();
+                const report=await shared.device.reportSubscriberStorageResult(account.profileId,turnId,native);
+                if (report.output.kind!=="final") throw Error("cloud_native_receipt_unread");
+                return report.output.text;
+              }
+              const outcome=await readGuardSummary({...shared,transcript:subscriberTranscript,conversation,turnId,
+                assertAccount:async()=>{
+                  await shared.assertAccount();
+                  if (quitting || !isTrustedRendererUrl(event.sender.getURL(),runtime.origin) ||
+                      await readActiveDesktopSessionCookie(()=>session.cookies.get({url:runtime.origin,name:"helix_session"}))!==account.sessionId)
+                    throw Error("subscriber_world_or_account_changed");
+                }},native);
+              if (outcome.state==="held") return "Hosted summary skipped before dispatch.";
+              if (outcome.state==="withheld") return "Summary withheld. Follow-up allowance used $"+(outcome.micros/1e6).toFixed(6)+".";
+              if (outcome.state==="read" && outcome.report.output.kind==="final") return outcome.report.output.text;
+              return "Hosted summary unconfirmed. Check membership usage.";
+            });
+            subscriberTranscript.finishStorageReview(...args,summary);
+            unfinishedReview = undefined;
+            return {ok:true,storage};
+          }
+          if (discovery || input.operation === "subscriber_storage_sort") {
+            let discovered: ReturnType<typeof validateDiscoveryChoice> | undefined;
+            let exploration: Exploration|undefined;
+            let passageBody: {feet:{x:number;y:number;z:number};release:()=>Promise<void>}|null|undefined;
+            const checkWithdrawal = () => {
+              if (chatProposal && discovered) subscriberTranscript.assertFreshWithdrawal(
+                account.profileId,chatProposal.conversation,chatProposal.turnId,{
+                  worldId:spikeIntegratedWorldId(world),dimension:discovered.dimension,item:discovered.item,
+                  source:discovered.source.anchor,destination:discovered.destination.anchor});
+            };
+            let assertSurvey:(()=>Promise<void>)|undefined;
+            let readback:StorageReadback|undefined;
+            let planningCost = 0;
+            let playerGoal = "";
+            const observe = (delta:Parameters<typeof subscriberTranscript.observeSpike>[5],surveyId?:string) => {
+              if (!chatProposal) return;
+              try {
+                subscriberTranscript.observeSpike(account.profileId,chatProposal.conversation,chatProposal.turnId,
+                  account.sessionId,spikeIntegratedWorldId(world),delta,requestId.slice("capped:spike-".length),surveyId);
+              } catch { /* Never turn a missing display observation into a game failure. */ }
+            };
+            const recordEvidence = (facts: SubscriberStorageEvidence) => {
+              if (!chatProposal) return;
+              try {
+                subscriberTranscript.recordStorageEvidence(account.profileId, chatProposal.conversation, chatProposal.turnId, facts,spikeIntegratedWorldId(world));
+              } catch {
+                // Display evidence is best effort. It must never interrupt an approved game action.
+                console.warn("Subscriber Window Preview evidence unavailable");
+              }
+            };
+            const showBalance=(remaining:number,spentAtRead=0)=>observe({balance:{remaining,spentAtRead,at:Date.now()}});
+            if (discovery) {
+              await shared.assertAccount();
+              savedPlan?.assertCurrent("pending");
+              const showInspection = (survey?:ReturnType<typeof displaySurvey>) => {
+                if (!chatProposal || !chatGoal) return;
+                try {
+                  subscriberTranscript.showStorageInspection(account.profileId,chatProposal.conversation,
+                    chatProposal.turnId,account.sessionId,spikeIntegratedWorldId(world),survey);
+                } catch { /* Inspection display cannot affect review or approval. */ }
+              };
+              showInspection();
+              const review = chatProposal && chatGoal
+                ? await requestChatStorageReview(world, savedPlan ? privateDiscoverySurvey : chatGoal, surveyOnly)
+                : undefined;
+              if (review?.kind === "survey") {
+                await shared.assertAccount();
+                savedPlan?.assertCurrent("pending");
+                if (!chatProposal || quitting || event.sender.isDestroyed() || !isTrustedRendererUrl(event.sender.getURL(),runtime.origin))
+                  throw Error("subscriber_world_or_account_changed");
+                subscriberTranscript.finishStorageSurvey(account.profileId,chatProposal.conversation,chatProposal.turnId,review);
+                return {ok:true};
+              }
+              if (surveyOnly) throw Error("subscriber_proposal_unavailable");
+              const observed = review?.observation ?? await readStorageDiscovery(world);
+              showInspection(displaySurvey(observed));
+              playerGoal = observed.goal;
+              const shadow=chatProposal && !subscriberRehearsal ? {
+                current:()=>!quitting && mainWindow===owner && !owner.isDestroyed() && !event.sender.isDestroyed() &&
+                  isTrustedRendererUrl(event.sender.getURL(),runtime.origin) &&
+                  subscriberTranscript.spikePlanningCurrent(account.profileId,chatProposal.conversation,
+                  chatProposal.turnId,account.sessionId,spikeIntegratedWorldId(world),observed.observedAt),
+                publish:(value:NonNullable<Parameters<typeof observe>[0]["shadow"]>)=>observe({shadow:value}),
+              } : undefined;
+              let summaryRequested=false;
+              let allowLocalRecheck=false;
+              let permissionMode:"full"|"custom"|undefined;
+              const reasoningLabel=planningReasoningLabel;
+              const approveConnected=async(title:string,button:string,message:string,detail:string)=>{
+                if (!shadow?.current()) return false;
+                const decision=await dialog.showMessageBox(owner,{
+                  title,message,detail,buttons:["Cancel",button],defaultId:0,cancelId:0,
+                  checkboxLabel:reasoningLabel,checkboxChecked:false,
+                });
+                if (decision.response!==1 || !shadow.current()) return false;
+                return decision.checkboxChecked ? "reasoning" as const : true;
+              };
+              const reply = await requestStorageChoice(world,observed,{
+                source:chatProposal ? "chat" : "manual",plan:savedPlan,assertAccount:shared.assertAccount,
+                pursuit:chatProposal && shadow && !savedPlan ? {
+                  funding:()=>shared.device.cappedStatus(account.profileId),
+                  publish:(pursuit,remaining)=>observe({pursuit,...(remaining!==undefined &&
+                    {balance:{remaining,spentAtRead:0,at:Date.now()}})}),
+                } : undefined,
+                recovery:chatProposal && shadow && !savedPlan && observed.requestId ? (fullCompanion,pursuit)=>startRecovery(
+                  app.getPath("userData"),safeStorage,{
+                    profile:account.profileId,conversation:chatProposal.conversation,turn:chatProposal.turnId,
+                    world:observed.worldId,session:account.sessionId,survey:observed.requestId!,
+                    file:path.join(world,"spike-storage-discovery.json"),expires:observed.observedAt+300_000,
+                    fullCompanion,pursuit,reasoning:summaryRequested,link:()=>shared.device.spikeReviewLink(account.profileId),
+                  }) : undefined,
+                shadow,
+                connected:shadow && !savedPlan ? {
+                  control:passageKey() ? {
+                    profile:account.profileId,requestId,
+                    confirmScout:async(message,detail,active,hasViews)=>{
+                      await shared.assertAccount();
+                      if (!shadow.current() || !active()) return false;
+                      observe({pendingReview:"walk"});
+                      const abort=new AbortController();
+                      const timer=setInterval(()=>{
+                        try {if (shadow.current() && active()) return;} catch { /* Expired review. */ }
+                        abort.abort();
+                      },250);
+                      try {
+                        const decision=await dialog.showMessageBox(owner,{title:"Review Spike’s observation walk",message,
+                          detail:"World · "+path.basename(world)+"\n\n"+detail,
+                          buttons:["Cancel","Allow walk only",...(hasViews ? ["Allow walk + one listed step"] : [])],
+                          signal:abort.signal,defaultId:0,cancelId:0});
+                        if (abort.signal.aborted || !shadow.current() || !active()) return false;
+                        if (hasViews && decision.response===2) return "views" as const;
+                        return decision.response===1 ? "walk" as const : false;
+                      } finally {
+                        clearInterval(timer);
+                        observe({pendingReview:undefined});
+                      }
+                    },
+                    confirm:async(message,detail,active)=>{
+                      await shared.assertAccount();
+                      if (!shadow.current() || !active()) return false;
+                      observe({pendingReview:"switch"});
+                      const abort=new AbortController();
+                      const timer=setInterval(()=>{
+                        try {if (shadow.current() && active()) return;} catch { /* Close a stale prompt. */ }
+                        abort.abort();
+                      },250);
+                      try {
+                        const decision=await dialog.showMessageBox(owner,{title:"Review Spike’s switch proposal",message,
+                          detail:"World · "+path.basename(world)+"\n\n"+detail,buttons:["Cancel","Allow one use"],
+                          signal:abort.signal,defaultId:0,cancelId:0});
+                        return decision.response===1 && !abort.signal.aborted && shadow.current() && active();
+                      } finally {
+                        clearInterval(timer);
+                        observe({pendingReview:undefined});
+                      }
+                    },
+                  } : undefined,
+                  publish:connectedSearch=>observe({connectedSearch}),
+                  confirmPassage:(message,detail)=>approveConnected("Review a possible passage check",
+                    "Share observations and allow one check",message,detail),
+                  confirmAfterCheck:(message,detail)=>approveConnected("Review the result of Spike’s check",
+                    "Share measurement and plan once",message,detail),
+                  confirm:(message,detail)=>approveConnected("Plan from newly observed supplies",
+                    "Share counts and plan once",message,detail),
+                } : undefined,
+                confirm:async (message,detail)=>{
+                  let low=true;
+                  if(shadow && !savedPlan && observed.requestId){
+                    const proposal=previewExploration(observed);
+                    const consent=await companionReview({
+                      objective:message,world:path.basename(world),expires:observed.observedAt+300_000,pursuit:true,
+                      explorationDetail:proposal?.detail,
+                      ready:()=>!!passageKey() && recoveryVaultReady(app.getPath("userData"),safeStorage),
+                      show:options=>dialog.showMessageBox(owner,options),
+                    });
+                    if(!consent.choice) return false;
+                    permissionMode=consent.choice;
+                    low=consent.reasoning;
+                    if(consent.choice==="full"){
+                      summaryRequested=low;
+                      if(proposal){
+                        exploration=proposal.admit({profile:account.profileId,requestId,current:shadow.current});
+                        return exploration;
+                      }
+                      return "pursuit" as const;
+                    }
+                  }
+                  const {response,checkboxChecked}=await dialog.showMessageBox(owner,{
+                    title:"Plan from discovered chests",message,
+                    ...(shadow && {checkboxLabel:reasoningLabel,checkboxChecked:low}),
+                    detail:detail+(shadow ? "\n\nOptional shadow review uses one additional OpenAI Responses call from your included allowance. It shares the same instructions and counts plus the planning outcome. Its recommendation appears only in your activity view. It cannot answer for you or authorize a move." : "")+
+                      (shadow && !savedPlan ? "\n\nLocal recheck repeats the nearby survey once on a shortage. Connected search lets Spike request one read of up to eight ordinary chests along connected floors within 12 blocks on each horizontal axis and six vertically. New counts and nearby controls stay local unless you separately approve a second decision. Neither option moves Spike, moves items or operates controls." : ""),
+                    buttons:["Cancel","Plan using my membership",...(shadow ? ["Plan + shadow review"] : []),
+                      ...(shadow && !savedPlan ? ["Plan + local recheck","Plan + connected search"] : [])],
+                    defaultId:0,cancelId:0,
+                  });
+                  summaryRequested=!!shadow && checkboxChecked;
+                  allowLocalRecheck=response===3 && !!shadow && !savedPlan;
+                  if (response===4 && shadow && !savedPlan) {
+                    if(!passageKey() || !recoveryVaultReady(app.getPath("userData"),safeStorage)) {
+                      const single=await dialog.showMessageBox(owner,{title:"Connected search",message:"Reconsideration needs local game pairing and an initialized encrypted profile.",
+                        buttons:["Cancel","Plan without reconsideration"],defaultId:0,cancelId:0});
+                      return single.response===1?"connected" as const:false;
+                    }
+                    const choice=await dialog.showMessageBox(owner,{
+                      title:"Connected search · optional reconsideration",
+                      message:"May Spike reconsider one rejected proposal before any action?",
+                      detail:"One extra OpenAI call may share the same goal, counts and options plus the operation and failed format rule or the rejected labels, quantity and failed condition. Format feedback may identify a required field or flag extra fields. A fresh choice can follow extra descriptions or fields from other actions containing only text or null. Extra names and values stay private. Uses your included allowance only. Maximum four planning calls total, including this replacement. Later decisions and actions still require review. Expires at "+
+                        new Date(observed.observedAt+300_000).toLocaleTimeString()+". Requires a fresh game confirmation. F10 stops continuation.",
+                      buttons:["Cancel","Original plan only","Allow one reconsideration"],defaultId:1,cancelId:0,
+                    });
+                    return choice.response===2?"recover" as const:choice.response===1?"connected" as const:false;
+                  }
+                  return response===2 && shadow ? "shadow" as const : response===1 || allowLocalRecheck;
+                },
+                claim:()=>{
+                  if (!chatProposal) return;
+                  subscriberTranscript.claimStorageProposal(account.profileId,chatProposal.conversation,chatProposal.turnId);
+                  observe({review:"planning",permissionMode,survey:displaySurvey(observed),
+                     ...(exploration && {exploration:{count:exploration.count,item:exploration.item}}),
+                    ...(permissionMode==="full" && {pursuit:{limitMicros:50000 as const,spentMicros:0,
+                      reservedMicros:0,decisions:0,state:"ready" as const}})},surveyFingerprint(observed));
+                  unfinishedReview=()=>subscriberTranscript.finishStorageReview(account.profileId,chatProposal.conversation,chatProposal.turnId,
+                    "Review ended without a verified transfer receipt. Check the world and allowance before starting another job.");
+                },
+                ask:async (prompt,followup)=>{
+                  // The second review has its own opt-in. Keep its optional
+                  // summary separate until settlement and survey revalidation.
+                  const initialSummary=summaryRequested && !followup;
+                  summaryRequested=false;
+                  const answer=await askStoragePlanner(shared.device,account.profileId,prompt,shadow ? {
+                    reasoning:followup?.reasoning ?? initialSummary,
+                    attempt:followup?.attempt,
+                    onSummary:initialSummary ? summary=>{ if (shadow.current()) observe({summary}); } : undefined,
+                  } : undefined);
+                  if (answer.includedProviderRemainingMicrosUsd!==undefined) showBalance(answer.includedProviderRemainingMicrosUsd);
+                  return answer;
+                },
+                recordCost:micros=>{
+                  planningCost=micros;
+                  recordEvidence({planning_micros:micros});
+                },
+              });
+              if (!reply.ok) {
+                if (reply.code==="subscriber_discovery_stale") observe({review:"stale"});
+                if ("connectedEnd" in reply && reply.connectedEnd && chatProposal) {
+                  const insufficient=reply.code==="subscriber_discovery_shortfall";
+                  const checked=reply.code==="subscriber_discovery_passage_checked";
+                  const held=reply.code==="subscriber_discovery_control_held";
+                  const scouted=reply.code==="subscriber_discovery_scouted";
+                  const walkHeld=reply.code==="subscriber_discovery_walk_held";
+                  const walkStopped=reply.code==="subscriber_discovery_walk_stop";
+                  const stopped=reply.code==="subscriber_discovery_passage_stop";
+                  const expired=reply.code==="subscriber_discovery_wait_expired";
+                  const question=reply.code==="subscriber_discovery_passage_question";
+                  const declined=reply.code==="cancelled";
+                  const clarify=question || reply.code==="subscriber_discovery_clarify";
+                  observe({review:insufficient || checked || held || stopped || expired || scouted || walkStopped || walkHeld ? "shortfall" : declined ? "declined" : clarify ? "clarify" :
+                    reply.code==="subscriber_discovery_stale" ? "stale" : "invalid"});
+                  subscriberTranscript.finishStorageReview(account.profileId,chatProposal.conversation,chatProposal.turnId,
+                    reply.code==="subscriber_discovery_budget_exhausted" ? (permissionMode==="full" ?
+                      "There was no room for the next planning reservation. No transfer was approved." :
+                      "All four planning calls were used. No transfer was approved.") :
+                    reply.code==="subscriber_discovery_no_chests" ? "The connected survey returned no eligible chests. The count and destination remain unverified." :
+                    scouted ? "Spike completed an observation walk. See the measured sight lines and decision timing in activity. No switch use or transfer was approved." :
+                    walkHeld ? "Spike proposed an observation walk. The walk or its next decision could not be verified. No switch use or transfer was approved." :
+                    walkStopped ? "Spike chose to stop the observation walk. No switch use or transfer was approved." :
+                    held ? "Spike proposed using a control. The interaction area was occupied or blocked. No transfer was approved." :
+                    question ? "Spike has a question after checking the control. See Spike’s activity in this session. No transfer was approved." :
+                    checked ? "Spike checked the standing space. No transfer was approved." :
+                    stopped ? "Spike chose to stop after the connected search. No transfer was approved." :
+                    expired ? "Spike waited for the area to clear. No clearance was verified in time. No transfer was approved." :
+                    insufficient ? "Spike searched connected storage. No single eligible stack met the requested quantity. No transfer was approved." :
+                    declined ? "The additional review was declined. No transfer was approved." :
+                    clarify ? "Spike requested clarification after searching connected storage. No transfer was approved." :
+                    "The connected storage result could not be verified. No transfer was approved.");
+                  unfinishedReview=undefined;
+                }
+                return reply;
+              }
+              assertSurvey=reply.assertSurvey;
+              passageBody="passageBody" in reply ? reply.passageBody : undefined;
+              const decisionSurvey="connectedSurvey" in reply && reply.connectedSurvey ? reply.connectedSurvey : observed;
+              try { discovered = validateDiscoveryChoice(decisionSurvey, reply.text,savedPlan?.context); }
+              catch (error) {
+                if (error instanceof StorageShortfall && chatProposal && shadow) {
+                  await shared.assertAccount();
+                  await reply.assertSurvey();
+                  savedPlan?.assertCurrent("planning");
+                  if (!shadow.current()) throw Error("subscriber_discovery_stale");
+                  observe({review:"shortfall",shortage:error.shortage});
+                  subscriberTranscript.finishStorageReview(account.profileId,chatProposal.conversation,chatProposal.turnId,
+                    discoveryEndings.shortfall);
+                  unfinishedReview=undefined;
+                  if (allowLocalRecheck) {
+                    releaseChatReview?.();
+                    releaseChatReview=undefined;
+                    await subscriberTranscript.surveyAgain(account.profileId,chatProposal.conversation,chatProposal.turnId,
+                      account.sessionId,spikeIntegratedWorldId(world),observed.observedAt,async()=>{
+                        await shared.assertAccount();
+                        return mainWindow===owner && !owner.isDestroyed();
+                      },(id,active)=>surveyStorageAgain(world,id,observed.observedAt,active));
+                  }
+                  return {ok:false,code:error.message,planningCost};
+                }
+                const code = error instanceof Error && ["subscriber_discovery_clarify","subscriber_discovery_no_gain",
+                  "subscriber_discovery_response_invalid", "subscriber_discovery_choice_invalid"].includes(error.message)
+                  ? error.message : "subscriber_discovery_target_invalid";
+                const clarify=code==="subscriber_discovery_clarify";
+                const noGain=code==="subscriber_discovery_no_gain";
+                // A split inventory can make the sorter decline NO_GAIN as a
+                // consolidation verdict. It still isn't an owner question.
+                const endedReview=permissionMode==="full" && (noGain || clarify && reply.text==="NO_GAIN");
+                observe({review:noGain ? "no_gain" : clarify ? "clarify" : "invalid",
+                  ...(clarify && "clarification" in reply && reply.clarification && shadow?.current()
+                    ? {clarification:reply.clarification} : {})});
+                if (chatProposal) {
+                  subscriberTranscript.finishStorageReview(account.profileId,chatProposal.conversation,chatProposal.turnId,
+                    endedReview ? discoveryEndings.pursuitStop : noGain ? discoveryEndings.noGain
+                    : clarify ? discoveryEndings.clarify
+                      : "Spike could not verify the proposed move against the survey. No transfer was approved.");
+                  unfinishedReview=undefined;
+                }
+                return { ok: false, code, planningCost };
+              }
+              if (chatProposal) {
+                const { source, destination, item } = discovered;
+                const countAt = (anchor: typeof source.anchor) => decisionSurvey.chests.find(chest =>
+                  chest.anchor.x === anchor.x && chest.anchor.y === anchor.y && chest.anchor.z === anchor.z)!.items[item] ?? 0;
+                recordEvidence({ proposal: { source: source.anchor, destination: destination.anchor, item, dimension:discovered.dimension,
+                  ...(discovered.exact && {count:discovered.exact.count,exact_batch_v1:true}),
+                  source_count: countAt(source.anchor), destination_count: countAt(destination.anchor) } });
+              }
+            }
+            checkWithdrawal();
+            const result = await subscriberSpikeStorage.run({ ...shared, worldId: spikeIntegratedWorldId(world),
+              discovered, passageFeet:passageBody?.feet, fromAgentChat: Boolean(chatProposal),
+              onTerrain:terrain=>observe({terrain}),
+              onProgress:execution=>observe({execution}),
+              onBalance:showBalance,
+              onInventory:inventory=>observe({inventory}),
+              ...(chatProposal ? { onDecisionReceipt: (count: number, measuredMicros: number) =>
+                recordEvidence({ decisions: { count, measured_micros: measuredMicros } }) } : {}),
+              ...(markedItem ? { marked: { world, item: markedItem } } : {}),
+              approve: async (detail,funding) => {
+                await shared.assertAccount();
+                await assertSurvey?.();
+                savedPlan?.assertCurrent("planning");
+                checkWithdrawal();
+                const jobId=requestId.slice("capped:spike-".length);
+                if(exploration){
+                  if(!discovered || !chatProposal || !assertSurvey || savedPlan || subscriberRehearsal)
+                    throw Error("subscriber_move_approval_changed");
+                  await shared.assertAccount();
+                  await assertSurvey();
+                  checkWithdrawal();
+                  exploration.deliver(discovered,spikeIntegratedWorldId(world),requestId,account.profileId);
+                  shared.selectWorld();
+                  recordEvidence({approved_job_id:jobId});
+                  return true;
+                }
+                const offer=chatProposal && discovered ? storageReadbackOffer({
+                  transcript:subscriberTranscript,device:shared.device,profile:account.profileId,
+                  ...chatProposal,world,jobId,funding,revision:savedPlan?.context.revision,
+                  assertAccount:async()=>{
+                    await shared.assertAccount();
+                    if (quitting || !isTrustedRendererUrl(event.sender.getURL(),runtime.origin) ||
+                        await readActiveDesktopSessionCookie(()=>session.cookies.get({url:runtime.origin,name:"helix_session"}))!==account.sessionId)
+                      throw Error("subscriber_world_or_account_changed");
+                  },
+                }) : undefined;
+                observe({awaitingApproval:true,pendingReview:"transfer"});
+                const confirmed = await dialog.showMessageBox(owner, { title: "Approve Spike’s storage job",
+                  message: `Use your membership to sort ${discovered?.item ?? markedItem ?? "mud"} in ${path.basename(world)}?`,
+                  detail: discovered ? (planDetail ? "" : `Goal: ${playerGoal}\n`) +
+                    `Planning used $${(planningCost / 1e6).toFixed(6)}.\n${detail}` +
+                    (chatProposal ? "\nWindow Preview shows local Fabric terrain and Spike’s measured positions during this move. On receipt questions in this chat, the Agent may use measured sample counts, timing and distance." : "") +
+                    (offer ? "\n\n"+offer.detail : "") + (planDetail ? "\n\n"+planDetail : "") : detail,
+                  buttons: offer?.buttons ?? ["Cancel", "Approve this job"], defaultId: 0, cancelId: 0 })
+                  .finally(()=>observe({awaitingApproval:false,pendingReview:undefined}));
+                if (confirmed.response !== 1 && !(offer && confirmed.response===2)) {
+                  observe({review:"declined"});
+                  return false;
+                }
+                await shared.assertAccount();
+                await assertSurvey?.();
+                savedPlan?.assertCurrent("planning");
+                checkWithdrawal();
+                readback=offer?.choose(confirmed.response);
+                if (confirmed.response===2 && !readback) return false;
+                shared.selectWorld();
+                recordEvidence({ approved_job_id: jobId });
+                return true;
+              } }).catch(error => {
+                const reason = error instanceof Error && /^(?:subscriber_|resident_|room_forbidden$|account_policy_blocked$|setup_contract_)[a-z_]*$/.test(error.message)
+                  ? error.message : "subscriber_storage_unconfirmed";
+                try {
+                  writeFileSync(path.join(worldOwner.userDataPath, "logs", "desktop-subscriber-storage-status.log"),
+                    new Date().toISOString() + " " + reason + "\n", { flag: "a", mode: 0o600 });
+                } catch { /* Diagnostic storage does not change the job outcome. */ }
+                throw error;
+              }).finally(()=>passageBody?.release());
+            if (chatProposal && discovered) {
+              const position = ({ x, y, z }: typeof discovered.source.anchor) => `(${x}, ${y}, ${z})`;
+              const dollars = (micros: number) => "$" + (micros / 1e6).toFixed(6);
+              const summary = [
+                `Spike chose ${position(discovered.source.anchor)} as the source and ${position(discovered.destination.anchor)} as the destination in ${discovered.dimension}.`,
+                `Minecraft reported ${result.moved} ${discovered.item} moved in ${result.batches} ${result.batches === 1 ? "batch" : "batches"}.`,
+                ...(result.approachSummary ? [result.approachSummary + "."] : []),
+                `Chest planning used ${dollars(planningCost)}. Allowance before sorting ${dollars(result.before)}, after sorting ${dollars(result.after)}. Sorting used ${dollars(result.cost)}.`,
+                `Job ${result.jobId}.`,
+              ].join(" ");
+              let cloudSummary = "";
+              const nativeResult = {
+                job_id: result.jobId, item: discovered.item, moved: result.moved, batches: result.batches,
+                sorting_allowance_before_micros: result.before, sorting_allowance_after_micros: result.after,
+              };
+              recordEvidence({ native_result: nativeResult });
+              if (readback) {
+                const outcome=await readback(result.sessionId,nativeResult);
+                if (outcome.state==="read" && outcome.report.output.kind==="final") {
+                  const report=outcome.report;
+                  cloudSummary = " Cloud Codex read the native receipt. Follow-up allowance used " +
+                    dollars(outcome.micros) + ". " + outcome.report.output.text;
+                  if (runtime.spikeBountyRecorder) {
+                    try {
+                      const recorded = await runtime.spikeBountyRecorder.record({
+                        profileId: account.profileId, worldId: spikeIntegratedWorldId(world), dimension: discovered.dimension,
+                        source: discovered.source, destination: discovered.destination, chatRequest: chatProposal.turnId, report,
+                        nativeFacts: { job_id: result.jobId, item: discovered.item, moved: result.moved, batches: result.batches },
+                      });
+                      if (recorded) cloudSummary += " The native receipt is ready to post as a Spike transfer bounty during this app session.";
+                    } catch { cloudSummary += " Saving the local bounty receipt failed."; }
+                  }
+                } else if (outcome.state==="withheld") {
+                  cloudSummary=" Summary withheld after review. Follow-up allowance used "+dollars(outcome.micros)+".";
+                } else cloudSummary=outcome.state==="held" ? " Summary skipped before dispatch." :
+                  " Cloud receipt readback unconfirmed. Check membership usage.";
+              }
+              subscriberTranscript.finishStorageReview(account.profileId, chatProposal.conversation, chatProposal.turnId, summary + cloudSummary);
+            }
+            unfinishedReview = undefined;
+            return { ok: true, storage: result, planningCost };
+          }
+          const requestedApp = "applicationId" in input ? z.string().uuid().safeParse(input.applicationId) : undefined;
+          if (requestedApp && (!requestedApp.success || !privatePlanning || subscriberRehearsal ||
+              input.operation!=="five_cobblestone_transfer")) return {ok:false,code:"invalid_request"};
+          const partnerId = privatePlanning && !subscriberRehearsal && input.operation === "five_cobblestone_transfer"
+            ? requestedApp?.data ?? process.env.CASIMIR_PRIVATE_SPIKE_REVIEW_APP?.trim() : undefined;
+          const externalReview = partnerId ? externalSpikeReview({
+            applicationId: partnerId, recheck: shared.assertAccount,
+            exchange: body => shared.device.exchangeExternalReview(account.profileId,body),
+            advise: body => shared.device.requestReviewAdvice(account.profileId,body),
+            approveAdvice: async detail => (await dialog.showMessageBox(owner,{title:"Spike inventory advice",
+              message:"Use included allowance for one inventory check?",detail,buttons:["Cancel","Approve advice only"],
+              defaultId:0,cancelId:0})).response===1,
+            consent: async detail => (await dialog.showMessageBox(owner,{title:"Private Spike integration",
+              message:"Share one observation and wait for the dashboard?",detail,buttons:["Cancel","Share counts"],
+              defaultId:0,cancelId:0})).response===1,
+          }) : undefined;
+          const result = await subscriberSpikeTransfer.run({ ...shared, externalReview,
+            approve: async detail => (await dialog.showMessageBox(owner, { title: "Approve Spike’s five-cobblestone job",
+              message: "Use your subscription allowance for this transfer?", detail, buttons: ["Cancel", "Approve transfer"],
+              defaultId: 0, cancelId: 0 })).response === 1 });
+          return { ok: true, transfer: result };
+        }
+        if (requestId === "read_latest") {
+          const result = await runtime.managedAiDeviceLinkClient.latestSpikeReceipt(account.profileId);
+          const receipt = result.receipt as Record<string, unknown> | null;
+          if (receipt && typeof receipt.proposal === "string" && typeof receipt.requestId === "string") {
+            try {
+              const raw = receipt.proposal;
+              const contextId = typeof receipt.revisionOf === "string" ? receipt.requestId + ":" + receipt.revisionOf : receipt.requestId;
+              receipt.proposal = await describeSpikeProposal(app.getPath("userData"), account.profileId,
+                contextId, raw);
+              const jobId = receipt.requestId;
+              const checkOrRevise = async (before: Awaited<ReturnType<typeof loadSpikeContext>>,
+                source: typeof before.source, destination: typeof before.destination) => {
+                if (!isCurrentDesktopMinecraftWorld(app.getPath("userData"), account.profileId, before.source.worldPath))
+                  return { ok: false, code: "world_selection_changed" };
+                try { recheckSpikeInventories(before, source, destination); }
+                catch (error) {
+                  if (!(error instanceof Error) || error.message !== "chest_changed" || receipt.revisionOf ||
+                      typeof receipt.proposalTurn !== "string") throw error;
+                  if (receipt.state === "settled") return { ok: false, code: "settled_plan_changed" };
+                  const confirm = await dialog.showMessageBox(owner, { type: "question", buttons: ["Cancel", "Ask Spike to revise"],
+                    defaultId: 0, cancelId: 0, title: "The chests changed",
+                    message: "Send the updated inventories to Spike for a new decision within this job’s original spending ceiling?" });
+                  if (confirm.response !== 1) return { ok: false, code: "cancelled" };
+                  const checked = await current();
+                  if (!checked || !sameActiveDesktopAccountSession(account, checked))
+                    return { ok: false, code: "sign_in_required" };
+                  await saveSpikeContext(app.getPath("userData"), account.profileId, jobId + ":" + receipt.proposalTurn,
+                    { ...source, target: before.source.target }, { ...destination, target: before.destination.target });
+                  await runtime.managedAiDeviceLinkClient.reviseSpikePlan(account.profileId, jobId,
+                    receipt.proposalTurn, spikeIntegratedWorldId(source.worldPath), source.slots, destination.slots);
+                  return { ok: true, code: "replanning" };
+                }
+                return null;
+              };
+              const prepareRoom = input && typeof input === "object" && "prepareRoom" in input &&
+                input.prepareRoom === receipt.requestId;
+              if ((prepareRoom || input && typeof input === "object" && "inspectResidentScope" in input &&
+                  input.inspectResidentScope === true) && JSON.parse(raw).moves.length === 1) {
+                const before = await loadSpikeContext(app.getPath("userData"), account.profileId, contextId);
+                if (!before.source.ownerPlayerRef || before.source.ownerPlayerRef !== before.destination.ownerPlayerRef)
+                  return { ok: false, code: "world_player_unconfirmed" };
+                if (receipt.boundWorld !== spikeIntegratedWorldId(before.source.worldPath)) throw Error("world_binding_changed");
+                if (!isCurrentDesktopMinecraftWorld(app.getPath("userData"), account.profileId, before.source.worldPath))
+                  return { ok: false, code: "world_selection_changed" };
+                if (prepareRoom) {
+                  const fresh = await refreshMarkedSpikeChests(before.source.worldPath);
+                  const revised = await checkOrRevise(before, fresh.source, fresh.destination);
+                  if (revised) return revised;
+                  const confirm = await dialog.showMessageBox(owner, { type: "question", buttons: ["Cancel", "Prepare Spike’s room"],
+                    cancelId: 0, defaultId: 0, title: "Connect Minecraft to Spike’s local room",
+                    message: `Let the Fabric sensor share observations from ${path.basename(before.source.worldPath)} with this job’s local room?`,
+                    detail: `CasimirBot will pair the sensor for up to 30 minutes, create or reopen a hosted room, and ask Minecraft to place or reconnect Spike in this world. Moving items requires separate approval.\n\n${receipt.proposal}` });
+                  if (confirm.response !== 1) return { ok: false, code: "cancelled" };
+                }
+                const connectUntil = await runtime.managedAiDeviceLinkClient.inspectSpikeStartup(account.profileId, receipt.requestId,
+                  spikeIntegratedWorldId(before.source.worldPath));
+                if (prepareRoom) {
+                  const active = await current();
+                  if (!active || !sameActiveDesktopAccountSession(account, active)) return { ok: false, code: "sign_in_required" };
+                  const response = await fetch(runtime.origin + "/api/desktop/setup-contract/subscriber/spike-room", {
+                    method: "POST", redirect: "error", signal: AbortSignal.timeout(40000),
+                    headers: { Origin: runtime.origin, [DESKTOP_SESSION_HEADER]: runtime.secret,
+                      Cookie: `helix_session=${account.sessionId}`, "Content-Type": "application/json",
+                      "x-casimir-spike-startup": runtime.spikeStartupSecret },
+                    body: JSON.stringify({ profile: account.profileId, requestId: receipt.requestId, worldId: receipt.boundWorld, connectUntil,
+                      prepareHosted: true, resident: { ownerPlayerRef: before.source.ownerPlayerRef, proposalTurn: receipt.proposalTurn,
+                        ...(typeof receipt.revisionOf === "string" ? { revisionOf: receipt.revisionOf } : {}),
+                        chestPlan: residentPlanForObservations(before.source, before.destination) } }) });
+                  if (!response.ok) {
+                    const failure = await response.json().catch(() => null);
+                    const known = ["account_policy_blocked", "subscriber_world_or_account_changed", "subscriber_source_unavailable",
+                      "subscriber_hosted_authorization_required", "subscriber_hosted_operation_unconfirmed"];
+                    return { ok: false, code: known.includes(failure?.error) ? failure.error : "local_room_unavailable" };
+                  }
+                  const room = await response.json();
+                  if (room.requestId !== receipt.requestId || room.worldId !== receipt.boundWorld || typeof room.localRoomId !== "string")
+                    return { ok: false, code: "local_room_unavailable" };
+                  receipt.localRoomId = room.localRoomId;
+                  receipt.sensor = room.sensor;
+                  receipt.hostedRoomId = room.hostedRoomId;
+                  receipt.resident = room.resident;
+                }
+                receipt.expectedResident = { profileId: account.profileId, worldId: receipt.boundWorld, ownerPlayerRef: before.source.ownerPlayerRef,
+                  plan: residentPlanForObservations(before.source, before.destination) };
+              }
+              const preflight = input && typeof input === "object" && "recheck" in input && input.recheck === receipt.requestId;
+              if (preflight || (input && typeof input === "object" && "audit" in input && input.audit === receipt.requestId)) {
+                const move = JSON.parse(raw).moves[0];
+                if (!move) return { ok: false, code: "no_move" };
+                const before = await loadSpikeContext(app.getPath("userData"), account.profileId, contextId);
+                const { source, destination } = await refreshMarkedSpikeChests(before.source.worldPath);
+                if (preflight) {
+                  if (receipt.boundWorld !== spikeIntegratedWorldId(before.source.worldPath)) throw Error("world_binding_changed");
+                  const revised = await checkOrRevise(before, source, destination);
+                  if (revised) return revised;
+                  receipt.inventoriesMatch = true;
+                  if (input && typeof input === "object" && "approveSession" in input &&
+                      typeof input.approveSession === "string" && /^[a-f0-9-]{36}$/u.test(input.approveSession)) {
+                    if (typeof receipt.proposalTurn !== "string" || !("expectedTurn" in input) ||
+                        input.expectedTurn !== receipt.proposalTurn) return { ok: false, code: "plan_changed" };
+                    const confirm = await dialog.showMessageBox(owner, { type: "question",
+                      title: "Approve one Spike transfer", message: String(receipt.proposal),
+                      detail: `Job ${receipt.requestId}. Approve moving these items once in the reviewed companion session?`,
+                      buttons: ["Cancel", "Approve one move"], defaultId: 0, cancelId: 0 });
+                    if (confirm.response !== 1) return { ok: false, code: "cancelled" };
+                    const stillSignedIn = await current();
+                    if (!stillSignedIn || !sameActiveDesktopAccountSession(account, stillSignedIn))
+                      return { ok: false, code: "sign_in_required" };
+                    const refreshed = await refreshMarkedSpikeChests(before.source.worldPath);
+                    const approvedPlan = recheckSpikeInventories(before, refreshed.source, refreshed.destination);
+                    await runtime.managedAiDeviceLinkClient.inspectSpikeStartup(account.profileId, receipt.requestId,
+                      spikeIntegratedWorldId(before.source.worldPath));
+                    if (!isCurrentDesktopMinecraftWorld(app.getPath("userData"), account.profileId, before.source.worldPath))
+                      return { ok: false, code: "world_selection_changed" };
+                    receipt.moveApproval = await reserveSpikeMove(app.getPath("userData"), account.profileId,
+                      receipt.requestId, input.approveSession, "startSubscriberMove" in input && input.startSubscriberMove === true ? receipt.proposalTurn : undefined);
+                    if ("startSubscriberMove" in input && input.startSubscriberMove === true) {
+                      const response = await fetch(runtime.origin + "/api/desktop/setup-contract/subscriber/spike-room", {
+                        method: "POST", redirect: "error", signal: AbortSignal.timeout(40000),
+                        headers: { Origin: runtime.origin, [DESKTOP_SESSION_HEADER]: runtime.secret,
+                          Cookie: `helix_session=${account.sessionId}`, "Content-Type": "application/json",
+                          "x-casimir-spike-startup": runtime.spikeStartupSecret },
+                        body: JSON.stringify({ profile: account.profileId, requestId: receipt.requestId, worldId: receipt.boundWorld,
+                          approvedMove: { sessionId: input.approveSession, proposalTurn: receipt.proposalTurn,
+                            chestPlan: approvedPlan } }) });
+                      if (!response.ok || (await response.json()).taskId !== "task:" + receipt.requestId)
+                        return { ok: false, code: "subscriber_move_unconfirmed" };
+                      receipt.moveStarted = true;
+                    }
+                  }
+                } else {
+                  const approval = await readSubscriberMoveApproval(app.getPath("userData"), account.profileId, receipt.requestId);
+                  if (approval) {
+                    if (approval.proposalTurn !== receipt.proposalTurn || source.ownerPlayerRef !== before.source.ownerPlayerRef ||
+                        destination.ownerPlayerRef !== before.source.ownerPlayerRef || !before.source.ownerPlayerRef)
+                      return { ok: false, code: "subscriber_move_approval_changed" };
+                    const response = await fetch(runtime.origin + "/api/desktop/setup-contract/subscriber/spike-room", {
+                      method: "POST", redirect: "error", signal: AbortSignal.timeout(10000),
+                      headers: { Origin: runtime.origin, [DESKTOP_SESSION_HEADER]: runtime.secret,
+                        Cookie: `helix_session=${account.sessionId}`, "Content-Type": "application/json",
+                        "x-casimir-spike-startup": runtime.spikeStartupSecret },
+                      body: JSON.stringify({ profile: account.profileId, requestId: receipt.requestId,
+                        worldId: receipt.boundWorld, inspectMove: approval }) });
+                    if (!response.ok) return { ok: false, code: "subscriber_move_unconfirmed" };
+                    const journal = await response.json();
+                    if (journal.requestId !== receipt.requestId || journal.proof?.count !== move.count ||
+                        typeof journal.proof?.evidenceRef !== "string") return { ok: false, code: "subscriber_move_unconfirmed" };
+                    receipt.transferEvidenceRef = journal.proof.evidenceRef;
+                  }
+                  receipt.audit = comparePrivateSpikeTransfer(before.source, before.destination, source, destination, move.count);
+                }
+              }
+            } catch (error) {
+              if (error instanceof Error && ["fresh_observations_required", "world_observation_unavailable", "world_player_changed", "chest_changed", "chest_identity_changed", "move_already_approved"].includes(error.message))
+                return { ok: false, code: error.message };
+              receipt.proposal = null;
+              receipt.proposalInvalid = true;
+            }
+          }
+          const after = await current();
+          return after && sameActiveDesktopAccountSession(account, after)
+            ? { ok: true, receipt: result.receipt } : { ok: false, code: "sign_in_required" };
+        }
+        if (!input || typeof input !== "object" || !("mode" in input) || !("ceilingCents" in input))
+          return { ok: false, code: "invalid_request" };
+        const worldOwner = { userDataPath: app.getPath("userData"), ownerProfileId: account.profileId };
+        const previousWorld = inspectDesktopMinecraftIntegratedWorld(worldOwner);
+        const world = await dialog.showOpenDialog(owner, { title: "Choose the open Minecraft world for Spike",
+          defaultPath: path.join(previousWorld.gameDirectory ?? path.join(app.getPath("appData"), ".minecraft"), "saves"),
+          properties: ["openDirectory"] });
+        if (world.canceled) return { ok: false, code: "cancelled" };
+        inspectSelectedMinecraftWorldDirectory(world.filePaths[0]);
+        const { source, destination } = await refreshMarkedSpikeChests(world.filePaths[0]);
+        if (!source.ownerPlayerRef || source.ownerPlayerRef !== destination.ownerPlayerRef)
+          return { ok: false, code: "world_player_unconfirmed" };
+        if (source.worldPath !== destination.worldPath || source.dimension !== destination.dimension ||
+            source.anchor === destination.anchor) return { ok: false, code: "invalid_chest_snapshot" };
+        const job = readSpikePlanningInput({ mode: input.mode, ceilingCents: input.ceilingCents,
+          objective: "objective" in input ? input.objective : undefined,
+          source: source.slots, destination: destination.slots });
+        residentPlanForObservations(source, destination);
+        const device = runtime.managedAiDeviceLinkClient;
+        const status = await device.cappedStatus(account.profileId);
+        const remaining = status.includedProviderRemainingMicrosUsd;
+        if (status.state !== "active" || status.testMode !== false || remaining === undefined ||
+            remaining < job.ceilingCents * 10_000) return { ok: false, code: "allowance_unavailable" };
+        const list = (slots: readonly SpikeSlot[]) => {
+          const occupied = slots.filter(s => s.item !== null);
+          return [`${slots.length - occupied.length} of ${slots.length} slots empty`,
+            ...occupied.map(s => `#${s.slot} ${s.item} ×${s.count}`)].join(", ");
+        };
+        const decision = await dialog.showMessageBox(owner, { type: "question", title: "Spike chest planning",
+          message: "Send these two inventories to OpenAI to plan an iron transfer?",
+          detail: [`Your request: ${job.objective}`, `Mode: ${job.mode}. Remaining allowance: $${(remaining / 1e6).toFixed(6)}. Maximum deduction: $${(job.ceilingCents / 100).toFixed(2)}.`,
+            "OpenAI retains agent session state. Moving items requires a separate approval.",
+            `Use ${source.worldPath} as this account’s selected Minecraft world (${source.dimension}).`,
+            `Source ${source.anchor}: ${list(job.source)}`, `Destination ${destination.anchor}: ${list(job.destination)}`].join("\n\n"),
+          buttons: ["Cancel", "Select world and approve planning"], defaultId: 0, cancelId: 0 });
+        if (decision.response !== 1) return { ok: false, code: "cancelled" };
+        if (Date.now() >= Math.min(source.expiresAt, destination.expiresAt)) {
+          const fresh = await refreshMarkedSpikeChests(source.worldPath);
+          try {
+            recheckSpikeInventories({ source, destination }, fresh.source, fresh.destination);
+          } catch {
+            return { ok: false, code: "spike_review_changed" };
+          }
+        }
+        const approvedAccount = await current();
+        if (!approvedAccount || !sameActiveDesktopAccountSession(account, approvedAccount))
+          return { ok: false, code: "sign_in_required" };
+        const currentWorld = inspectDesktopMinecraftIntegratedWorld(worldOwner);
+        if (currentWorld.gameDirectory !== previousWorld.gameDirectory || currentWorld.worldFolder !== previousWorld.worldFolder)
+          return { ok: false, code: "world_selection_changed" };
+        saveDesktopMinecraftIntegratedWorld({ ...worldOwner, worldDirectory: world.filePaths[0] });
+        await saveSpikeContext(app.getPath("userData"), account.profileId, requestId, source, destination);
+        const answer = await device.startPrivateSpikePlan(account.profileId, requestId, job, spikeIntegratedWorldId(source.worldPath));
+        const after = await current();
+        return after && sameActiveDesktopAccountSession(account, after) ? { ok: true, answer } :
+          { ok: false, code: "outcome_unconfirmed", requestId };
+      } catch (error) {
+        if (error instanceof Error && (error.message === "minecraft_integrated_world_invalid" ||
+            error.message === "minecraft_integrated_world_invalid: missing_world_sensor"))
+          return storageReviewFailure("minecraft_integrated_world_invalid");
+        if (error instanceof Error && ["cancelled", "external_receipt_unavailable", "external_receipt_pending", "external_review_changed", "external_observation_shared", "spike_job_pending", "chest_changed", "world_player_unconfirmed",
+          "subscriber_world_or_account_changed", "subscriber_actor_not_connected", "subscriber_room_unavailable", "subscriber_repeat_changed",
+          "subscriber_account_recheck_unavailable", "account_policy_blocked", "room_forbidden", "subscriber_source_unavailable",
+          "subscriber_sensor_not_ready", "subscriber_resident_not_prepared",
+          "subscriber_discovery_timeout", "subscriber_discovery_busy", "subscriber_discovery_needs_two_chests", "subscriber_discovery_review_changed",
+          "subscriber_discovery_too_large", "subscriber_discovery_stale", "subscriber_plan_changed",
+          "subscriber_discovery_budget_exhausted", "subscriber_discovery_planning_unconfirmed",
+          "subscriber_contract_chests_ambiguous", "subscriber_contract_door_ambiguous", "subscriber_contract_inventory_unconfirmed",
+          "subscriber_contract_stopped", "subscriber_contract_expired", "subscriber_proposal_expired", "subscriber_pickup_review_required",
+          "subscriber_owner_unavailable", "subscriber_survival_required", "subscriber_proposal_unavailable", "subscriber_proposal_already_reviewed",
+          "subscriber_hosted_authorization_required", "subscriber_hosted_operation_unconfirmed", "subscriber_native_review_required",
+          "subscriber_readiness_unavailable", "subscriber_room_pilot_required", "subscriber_room_opt_in_required",
+          "subscriber_room_closed", "subscriber_room_owner_changed", "subscriber_room_authority_changed",
+          "setup_contract_request_invalid", "setup_contract_service_unavailable",
+          ...subscriberActorStartupErrors,
+          "subscriber_move_unconfirmed", "subscriber_audit_mismatch", "allowance_unavailable", "subscriber_mud_layout_missing",
+          "subscriber_mud_layout_invalid", "subscriber_marked_item_missing", "subscriber_storage_choice_unconfirmed", "subscriber_storage_changed",
+          "subscriber_storage_audit_mismatch", "subscriber_storage_held", "subscriber_storage_expired"].includes(error.message))
+          return storageReviewFailure(error.message);
+        if (error instanceof Error && error.message === "world_observation_unavailable") return { ok: false, code: error.message };
+        if (error instanceof Error && error.message === "unsupported_chest_layout")
+          return { ok: false, code: "unsupported_chest_layout" };
+        if (error instanceof Error && ["invalid_chest_snapshot", "invalid_spike_request"].includes(error.message))
+          return { ok: false, code: "invalid_chest_snapshot" };
+        return error instanceof ManagedAiNativeTextError ? storageReviewFailure(error.code, requestId) :
+          storageReviewFailure("service_unavailable");
+      } finally {
+        // A pending record also prevents a second dispatch if the local disk becomes unavailable.
+        try { unfinishedReview?.(); } catch { /* Preserve the pending review. */ }
+        releaseChatReview?.();
+      }
+    });
+  ipcMain.handle(DESKTOP_CAPPED_MEMBERSHIP_AGENT_BRIEF_CHANNEL,
+    async (event, job: unknown, ...extra: unknown[]) => {
+      assertTrustedRenderer(event.senderFrame?.url ?? "");
+      if (extra.length || !mainWindow || mainWindow.isDestroyed() ||
+          mainWindow.webContents !== event.sender)
+        return { ok: false, code: "invalid_request" };
+      const session = event.sender.session;
+      const account = await resolveActiveDesktopAccount(runtime, session,
+        AbortSignal.timeout(5_000)).catch(() => null);
+      if (account?.accountType !== "user")
+        return { ok: false, code: "sign_in_required" };
+      try {
+        const answer = await runtime.managedAiDeviceLinkClient
+          .runCappedAgentBrief(account.profileId, job);
+        const current = await resolveActiveDesktopAccount(runtime, session,
+          AbortSignal.timeout(5_000)).catch(() => null);
+        if (!current || !sameActiveDesktopAccountSession(account, current))
+          return { ok: false, code: "outcome_unconfirmed", requestId: answer.requestId };
+        return { ok: true, answer };
+      } catch (error) {
+        return error instanceof ManagedAiNativeTextError
+          ? { ok: false, code: error.code, requestId: error.requestId }
+          : { ok: false, code: "service_unavailable" };
+      }
+    });
+  ipcMain.handle(DESKTOP_CAPPED_MEMBERSHIP_VOICE_STOP_CHANNEL, async (event) => {
+    assertTrustedRenderer(event.senderFrame?.url ?? "");
+    if (!mainWindow || mainWindow.isDestroyed() ||
+        mainWindow.webContents !== event.sender || !cappedVoiceStop)
+      return { ok: false };
+    const stop = cappedVoiceStop;
+    if (!await requestCappedVoiceStop?.().catch(() => false)) {
+      stop.abort();
+    } else if (cappedVoiceStop === stop && !cappedVoiceStopTimer) {
+      cappedVoiceStopTimer = setTimeout(() => stop.abort(), 8_000);
+      cappedVoiceStopTimer.unref?.();
+    }
+    return { ok: true };
+  });
   ipcMain.handle(DESKTOP_CAPPED_MEMBERSHIP_VOICE_START_CHANNEL,
     async (event, request: unknown, ...extra: unknown[]) => {
       assertTrustedRenderer(event.senderFrame?.url ?? "");
-      if (cappedVoiceBusy) return { ok: false, code: "already_running" };
+      if (cappedVoiceStop) return { ok: false, code: "already_running" };
       if (extra.length || !request || typeof request !== "object" ||
           Array.isArray(request)) return { ok: false, code: "invalid_request" };
       const values = request as Record<string, unknown>;
-      if (Object.keys(values).sort().join(",") !==
-          "contract_request_id,contract_review_revision,contract_task_ref,maximum_seconds,media_binding_id" ||
-          typeof values.contract_request_id !== "string" ||
+      if (typeof values.preview_room_id === "string" && Object.keys(values).length === 1) {
+        if (!desktopReleaseBuild || !app.isPackaged || !mainWindow ||
+            mainWindow.isDestroyed() || mainWindow.webContents !== event.sender)
+          return { ok: false, code: "service_unavailable" };
+        try {
+          const account = await resolveActiveDesktopAccount(runtime,
+            event.sender.session, AbortSignal.timeout(5_000));
+          if (account.accountType !== "user") return { ok: false, code: "account_unavailable" };
+          const preview = await runtime.managedAiDeviceLinkClient
+            .readCappedVoiceDestination(account.profileId, values.preview_room_id);
+          const current = await resolveActiveDesktopAccount(runtime, event.sender.session,
+            AbortSignal.timeout(5_000));
+          return sameActiveDesktopAccountSession(account, current)
+            ? { ok: true, preview } : { ok: false, code: "account_unavailable" };
+        } catch {
+          return { ok: false, code: "service_unavailable" };
+        }
+      }
+      const live = values.billing_mode === "live";
+      const projectContext = values.project_context === undefined ? undefined
+        : readCappedMembershipVoiceContext(values.project_context);
+      const approvedDestination = values.approved_destination === undefined ? undefined
+        : readCappedMembershipVoiceDestination(values.approved_destination);
+      const requestFields = approvedDestination
+        ? "approved_destination,maximum_seconds,media_binding_id"
+        : "contract_request_id,contract_review_revision,contract_task_ref,maximum_seconds,media_binding_id";
+      if ((values.billing_mode !== undefined && !live) ||
+          ((live || values.project_context !== undefined) && !projectContext) ||
+          (values.approved_destination !== undefined &&
+            (!live || !approvedDestination || !desktopReleaseBuild || !app.isPackaged)) ||
+          Object.keys(values).filter(key => key !== "project_context" &&
+            key !== "billing_mode").sort().join(",") !== requestFields ||
+          (!approvedDestination && (typeof values.contract_request_id !== "string" ||
           !/^[0-9a-f-]{36}$/u.test(values.contract_request_id) ||
           typeof values.contract_review_revision !== "string" ||
           !/^[0-9a-f]{64}$/u.test(values.contract_review_revision) ||
           typeof values.contract_task_ref !== "string" ||
-          !/^[A-Za-z0-9:_-]{8,200}$/u.test(values.contract_task_ref) ||
+          !/^[A-Za-z0-9:_-]{8,200}$/u.test(values.contract_task_ref))) ||
           typeof values.media_binding_id !== "string" ||
           !/^shared_realtime_room:[0-9a-f-]{36}:[0-9a-f-]{36}$/u
             .test(values.media_binding_id) ||
           !Number.isSafeInteger(values.maximum_seconds) ||
           (values.maximum_seconds as number) < 1 ||
-          (values.maximum_seconds as number) > 3_600)
+          (values.maximum_seconds as number) >
+            (live ? CAPPED_MEMBERSHIP_PAID_VOICE_MAX_SECONDS : 3_600))
         return { ok: false, code: "invalid_request" };
-      if (!runtime.setupContractPackageIdentity || !mainWindow ||
+      if ((!approvedDestination && !runtime.setupContractPackageIdentity) || !mainWindow ||
           mainWindow.isDestroyed() || mainWindow.webContents !== event.sender)
         return { ok: false, code: "contract_unavailable" };
-      cappedVoiceBusy = true;
+      const stop = new AbortController();
+      cappedVoiceStop = stop;
       try {
         const ownerSession = event.sender.session;
         const account = await resolveActiveDesktopAccount(runtime,
-          ownerSession, AbortSignal.timeout(5_000));
+          ownerSession, AbortSignal.any([stop.signal, AbortSignal.timeout(5_000)]));
         if (account.accountType !== "user")
           return { ok: false, code: "account_unavailable" };
-        const identity = runtime.setupContractPackageIdentity;
+        if (approvedDestination && projectContext) {
+          let timer: ReturnType<typeof setTimeout> | undefined;
+          let finished = false;
+          const accountCurrent = async () => {
+            if (quitting || !mainWindow || mainWindow.isDestroyed() ||
+                mainWindow.webContents !== event.sender ||
+                !isTrustedRendererUrl(mainWindow.webContents.getURL(), runtime.origin))
+              return false;
+            const current = await resolveActiveDesktopAccount(runtime, ownerSession,
+              AbortSignal.any([stop.signal, AbortSignal.timeout(2_000)]));
+            return sameActiveDesktopAccountSession(account, current);
+          };
+          const check = () => {
+            timer = setTimeout(async () => {
+              if (!await accountCurrent().catch(() => false)) stop.abort();
+              if (!finished && !stop.signal.aborted) check();
+            }, 1_000);
+            timer.unref?.();
+          };
+          check();
+          try {
+            const answer = await runtime.managedAiDeviceLinkClient.startCappedLive(account.profileId, {
+              maximumSeconds: values.maximum_seconds as number,
+              mediaBindingId: values.media_binding_id as string,
+              billingMode: "live", projectContext, approvedDestination,
+              contractSignal: stop.signal,
+              registerStop: requestStop => { requestCappedVoiceStop = requestStop; },
+            });
+            if (stop.signal.aborted || !await accountCurrent().catch(() => false))
+              return { ok: false, code: "outcome_unconfirmed", requestId: answer.requestId };
+            return { ok: true, answer };
+          } finally {
+            finished = true;
+            clearTimeout(timer);
+          }
+        }
+        const identity = runtime.setupContractPackageIdentity!;
         const deviceRef = loadOrCreateDesktopDeviceIdentity({
           userDataPath: privateUserData }).deviceId;
         const mediaBindingId = values.media_binding_id as string;
@@ -4598,6 +7623,7 @@ const registerDesktopIpc = (
           roomId, maximumSeconds: values.maximum_seconds as number,
           profileId: account.profileId, ownerSessionId: account.sessionId,
           installationId: deviceRef,
+          parentSignal: stop.signal,
           executableSha256: identity.executableSha256,
           packageSha256: identity.packageSha256,
           readRequests: async signal => {
@@ -4619,7 +7645,8 @@ const registerDesktopIpc = (
             return await result.json();
           },
         });
-        if (review.signal.aborted) {
+        const contractSignal = AbortSignal.any([review.signal, stop.signal]);
+        if (contractSignal.aborted) {
           review.stop();
           return { ok: false, code: "contract_unavailable" };
         }
@@ -4627,15 +7654,18 @@ const registerDesktopIpc = (
           const answer = await runtime.managedAiDeviceLinkClient
             .startCappedLive(account.profileId, {
               maximumSeconds: values.maximum_seconds as number,
-              mediaBindingId, contractSignal: review.signal,
+              mediaBindingId, contractSignal,
               contractRequestId: values.contract_request_id as string,
               contractReviewRevision: values.contract_review_revision as string,
               contractTaskRef: values.contract_task_ref as string,
               contractDeviceRef: deviceRef,
+              ...(projectContext ? { projectContext } : {}),
+              ...(live ? { billingMode: "live", registerStop: (requestStop: () =>
+                Promise<boolean>) => { requestCappedVoiceStop = requestStop; } } : {}),
             });
           const currentAccount = await resolveActiveDesktopAccount(runtime,
             ownerSession, AbortSignal.timeout(5_000)).catch(() => null);
-          if (review.signal.aborted || !currentAccount ||
+          if (contractSignal.aborted || !currentAccount ||
               !sameActiveDesktopAccountSession(account, currentAccount))
             return { ok: false, code: "outcome_unconfirmed",
               requestId: answer.requestId };
@@ -4645,7 +7675,12 @@ const registerDesktopIpc = (
         return error instanceof CappedMembershipNativeVoiceError
           ? { ok: false, code: error.code, requestId: error.requestId }
           : { ok: false, code: "service_unavailable" };
-      } finally { cappedVoiceBusy = false; }
+      } finally {
+        clearTimeout(cappedVoiceStopTimer);
+        cappedVoiceStopTimer = undefined;
+        requestCappedVoiceStop = undefined;
+        cappedVoiceStop = null;
+      }
     });
   ipcMain.handle(DESKTOP_CODEX_PLUGIN_OPEN_CHANNEL, async (event) => {
     assertTrustedRenderer(event.senderFrame?.url ?? "");
@@ -4672,12 +7707,16 @@ const registerDesktopIpc = (
       if (!owner || owner.isDestroyed() || event.sender.id !== owner.webContents.id)
         throw new Error("Profile sign-in requires the main harness window");
       const attempt = ++auth0ProfileAttempt;
+      const isCurrent = () => !quitting && mainWindow === owner &&
+        !owner.isDestroyed() && auth0ProfileAttempt === attempt;
+      const resultUrl = (result: "linked" | "login_intent_expired" | "session_creation_failed") =>
+        `${runtime.origin}/desktop?panels=account-session&focus=account-session&auth0_account=${result}`;
       await activeAuth0ProfileCallback?.close();
       activeAuth0ProfileCallback = null;
       const response = await fetch(`${runtime.origin}/api/auth/auth0/desktop-start`, {
         method: "POST",
         headers: { Accept: "application/json", [DESKTOP_SESSION_HEADER]: runtime.secret },
-        signal: AbortSignal.timeout(5_000),
+        signal: AbortSignal.timeout(DESKTOP_AUTH0_PROFILE_REQUEST_TIMEOUT_MS),
       });
       const started = (await response.json().catch(() => null)) as Record<string, unknown> | null;
       if (!response.ok || started?.ok !== true ||
@@ -4689,6 +7728,9 @@ const registerDesktopIpc = (
             clientId: desktopAuth0Environment.HELIX_AGENT_OAUTH_NATIVE_CLIENT_ID,
             redirectUri: "http://127.0.0.1:1522/api/auth/auth0/callback",
           })) throw new Error("Browser profile sign-in could not be started");
+      const expiresAtMs = Date.parse(String(started.expires_at ?? ""));
+      if (!isCurrent() || !Number.isFinite(expiresAtMs) || expiresAtMs <= Date.now())
+        throw new Error("Browser profile sign-in has expired");
       let profileLease: Auth0LoopbackCallbackLease | null = null;
       if (runtime.port !== 1522) {
         profileLease = await startAuth0LoopbackCallback({
@@ -4696,23 +7738,21 @@ const registerDesktopIpc = (
           port: 1522,
           callbackPath: "/api/auth/auth0/callback",
           onCallback: async (callbackUrl) => {
-            if (auth0ProfileAttempt !== attempt || quitting) return;
-            try {
-              const callback = new URL(callbackUrl);
-              const forwarded = await fetch(`${runtime.origin}${callback.pathname}${callback.search}`, {
-                headers: { [DESKTOP_SESSION_HEADER]: runtime.secret },
-                redirect: "manual",
-                signal: AbortSignal.timeout(20_000),
-              });
-              if (!forwarded.ok) throw new Error("Profile callback rejected");
-            } catch {
-              if (auth0ProfileAttempt !== attempt || mainWindow !== owner || owner.isDestroyed()) return;
-              ++auth0ProfileAttempt;
-              void owner.loadURL(`${runtime.origin}/desktop?panels=account-session&focus=account-session&auth0_account=session_creation_failed`);
-            }
+            if (!isCurrent()) return;
+            const callback = new URL(callbackUrl);
+            const forwarded = await fetch(`${runtime.origin}${callback.pathname}${callback.search}`, {
+              headers: { [DESKTOP_SESSION_HEADER]: runtime.secret },
+              redirect: "manual",
+              signal: AbortSignal.timeout(DESKTOP_AUTH0_PROFILE_REQUEST_TIMEOUT_MS),
+            }).catch(() => null);
+            // A failed read can hide a callback the service is still processing.
+            // The claim proves success without resending the one-use OAuth code.
+            if (!isCurrent() || !forwarded || forwarded.ok || forwarded.status >= 500) return;
+            ++auth0ProfileAttempt;
+            void owner.loadURL(resultUrl("session_creation_failed"));
           },
         });
-        if (auth0ProfileAttempt !== attempt || quitting) {
+        if (!isCurrent()) {
           await profileLease.close();
           throw new Error("Browser profile sign-in was cancelled");
         }
@@ -4725,37 +7765,27 @@ const registerDesktopIpc = (
         await profileLease?.close();
         throw error;
       }
-      const claimRef = started.claim_ref;
+      const claimBody = JSON.stringify({ claim_ref: started.claim_ref });
       void (async () => {
         try {
-        const expiresAt = Date.parse(String(started.expires_at ?? ""));
-        while (Date.now() < expiresAt && !quitting && mainWindow === owner &&
-            !owner.isDestroyed() && auth0ProfileAttempt === attempt) {
-          await new Promise(resolve => setTimeout(resolve, 1_000));
-          if (quitting || mainWindow !== owner || owner.isDestroyed() || auth0ProfileAttempt !== attempt) return;
-          const claimResponse = await fetch(`${runtime.origin}/api/auth/auth0/desktop-claim`, {
-            method: "POST",
-            headers: { Accept: "application/json", "Content-Type": "application/json",
-              [DESKTOP_SESSION_HEADER]: runtime.secret },
-            body: JSON.stringify({ claim_ref: claimRef }),
-            signal: AbortSignal.timeout(5_000),
+          const claim = await waitForDesktopAuth0ProfileClaim({
+            expiresAtMs,
+            isCurrent,
+            read: signal => fetch(`${runtime.origin}/api/auth/auth0/desktop-claim`, {
+              method: "POST",
+              headers: { Accept: "application/json", "Content-Type": "application/json",
+                [DESKTOP_SESSION_HEADER]: runtime.secret },
+              body: claimBody,
+              signal,
+            }),
           });
-          if (auth0ProfileAttempt !== attempt) return;
-          if (claimResponse.status === 202) continue;
-          if (!claimResponse.ok) break;
-          const cookie = claimResponse.headers.get("set-cookie") ?? "";
-          const match = /^helix_session=([^;]+);/u.exec(cookie);
-          const sessionId = match ? decodeURIComponent(match[1]) : "";
-          if (!/^account_session:[0-9a-f-]{36}$/iu.test(sessionId)) break;
-          await owner.webContents.session.cookies.set({ url: runtime.origin,
-            name: "helix_session", value: sessionId, path: "/", httpOnly: true,
-            sameSite: "lax", expirationDate: Date.now() / 1000 + 7 * 24 * 60 * 60 });
-          if (mainWindow === owner && !owner.isDestroyed() && auth0ProfileAttempt === attempt)
-            await owner.loadURL(`${runtime.origin}/desktop?panels=account-session&focus=account-session&auth0_account=linked`);
-          return;
-        }
-        if (mainWindow === owner && !owner.isDestroyed() && auth0ProfileAttempt === attempt)
-          await owner.loadURL(`${runtime.origin}/desktop?panels=account-session&focus=account-session&auth0_account=login_intent_expired`);
+          if (!isCurrent() || claim.status === "cancelled") return;
+          if (claim.status === "linked") {
+            await owner.webContents.session.cookies.set({ url: runtime.origin,
+              name: "helix_session", value: claim.sessionId, path: "/", httpOnly: true,
+              sameSite: "lax", expirationDate: Date.now() / 1000 + 7 * 24 * 60 * 60 });
+          }
+          if (isCurrent()) await owner.loadURL(resultUrl(claim.status));
         } finally {
           if (profileLease && activeAuth0ProfileCallback === profileLease) {
             activeAuth0ProfileCallback = null;
@@ -4763,15 +7793,14 @@ const registerDesktopIpc = (
           }
         }
       })().catch(() => {
-        if (mainWindow === owner && !owner.isDestroyed() && auth0ProfileAttempt === attempt)
-          void owner.loadURL(`${runtime.origin}/desktop?panels=account-session&focus=account-session&auth0_account=session_creation_failed`);
+        if (isCurrent()) void owner.loadURL(resultUrl("session_creation_failed"));
       });
       return Object.freeze({ opened: true });
     },
   );
   ipcMain.handle(
     DESKTOP_AUTH0_ACCOUNT_LINK_OPEN_CHANNEL,
-    async (event, authorizationUrl: unknown) => {
+    async (event, authorizationUrl: unknown, browser: unknown = "default") => {
       assertTrustedRenderer(event.senderFrame?.url ?? "");
       if (
         !isAllowedDesktopAuth0AuthorizationUrl(authorizationUrl, {
@@ -4783,7 +7812,8 @@ const registerDesktopIpc = (
       }
       await armDesktopAuth0LoopbackCallback(runtime, authorizationUrl);
       try {
-        await shell.openExternal(authorizationUrl);
+        if(browser==="default")await shell.openExternal(authorizationUrl);
+        else await openSelectedBrowser(browser,authorizationUrl);
       } catch (error) {
         await closeDesktopAuth0LoopbackCallback();
         throw error;
@@ -5036,8 +8066,11 @@ const registerDesktopIpc = (
   ipcMain.handle(DESKTOP_MINECRAFT_INTEGRATED_WORLD_SELECT_CHANNEL, async (event) => {
     assertTrustedRenderer(event.senderFrame?.url ?? "");
     const account = await resolveActiveDesktopAccount(runtime, event.sender.session);
+    const saves = path.join(app.getPath("appData"), ".minecraft", "saves");
+    const suggested = await suggestSpikeWorld(saves);
     const selection = await dialog.showOpenDialog({
       title: "Select the integrated Minecraft world",
+      defaultPath: suggested ?? saves,
       message: "Choose the exact world folder inside your Fabric game directory's saves folder. Its Helix Fabric sensor must already be installed.",
       properties: ["openDirectory", "dontAddToRecent"],
     });
@@ -5062,9 +8095,13 @@ const registerDesktopIpc = (
       userDataPath: app.getPath("userData"), ownerProfileId: account.profileId,
     });
   });
+  return account=>{
+    if (!quitting && managedSpikeAccess && account.accountType==="user")
+      subscriberTranscript.recoverApprovedReviews(account.profileId,account.sessionId);
+  };
 };
 
-const createMainWindow = async (runtime: DesktopRuntime): Promise<void> => {
+const createMainWindow = async (runtime: DesktopRuntime,restoreReviews:RestoreSubscriberReviews): Promise<void> => {
   const recordLoad = (event: RendererLoadDiagnostic) =>
     appendStartupJournal(runtime.startupJournal, "host", rendererLoadDiagnosticLabel(event), runtime.secret);
   const window = new BrowserWindow({
@@ -5108,7 +8145,41 @@ const createMainWindow = async (runtime: DesktopRuntime): Promise<void> => {
   window.webContents.on("will-navigate", (event, url) => {
     if (!isTrustedRendererUrl(url, runtime.origin)) event.preventDefault();
   });
-  window.webContents.on("did-finish-load", () => recordLoad({ kind: "load_finished" }));
+  const roomAuthority = resolveDesktopRoomAuthority(
+    desktopAuth0Environment.HELIX_SHARED_LIVE_ROOM_AUTHORITY_ORIGIN,
+    desktopAuth0Environment.HELIX_AGENT_OAUTH_AUDIENCE,
+  );
+  const restoreSignedInRoomGrant = async () => {
+    if (!roomAuthority ||
+        window.isDestroyed() || !isTrustedRendererUrl(window.webContents.getURL(), runtime.origin)) return;
+    try {
+      const signal = AbortSignal.timeout(15_000);
+      const account = await resolveActiveDesktopAccount(runtime, privateSession, signal);
+      if (window.isDestroyed() || !isTrustedRendererUrl(window.webContents.getURL(), runtime.origin)) return;
+      const response = await personalMcpP1AuthenticatedLoopbackFetch(
+        new URL(DESKTOP_AUTH0_ROOM_CONNECTION_STATUS_PATH, runtime.origin), account.sessionId, {
+          method: "GET", cache: "no-store", credentials: "include", signal,
+          headers: { Accept: "application/json" },
+        }, runtime.secret);
+      await response.body?.cancel();
+      if (response.ok && managedSpikeAccess && account.accountType==="user" &&
+          await readActiveDesktopSessionCookie(()=>privateSession.cookies.get({url:runtime.origin,name:"helix_session"}))===account.sessionId &&
+          !quitting && mainWindow===window && !window.isDestroyed() &&
+          isTrustedRendererUrl(window.webContents.getURL(),runtime.origin)) restoreReviews(account);
+    } catch {
+      // The room panel still reports the current reason if recovery needs attention.
+    }
+  };
+  const onAccountCookieChanged = (_event: unknown, cookie: Electron.Cookie,
+    _cause: string, removed: boolean) => {
+    if (!removed && cookie.name === "helix_session" &&
+        cookie.domain === new URL(runtime.origin).hostname) void restoreSignedInRoomGrant();
+  };
+  privateSession.cookies.on("changed", onAccountCookieChanged);
+  window.webContents.on("did-finish-load", () => {
+    recordLoad({ kind: "load_finished" });
+    void restoreSignedInRoomGrant();
+  });
   window.webContents.on("did-fail-load", (_event, errorCode, _description, _url, isMainFrame) => {
     recordLoad({ kind: "load_failed", errorCode, isMainFrame });
   });
@@ -5126,6 +8197,7 @@ const createMainWindow = async (runtime: DesktopRuntime): Promise<void> => {
     window.show();
   });
   window.on("closed", () => {
+    privateSession.cookies.removeListener("changed", onAccountCookieChanged);
     stopFriendPublisherTiming?.();
     invalidatePrivateEnvironment();
     texturePackOverlayController?.stop("main_window_closed");
@@ -5135,9 +8207,13 @@ const createMainWindow = async (runtime: DesktopRuntime): Promise<void> => {
   });
 
   mainWindow = window;
+  window.webContents.on("did-stop-loading", () => flushRemoteWorkLaunch(window, runtime.origin));
   recordLoad({ kind: "load_started" });
   try {
-    const initialPath = "/desktop";
+    const launch = pendingRemoteWorkLaunch;
+    pendingRemoteWorkLaunch = null;
+    const initialPath = launch ? remoteWorkDesktopWorkspacePath(launch)
+      : organicMinecraftTestLaunch ? "/desktop?panels=organic-interfaces&focus=organic-interfaces" : "/desktop";
     await window.loadURL(`${runtime.origin}${initialPath}`);
   } catch (error) {
     recordLoad({ kind: "load_rejected" });
@@ -5202,6 +8278,11 @@ if (!singleInstance) {
         pendingAuth0Callback = callbackUrl;
       }
     }
+    const remoteWork = readSingleRemoteWorkLaunch(commandLine);
+    if (remoteWork && !callbackUrl) {
+      pendingRemoteWorkLaunch = remoteWork;
+      if (mainWindow && desktopRuntime) flushRemoteWorkLaunch(mainWindow, desktopRuntime.origin);
+    }
     if (!mainWindow) return;
     if (!mainWindow.isVisible()) mainWindow.show();
     if (mainWindow.isMinimized()) mainWindow.restore();
@@ -5228,8 +8309,15 @@ if (!singleInstance) {
   void app.whenReady().then(async () => {
     try {
       await clearDesktopEphemeralWebCaches(session.defaultSession);
+      const windowPreview = windowPreviewCaptureEnabled
+        ? installWindowPreviewCapture(session.defaultSession,
+          () => mainWindow && !mainWindow.isDestroyed() ? mainWindow.webContents : undefined,
+          () => desktopRuntime?.origin, !desktopReleaseBuild)
+        : undefined;
       installDesktopSessionSecurity(session.defaultSession, {
         getTrustedRendererOrigin: () => desktopRuntime?.origin ?? null,
+        allowsWindowPreviewCapture: windowPreview?.allowsCapture,
+        allowsWindowPreviewPointerLock: windowPreview?.allowsPointerLock,
       });
       const runtimeRoot = resolveRuntimeRoot();
       const codexIntegration = await inspectCodexPluginIntegration({
@@ -5304,8 +8392,8 @@ if (!singleInstance) {
         },
       });
       mcpTunnelRecoverySupervisor = recoverySupervisor;
-      registerDesktopIpc(desktopRuntime, codexIntegration, mcpTunnelController);
-      await createMainWindow(desktopRuntime);
+      const restoreReviews=registerDesktopIpc(desktopRuntime, codexIntegration, mcpTunnelController);
+      await createMainWindow(desktopRuntime,restoreReviews);
       await createLocalGuestTestWindow(desktopRuntime);
       if (pendingAuth0Callback) {
         const callbackUrl = pendingAuth0Callback;

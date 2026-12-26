@@ -85,7 +85,7 @@ export const inspectSelectedMinecraftWorldDirectory = (worldDirectory: string) =
   const selected=inspectSpikeSaveDirectory(worldDirectory);
   if(!readdirSync(path.win32.join(selected.gameDirectory, "mods")).some(name =>
       /^HelixFabricSensor-[\w.+-]+\.jar$/iu.test(name)))
-    throw new Error("minecraft_integrated_world_invalid");
+    throw new Error("minecraft_integrated_world_invalid: missing_world_sensor");
   return selected;
 };
 

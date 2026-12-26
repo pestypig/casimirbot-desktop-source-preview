@@ -1,4 +1,6 @@
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { G8_PRIVATE_REPLIT_ORIGIN } from "../../../shared/helix-g8-replit-access";
 import { isSignedP1SetupContractEnabled } from
   "./personal-mcp-p1-release-config";
 
@@ -73,6 +75,56 @@ export const DESKTOP_LOCAL_DATABASE_RELATIVE_PATH = path.join(
   "helix-local-pg-mem.json",
 );
 
+const privateWorkPilots = {
+  simulator: {
+    flag: "CASIMIR_REMOTE_WORK_PILOT",
+    file: "remote-work-simulator.json",
+    shop: "shopProfileId",
+    operator: "operatorProfileId",
+  },
+  bounty: {
+    flag: "CASIMIR_SPIKE_BOUNTY_PILOT",
+    file: "spike-bounty-pilot.json",
+    shop: "requesterProfileId",
+    operator: "workerProfileId",
+  },
+} as const;
+
+function privateWorkPair(pilot: keyof typeof privateWorkPilots, userDataPath: string, env: NodeJS.ProcessEnv) {
+  const settings = privateWorkPilots[pilot];
+  let shop: unknown;
+  let operator: unknown;
+  if (env[settings.flag] !== undefined) {
+    if (env[settings.flag] !== "1") return null;
+    shop = env.CASIMIR_REMOTE_WORK_PILOT_SHOP_PROFILE;
+    operator = env.CASIMIR_REMOTE_WORK_PILOT_OPERATOR_PROFILE;
+  } else {
+    const file = path.join(userDataPath, "state", settings.file);
+    try {
+      const info = statSync(file);
+      if (!info.isFile() || info.size > 4096) return null;
+      const config = JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/u, ""));
+      shop = config[settings.shop];
+      operator = config[settings.operator];
+    } catch { return null; }
+  }
+  const validProfile = (value: unknown): value is string =>
+    typeof value === "string" && /^[^\s\u0000-\u001f\u007f]{1,256}$/u.test(value);
+  return validProfile(shop) && validProfile(operator) && shop !== operator ? { shop, operator } : null;
+}
+
+export function resolveDesktopServiceHeapLimitMb(userDataPath: string): number {
+  try {
+    const snapshotPath = path.join(userDataPath, DESKTOP_LOCAL_DATABASE_RELATIVE_PATH);
+    const snapshot = statSync(snapshotPath, { throwIfNoEntry: false });
+    // During cold restore, the snapshot text and decoded rows briefly coexist.
+    if (snapshot?.isFile() && snapshot.size >= 256 * 1024 * 1024) return 1_536;
+  } catch {
+    // Let the service report file access errors through its startup journal.
+  }
+  return 1_024;
+}
+
 export const DESKTOP_LOCAL_MINECRAFT_PROFILES_RELATIVE_PATH = path.join(
   "state",
   "local-minecraft-run-profiles.json",
@@ -98,7 +150,12 @@ export const resolveDesktopUserDataOverride = (
 export const buildDesktopServiceEnvironment = (input: {
   processEnv: NodeJS.ProcessEnv;
   privateBuild?: boolean;
+  releaseBuild?: boolean;
+  onWorkPilotPairConflict?: () => void;
   packagedBuild?: boolean;
+  isolatedTestProfile?: boolean;
+  g8Qualification?: boolean;
+  organicMinecraftTest?: boolean;
   signedP1SetupContract?: boolean;
   setupContractExecutableSha256?: string;
   setupContractPackageSha256?: string;
@@ -249,6 +306,18 @@ export const buildDesktopServiceEnvironment = (input: {
     input.processEnv.HELIX_AGENT_OAUTH_AUDIENCE,
   );
   if (roomAuthority) environment.HELIX_SHARED_LIVE_ROOM_AUTHORITY_ORIGIN = roomAuthority;
+  // Offer verified web users the existing opt-in. This grants no room, source,
+  // guest hosting, model funding or game permissions.
+  if (input.releaseBuild && input.packagedBuild && !input.privateBuild &&
+      !input.g8Qualification && roomAuthority === "https://casimirbot.com" &&
+      input.processEnv.HELIX_AGENT_OAUTH_AUDIENCE === "https://casimirbot.com/mcp") {
+    environment.HELIX_VERIFIED_USER_ROOMS_EXPERIMENT = "1";
+  }
+  const g8AccessToken = input.processEnv.CASIMIR_G8_REPLIT_ACCESS_TOKEN;
+  if (input.g8Qualification && input.privateBuild && input.packagedBuild &&
+      input.isolatedTestProfile && roomAuthority === G8_PRIVATE_REPLIT_ORIGIN && g8AccessToken) {
+    environment.CASIMIR_G8_REPLIT_ACCESS_TOKEN = g8AccessToken;
+  }
   for (const key of INHERITED_DESKTOP_ACCOUNT_POLICY_KEYS) {
     const value = input.processEnv[key]?.trim();
     if (value) environment[key] = value;
@@ -257,6 +326,21 @@ export const buildDesktopServiceEnvironment = (input: {
   // room pilot. Keep this test allowlist out of signed public packages; the
   // public path uses its domain-backed account and room authority checks.
   if (input.privateBuild) {
+    const bounty = privateWorkPair("bounty", input.userDataPath, input.processEnv);
+    const simulator = privateWorkPair("simulator", input.userDataPath, input.processEnv);
+    // The local service has one ordered account pair. A conflicting simulator
+    // enrollment cannot change an existing bounty's participants or roles.
+    const pair = bounty ?? simulator;
+    if (pair) {
+      environment.CASIMIR_REMOTE_WORK_PILOT_SHOP_PROFILE = pair.shop;
+      environment.CASIMIR_REMOTE_WORK_PILOT_OPERATOR_PROFILE = pair.operator;
+      if (bounty) environment.CASIMIR_SPIKE_BOUNTY_PILOT = "1";
+      if (simulator?.shop === pair.shop && simulator.operator === pair.operator) {
+        environment.CASIMIR_REMOTE_WORK_PILOT = "1";
+      } else if (simulator) {
+        input.onWorkPilotPairConflict?.();
+      }
+    }
     const roomPilotProfileIds = input.processEnv.HELIX_PRIVATE_ROOMS_PROFILE_IDS?.trim();
     if (roomPilotProfileIds) environment.HELIX_PRIVATE_ROOMS_PROFILE_IDS = roomPilotProfileIds;
     const sourcePilotProfileIds = input.processEnv.HELIX_PRIVATE_ROOM_SOURCE_PROFILE_IDS?.trim();
@@ -295,6 +379,9 @@ export const buildDesktopServiceEnvironment = (input: {
   }
 
   const userDataRoot = path.resolve(input.userDataPath);
+  if (input.privateBuild && input.packagedBuild && input.isolatedTestProfile && input.organicMinecraftTest) {
+    environment.CASIMIR_ORGANIC_MINECRAFT_TEST_DIR = path.join(userDataRoot, "organic-minecraft-test");
+  }
   // Keep service diagnostics in the writable profile. Writing beneath the
   // packaged runtime mutates the release tree after its manifest is sealed.
   environment.VOICE_LANE_CRASH_BREADCRUMB_DIR = path.join(
@@ -311,6 +398,13 @@ export const buildDesktopServiceEnvironment = (input: {
     userDataRoot,
     DESKTOP_LOCAL_DATABASE_RELATIVE_PATH,
   );
+  if (input.privateBuild && input.processEnv.HELIX_FRIENDS_DISCOVER_LOCAL_PREVIEW === "1") {
+    environment.HELIX_FRIENDS_DISCOVER_LOCAL_PREVIEW = "1";
+  }
+  if (input.privateBuild && input.isolatedTestProfile) {
+    // Derived only from the native host's profile decision.
+    environment.HELIX_FRIENDS_SOLAR_INBOX_ISOLATED_PROFILE = "1";
+  }
   // Workflow metadata only. The service opens this journal only when the
   // packaged host explicitly admits a setup contract.
   environment.CASIMIR_SETUP_CONTRACT_JOURNAL_PATH = path.join(
@@ -378,6 +472,7 @@ export const buildDesktopServiceEnvironment = (input: {
   // packaged service; it coalesces mutations, flushes at graceful shutdown,
   // and still caps the unflushed window independently of idle traffic.
   environment.HELIX_LOCAL_PG_MEM_WRITE_MODE = "deferred";
+  environment.HELIX_LOCAL_VOICE_CHECKPOINTS = "1";
   environment.HELIX_LOCAL_PG_MEM_IDLE_FLUSH_MS = "2500";
   environment.HELIX_LOCAL_PG_MEM_MAX_FLUSH_MS = "15000";
   environment.HELIX_PROVIDER_CREDENTIAL_BROKER_ORIGIN =

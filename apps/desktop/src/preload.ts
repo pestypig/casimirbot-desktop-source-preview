@@ -1,9 +1,13 @@
 import { contextBridge, ipcRenderer } from "electron";
+import { DESKTOP_WINDOW_PREVIEW_CHANNEL } from "./channels";
+import { DESKTOP_READ_SPIKE_WORLD_PLAN_CHANNEL } from "./channels";
 import { DESKTOP_LOCAL_DEVELOPER_ACCESS_CHANNEL,
   DESKTOP_RESPONSES_ACTION_ONCE_CHANNEL,
   DESKTOP_RESPONSES_ACTION_SESSION_CHANNEL } from "./channels";
 import { DESKTOP_DISCORD_ISOLATED_TRANSCRIPTION_CHANNEL } from "./channels";
+declare const __CASIMIR_DESKTOP_RELEASE__: boolean;
 declare const __CASIMIR_PRIVATE_LOCAL_MVP__: boolean;
+declare const __CASIMIR_WINDOW_PREVIEW_CAPTURE__: boolean;
 declare const __CASIMIR_CODEX_MIRROR_ENABLED__: boolean;
 declare const __CASIMIR_LOCAL_DEVELOPER_ACCESS__: boolean;
 import { installPrivateEnvironmentRevocation } from "./environment-private-revocation";
@@ -37,15 +41,23 @@ import {
   DESKTOP_RUNTIME_SNAPSHOT_CHANNEL,
   DESKTOP_ROOM_SERVICE_OPEN_CHANNEL,
   DESKTOP_PUBLISHER_ACCOUNT_OPEN_CHANNEL,
+  DESKTOP_REMOTE_WORK_APPROVAL_OPEN_CHANNEL,
+  DESKTOP_REMOTE_WORK_JOBS_OPEN_CHANNEL,
+  DESKTOP_REMOTE_WORK_LAUNCH_CHANNEL,
+  DESKTOP_CODEX_PLAY_CHAT_READ_CHANNEL,
   DESKTOP_MANAGED_AI_DEVICE_LINK_CHANNEL,
   DESKTOP_PERSONAL_MCP_DEVICE_REGISTRATION_CHANNEL,
   DESKTOP_PERSONAL_MCP_P1_CONNECTION_CHANNEL,
   DESKTOP_PERSONAL_MCP_P1_COMPLETION_CHANNEL,
+  DESKTOP_SUBSCRIBER_AGENT_CHAT_CHANNEL,
+  DESKTOP_SUBSCRIBER_CHAT_CHANGED_CHANNEL,
   DESKTOP_MANAGED_AI_TEXT_TURN_CHANNEL,
   DESKTOP_CAPPED_MEMBERSHIP_STATUS_CHANNEL,
   DESKTOP_CAPPED_MEMBERSHIP_TEXT_TURN_CHANNEL,
   DESKTOP_CAPPED_MEMBERSHIP_AGENT_PROBE_CHANNEL,
+  DESKTOP_CAPPED_MEMBERSHIP_AGENT_BRIEF_CHANNEL, DESKTOP_PRIVATE_SPIKE_PLAN_CHANNEL,
   DESKTOP_CAPPED_MEMBERSHIP_VOICE_START_CHANNEL,
+  DESKTOP_CAPPED_MEMBERSHIP_VOICE_STOP_CHANNEL,
   DESKTOP_AUTH0_ACCOUNT_LINK_COMPLETION_CHANNEL,
   DESKTOP_AUTH0_ACCOUNT_LINK_OPEN_CHANNEL,
   DESKTOP_AUTH0_PROFILE_SIGN_IN_CHANNEL,
@@ -81,6 +93,8 @@ import {
   DESKTOP_CODEX_MIRROR_READ_CHANNEL,
   DESKTOP_CODEX_STREAM_GRANTS_CHANNEL,
   DESKTOP_FRIEND_PUBLISHER_TIMING_CHANNEL,
+  DESKTOP_FRIEND_STREAM_AGENT_COMMAND_CHANNEL,
+  DESKTOP_FRIEND_STREAM_AGENT_ACK_CHANNEL,
   DESKTOP_DISCORD_PERSONAL_STREAM_CHANNEL,
   DESKTOP_MESSAGE_CLOUD_STOP_CHANNEL,
   DESKTOP_MESSAGE_CLOUD_STATUS_CHANNEL,
@@ -94,6 +108,11 @@ import {
 } from "./channels";
 
 const desktopBridge = Object.freeze({
+  ...(process.platform === "win32" && typeof __CASIMIR_WINDOW_PREVIEW_CAPTURE__ !== "undefined" &&
+    __CASIMIR_WINDOW_PREVIEW_CAPTURE__ ? {
+      windowPreview: (action: string, url?: string, data?: unknown) =>
+        ipcRenderer.invoke(DESKTOP_WINDOW_PREVIEW_CHANNEL, action, url, data),
+    } : {}),
   localMusic: (request: unknown) => ipcRenderer.invoke(DESKTOP_LOCAL_MUSIC_CHANNEL, request),
   authorizeResponsesActionChoiceOnce: () =>
     ipcRenderer.invoke(DESKTOP_RESPONSES_ACTION_ONCE_CHANNEL),
@@ -137,12 +156,28 @@ const desktopBridge = Object.freeze({
   revokePrivateClockMcpPermission: () => ipcRenderer.invoke(DESKTOP_PRIVATE_CLOCK_REVOKE_CHANNEL),
   openRoomService: (input: unknown) => ipcRenderer.invoke(DESKTOP_ROOM_SERVICE_OPEN_CHANNEL, input),
   openPublisherAccount: () => ipcRenderer.invoke(DESKTOP_PUBLISHER_ACCOUNT_OPEN_CHANNEL),
+  openRemoteWorkJobs: () => ipcRenderer.invoke(DESKTOP_REMOTE_WORK_JOBS_OPEN_CHANNEL),
+  openRemoteWorkApproval: (requestId: string) => ipcRenderer.invoke(DESKTOP_REMOTE_WORK_APPROVAL_OPEN_CHANNEL, requestId),
+  onRemoteWorkLaunch: (listener: (launch: unknown) => void) => {
+    remoteWorkLaunchListeners.add(listener);
+    if (pendingRemoteWorkLaunch !== undefined) {
+      const launch = pendingRemoteWorkLaunch;
+      pendingRemoteWorkLaunch = undefined;
+      listener(launch);
+    }
+    return () => { remoteWorkLaunchListeners.delete(listener); };
+  },
+  readCodexPlayChat: (requestId: string, sessionId: string) =>
+    ipcRenderer.invoke(DESKTOP_CODEX_PLAY_CHAT_READ_CHANNEL, requestId, sessionId),
   managedAiDeviceLink: (action: "inspect" | "start" | "check" | "disconnect") =>
     ipcRenderer.invoke(DESKTOP_MANAGED_AI_DEVICE_LINK_CHANNEL, action),
   personalMcpDeviceRegistration: (action: "inspect" | "start" | "check") =>
     ipcRenderer.invoke(DESKTOP_PERSONAL_MCP_DEVICE_REGISTRATION_CHANNEL, action),
   personalMcpP1Connection: (action: "inspect" | "start" | "resume" | "completion") =>
     ipcRenderer.invoke(DESKTOP_PERSONAL_MCP_P1_CONNECTION_CHANNEL, action),
+  recoverCodexGoal: process.platform === "win32" ? (requestId?: string) =>
+    ipcRenderer.invoke(DESKTOP_PERSONAL_MCP_P1_CONNECTION_CHANNEL, "recover_goal",
+      ...(requestId === undefined ? [] : [requestId])) : undefined,
   onPersonalMcpP1Completion: (listener: (state: unknown) => void) => {
     const handler = (_event: Electron.IpcRendererEvent, state: unknown) => listener(state);
     ipcRenderer.on(DESKTOP_PERSONAL_MCP_P1_COMPLETION_CHANNEL, handler);
@@ -156,8 +191,34 @@ const desktopBridge = Object.freeze({
     ipcRenderer.invoke(DESKTOP_CAPPED_MEMBERSHIP_TEXT_TURN_CHANNEL, prompt),
   cappedMembershipAgentProbe: () =>
     ipcRenderer.invoke(DESKTOP_CAPPED_MEMBERSHIP_AGENT_PROBE_CHANNEL),
+  cappedMembershipAgentBrief: (job: unknown) =>
+    ipcRenderer.invoke(DESKTOP_CAPPED_MEMBERSHIP_AGENT_BRIEF_CHANNEL, job),
+  sortMarkedChestsUsingMembership: (requestId: string, item: string) =>
+    ipcRenderer.invoke(DESKTOP_PRIVATE_SPIKE_PLAN_CHANNEL, requestId, { operation: "subscriber_storage_sort", item }),
+  ...(typeof __CASIMIR_DESKTOP_RELEASE__ !== "undefined" && __CASIMIR_DESKTOP_RELEASE__ ||
+      typeof __CASIMIR_PRIVATE_LOCAL_MVP__ !== "undefined" && __CASIMIR_PRIVATE_LOCAL_MVP__ ? {
+    subscriberAgentChat: (conversation: string, input: unknown) => ipcRenderer.invoke(DESKTOP_SUBSCRIBER_AGENT_CHAT_CHANNEL, conversation, input),
+    onSubscriberChatChanged: (listener: () => void) => {
+      const handler = () => listener();
+      ipcRenderer.on(DESKTOP_SUBSCRIBER_CHAT_CHANGED_CHANNEL, handler);
+      return () => ipcRenderer.removeListener(DESKTOP_SUBSCRIBER_CHAT_CHANGED_CHANNEL, handler);
+    },
+    reviewSubscriberStorage: (requestId: string, conversation: string, turnId: string) =>
+      ipcRenderer.invoke(DESKTOP_PRIVATE_SPIKE_PLAN_CHANNEL, requestId, { operation: "discover_storage_for_chat", conversation, turnId }),
+    surveySubscriberStorage: (requestId: string, conversation: string, turnId: string) =>
+      ipcRenderer.invoke(DESKTOP_PRIVATE_SPIKE_PLAN_CHANNEL, requestId, { operation: "survey_storage_for_chat", conversation, turnId }),
+  } : {}),
+  readSpikeWorldPlan: () => ipcRenderer.invoke(DESKTOP_READ_SPIKE_WORLD_PLAN_CHANNEL),
+  ...(typeof __CASIMIR_PRIVATE_LOCAL_MVP__ !== "undefined" && __CASIMIR_PRIVATE_LOCAL_MVP__ ? {
+    subscriberMicrophonePreview: true,
+    privateSpikePlan: (requestId: string, job: unknown) => ipcRenderer.invoke(DESKTOP_PRIVATE_SPIKE_PLAN_CHANNEL, requestId, job),
+  } : {}),
   cappedMembershipVoiceStart: (request: unknown) =>
     ipcRenderer.invoke(DESKTOP_CAPPED_MEMBERSHIP_VOICE_START_CHANNEL, request),
+  cappedMembershipVoiceDestination: (roomId: string) =>
+    ipcRenderer.invoke(DESKTOP_CAPPED_MEMBERSHIP_VOICE_START_CHANNEL, { preview_room_id: roomId }),
+  cappedMembershipVoiceStop: () =>
+    ipcRenderer.invoke(DESKTOP_CAPPED_MEMBERSHIP_VOICE_STOP_CHANNEL),
   getRuntimeSnapshot: () =>
     ipcRenderer.invoke(DESKTOP_RUNTIME_SNAPSHOT_CHANNEL),
   getUpdateState: () => ipcRenderer.invoke(DESKTOP_UPDATE_STATE_CHANNEL),
@@ -196,10 +257,10 @@ const desktopBridge = Object.freeze({
     ipcRenderer.invoke(DESKTOP_MINECRAFT_INTEGRATED_WORLD_SELECT_CHANNEL),
   clearMinecraftIntegratedWorld: () =>
     ipcRenderer.invoke(DESKTOP_MINECRAFT_INTEGRATED_WORLD_CLEAR_CHANNEL),
-  openAuth0AccountLink: (authorizationUrl: unknown) =>
+  openAuth0AccountLink: (authorizationUrl: unknown, browser?: string) =>
     ipcRenderer.invoke(
       DESKTOP_AUTH0_ACCOUNT_LINK_OPEN_CHANNEL,
-      authorizationUrl,
+      authorizationUrl, browser,
     ),
   openAuth0ProfileSignIn: () =>
     ipcRenderer.invoke(DESKTOP_AUTH0_PROFILE_SIGN_IN_CHANNEL),
@@ -238,6 +299,13 @@ const desktopBridge = Object.freeze({
     ipcRenderer.invoke(DESKTOP_CODEX_STREAM_GRANTS_CHANNEL, request),
   setFriendPublisherActive: (active: boolean) =>
     ipcRenderer.invoke(DESKTOP_FRIEND_PUBLISHER_TIMING_CHANNEL, active),
+  onFriendStreamAgentControl: (listener: (command: unknown) => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, command: unknown) => listener(command);
+    ipcRenderer.on(DESKTOP_FRIEND_STREAM_AGENT_COMMAND_CHANNEL, handler);
+    return () => ipcRenderer.removeListener(DESKTOP_FRIEND_STREAM_AGENT_COMMAND_CHANNEL, handler);
+  },
+  ackFriendStreamAgentControl: (ack: unknown) =>
+    ipcRenderer.invoke(DESKTOP_FRIEND_STREAM_AGENT_ACK_CHANNEL, ack),
   personalDiscordStream: (request: unknown) =>
     ipcRenderer.invoke(DESKTOP_DISCORD_PERSONAL_STREAM_CHANNEL, request),
   stopMessageCloud: () => ipcRenderer.invoke(DESKTOP_MESSAGE_CLOUD_STOP_CHANNEL),
@@ -300,4 +368,11 @@ installPrivateEnvironmentRevocation(window, () => Promise.all([
   ipcRenderer.invoke(DESKTOP_PRIVATE_ENVIRONMENT_INVALIDATE_CHANNEL),
   ipcRenderer.invoke(DESKTOP_REVIEWED_CONNECTOR_IMPORT_INVALIDATE_CHANNEL),
 ]));
+const remoteWorkLaunchListeners = new Set<(launch: unknown) => void>();
+let pendingRemoteWorkLaunch: unknown;
+ipcRenderer.on(DESKTOP_REMOTE_WORK_LAUNCH_CHANNEL, (_event, launch: unknown) => {
+  if (!remoteWorkLaunchListeners.size) pendingRemoteWorkLaunch = launch;
+  else remoteWorkLaunchListeners.forEach(listener => listener(launch));
+});
+
 contextBridge.exposeInMainWorld("casimirDesktop", desktopBridge);

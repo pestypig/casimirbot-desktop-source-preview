@@ -1,0 +1,22 @@
+{
+  "canonical_commit": "82707279a27d0799457b2fe00437257eb2a2e40d",
+  "scope": "Desktop startup, room access and Minecraft selection",
+  "files": [
+    {
+      "path": "apps/desktop/src/main.ts",
+      "sha256": "b3f72a9524e1ea49dd59404f65c16ce446cf0d3d52cb15871e25acb12a771cca"
+    },
+    {
+      "path": "apps/desktop/src/minecraft-integrated-world.ts",
+      "sha256": "4cc34990a8d5626b17d0017783ed1da14b0ac61fad1500a2f8539a88e5e28429"
+    },
+    {
+      "path": "apps/desktop/src/preload.ts",
+      "sha256": "944bba19d80574226e2475aa169cc77c8a50acb473224d158578fe54169dd023"
+    },
+    {
+      "path": "apps/desktop/src/service-environment.ts",
+      "sha256": "f512be1557bccb5a7aa18520f35aba08a29a5049afd01a6d4f94300acd153762"
+    }
+  ]
+}
